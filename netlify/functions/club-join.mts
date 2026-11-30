@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import {
   getClub, putClub, store, isProduction, isFree, normSlug, slugProblem, normCodePrefix, codeProblem,
-  CODE_SUFFIX, TERMS_VERSION, SITE, PICKLE, html,
+  CODE_SUFFIX, TERMS_VERSION, SITE, PICKLE, html, clientIp,
 } from "../lib/clubs.mts";
 import { joinPage, donePage, notFound } from "../lib/pages.mts";
 
@@ -99,7 +99,7 @@ async function register(req: Request, ctx: Context) {
   const optin = s("optin") === "yes";
   club.registration = {
     slug, code, terms_version: TERMS_VERSION, signer_name, signer_title, signer_email,
-    agreed_at: new Date().toISOString(), agreed_ip: req.headers.get("x-nf-client-connection-ip") ?? undefined,
+    agreed_at: new Date().toISOString(), agreed_ip: clientIp(req),
     mailerlite_optin: optin,
   };
   club.status = "active";
@@ -128,6 +128,7 @@ async function register(req: Request, ctx: Context) {
 export default async (req: Request, ctx: Context) => {
   const url = new URL(req.url);
   const p = url.pathname;
+  if (p === "/api/club-check" && url.searchParams.get("ipcheck") === "1") return Response.json({ xff: req.headers.get("x-forwarded-for"), nf: req.headers.get("x-nf-client-connection-ip"), picked: clientIp(req) }, { headers: { "Cache-Control": "no-store" } });
   if (p === "/api/club-check") return check(ctx, url);
   if (p === "/api/club-register") return req.method === "POST" ? register(req, ctx) : html(notFound(), 405);
 

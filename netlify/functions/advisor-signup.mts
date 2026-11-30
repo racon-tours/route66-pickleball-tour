@@ -81,7 +81,7 @@ export default async (req: Request, ctx: Context) => {
     country: s("country", 80) || "United States",
     webinar: form.get("webinar") ? "yes" : "no",
     submitted_at: new Date().toISOString(),
-    ip: req.headers.get("x-nf-client-connection-ip") ?? undefined,
+    ip: (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-nf-client-connection-ip") || undefined,
     terms_version: undefined as string | undefined,
     agreed_at: undefined as string | undefined,
     agreed_ip: undefined as string | undefined,
