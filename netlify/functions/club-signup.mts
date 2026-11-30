@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import {
   ClubRecord, putClub, store, isProduction, isFree, slugProblem, codeProblem, normCodePrefix, SITE,
-  CODE_SUFFIX, TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES, PICKLE,
+  CODE_SUFFIX, TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES, PICKLE, clientIp,
 } from "../lib/clubs.mts";
 import { registerPage, registeredPage, notFound } from "../lib/pages.mts";
 
@@ -124,7 +124,7 @@ async function submit(req: Request, ctx: Context) {
     meta: { source: "self-signup" },
     registration: {
       slug, code, terms_version: TERMS_VERSION, signer_name: v.contact_name, signer_title: v.contact_title,
-      signer_email: v.email, agreed_at: now, agreed_ip: req.headers.get("x-nf-client-connection-ip") ?? undefined,
+      signer_email: v.email, agreed_at: now, agreed_ip: clientIp(req),
       mailerlite_optin: true,
     },
   };

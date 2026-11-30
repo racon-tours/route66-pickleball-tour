@@ -168,7 +168,7 @@ export function registerPage(v: Signup, open: boolean, error?: string, blocked =
 <header class="hero"><div class="wrap">
   <div class="marks"><img src="${SITE}/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour" width="87" height="96"></div>
   <h1>Register for club referral commission</h1>
-  <p>Your members save ${esc(discountText())} on the Route 66 Pickleball Tour, and your club earns $500 for every booking made with your code that travels. Three short steps; we email your member flyer, newsletter graphic, link and code once they're set up.</p>
+  <p>Your members save ${esc(discountText())} on the Route 66 Pickleball Tour, and your club earns $500 for every booking made with your code that travels. Three short steps; we email your ready-to-print flyer and email graphic once they're set up.</p>
 </div></header>
 <main class="wrap">
 ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</p>` : ""}
@@ -176,9 +176,9 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
   <p style="display:none"><label>Leave blank <input name="bot-field"></label></p>
   <div class="step"><p class="label">Step 1</p><h2>Your club</h2>
     ${f("club_name", "Club name", "text", 'required maxlength="120" autocomplete="organization"')}
-    <div class="field"><label class="label" for="short">Short name for your link and code</label>
+    <div class="field"><label class="label" for="short">Short name for your members' code</label>
       <div class="prefix"><input type="text" id="short" name="short" value="${esc(v.short)}" required maxlength="14" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div>
-      <p class="hint" id="short-msg">3–14 letters or numbers, e.g. ABQE. Your members' code becomes ABQE${CODE_SUFFIX} and your link route66pickleballtour.com/abqe.</p></div>
+      <p class="hint" id="short-msg">3–14 letters or numbers, e.g. ABQE. Your members' code becomes ABQE${CODE_SUFFIX}.</p></div>
     ${f("website", "Club website (optional)", "text", 'maxlength="200" autocomplete="url"')}
   </div>
   <div class="step"><p class="label">Step 2</p><h2>Address and contact</h2>
@@ -205,7 +205,7 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
   var s=document.getElementById('short'),m=document.getElementById('short-msg'),tm;
   function check(){var v=s.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return;
     fetch('/api/club-check?kind=code&value='+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(j){
-      m.className='hint '+(j.ok?'ok':'bad');m.textContent=j.ok?(j.value+' and route66pickleballtour.com/'+j.value.replace(/${CODE_SUFFIX}$/,'').toLowerCase()+' are available.'):j.message;}).catch(function(){})}
+      m.className='hint '+(j.ok?'ok':'bad');m.textContent=j.ok?(j.value+' is available.'):j.message;}).catch(function(){})}
   s.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(check,350)});
 })();
 </script>
@@ -218,14 +218,14 @@ export function registeredPage(clubName = "Your club", email = "", heldState?: s
     return shell("You're registered | Route 66 Pickleball Tour", `<header class="hero"><div class="wrap">
   <span class="script">You're in!</span>
   <h1>${esc(clubName)} is registered.</h1>
-  <p>We've reserved your club link and code. We're finishing our ${esc(heldState)} travel-seller registration, and as soon as it clears we'll switch your code on and email your member flyer, newsletter graphic, link and code${email ? ` to ${esc(email)}` : ""}.</p>
+  <p>We've reserved your members' code. We're finishing our ${esc(heldState)} travel-seller registration, and as soon as it clears we'll switch your code on and email your ready-to-print flyer and email graphic${email ? ` to ${esc(email)}` : ""}.</p>
   <p>Questions? Call or text 1-888-774-DINK.</p>
   <p><a class="btn" href="${SITE}/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
   }
   return shell("You're registered | Route 66 Pickleball Tour", `<header class="hero"><div class="wrap">
   <span class="script">You're in!</span>
   <h1>${esc(clubName)} is registered.</h1>
-  <p>We're setting up your members' code now. Your member flyer, newsletter graphic, club link and code will arrive by email${email ? ` at ${esc(email)}` : ""}, usually within a business day.</p>
+  <p>We're setting up your members' code now. Your ready-to-print flyer and email graphic, with your members' code on them, will arrive by email${email ? ` at ${esc(email)}` : ""}, usually within a business day.</p>
   <p>Questions? Call or text 1-888-774-DINK.</p>
   <p><a class="btn" href="${SITE}/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
 }

@@ -16,6 +16,11 @@ export const TERMS_VERSION = "2026-11-30"; // must match the version line on pic
 export const TERMS_URL = "https://pickle.tours/club-terms";
 /** Club-facing pages live on pickle.tours (Mike, 30 Nov 2026). pickle.tours proxies /clubs/register, /join/* and the club APIs here. */
 export const PICKLE = "https://pickle.tours";
+/** The visitor's IP. Pages proxied through pickle.tours reach us with the visitor first in X-Forwarded-For. */
+export function clientIp(req: Request): string | undefined {
+  const first = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  return first || req.headers.get("x-nf-client-connection-ip") || undefined;
+}
 export const CODE_SUFFIX = "500"; // e.g. ABQE500. Was "MEMBER500" (Nov 2026) and "FAM" before that — never use FAM: travel advisors read it as "familiarization trip"
 const LEGACY_SUFFIXES = ["MEMBER500", "FAM"]; // checked before CODE_SUFFIX so MPCMEMBER500 -> MPC
 export const SITE = "https://route66pickleballtour.com";
