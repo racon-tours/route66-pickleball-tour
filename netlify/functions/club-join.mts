@@ -50,7 +50,7 @@ async function check(ctx: Context, url: URL) {
   const kind = url.searchParams.get("kind");
   const token = url.searchParams.get("token") ?? "";
   const raw = url.searchParams.get("value") ?? "";
-  const json = (o: object) => Response.json(o, { headers: { "Cache-Control": "no-store" } });
+  const json = (o: object) => Response.json(o, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "https://pickle.tours" } });
   if (kind === "slug") {
     const v = normSlug(raw);
     const p = slugProblem(v);

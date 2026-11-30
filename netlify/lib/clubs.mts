@@ -12,7 +12,7 @@
  */
 import { getStore } from "@netlify/blobs";
 
-export const TERMS_VERSION = "2026-11-03";
+export const TERMS_VERSION = "2026-11-20"; // must match the version line on /club-terms.html
 export const CODE_SUFFIX = "500"; // e.g. ABQE500. Was "MEMBER500" (Nov 2026) and "FAM" before that — never use FAM: travel advisors read it as "familiarization trip"
 const LEGACY_SUFFIXES = ["MEMBER500", "FAM"]; // checked before CODE_SUFFIX so MPCMEMBER500 -> MPC
 export const SITE = "https://route66pickleballtour.com";
