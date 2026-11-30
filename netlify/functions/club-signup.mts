@@ -1,14 +1,20 @@
 import type { Context, Config } from "@netlify/functions";
 import {
-  ClubRecord, putClub, store, isProduction, isFree, slugProblem, codeProblem, normCodePrefix,
-  CODE_SUFFIX, TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES,
+  ClubRecord, putClub, store, isProduction, isFree, slugProblem, codeProblem, normCodePrefix, SITE,
+  CODE_SUFFIX, TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES, PICKLE,
 } from "../lib/clubs.mts";
 import { registerPage, registeredPage, notFound } from "../lib/pages.mts";
 
 /**
  * Self-serve club registration (step B of club onboarding).
  *
- *   Step A  Club or pro joins the "Pickle Dot Tours — Club Affiliates" MailerLite list; the welcome
+ *   Main path (30 Nov 2026): the public landing page pickle.tours/clubs carries this same form and posts here
+ *           with from=pickle.tours; on success the browser goes to pickle.tours/clubs-thanks. One step does it all:
+ *           short name (link + code), address, contact, agreement, and the MailerLite subscriber with its
+ *           club_name / club_code / club_link fields. The Trello card it opens is what triggers the promo kit:
+ *           the hourly "Club kit production" scheduled task copies the Canva flyer + email graphic, fills them,
+ *           files PDF/PNG in Drive and comments the links on the card.
+ *   Step A  (older path) Club or pro joins the "Pickle Dot Tours — Club Affiliates" MailerLite list; the welcome
  *           email's "Register for referral commission" button links to /clubs/register?email=<their email>.
  *   Step B  GET /clubs/register shows the form; POST /api/club-signup saves it:
  *             - one short name makes both the link (route66pickleballtour.com/<name>) and the code (<NAME>500)
@@ -30,6 +36,8 @@ const registrationOpen = (ctx: Context) =>
 const ML = "https://connect.mailerlite.com/api";
 const ML_GROUP = "Pickle Dot Tours — Club Affiliates";
 const TRELLO_ACTIVE_LIST = "6adae72f79e9a73bc71cd928"; // Club Affiliates → Active
+const PICKLE_THANKS = "https://pickle.tours/clubs-thanks"; // the pickle.tours/clubs form posts here with from=pickle.tours
+const redirect = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
 
 async function ml(path: string, init: RequestInit = {}) {
   const key = Netlify.env.get("MAILERLITE_API_KEY");
@@ -77,6 +85,7 @@ async function submit(req: Request, ctx: Context) {
     address_1: s("address_1", 200), city: s("city", 80), state: s("state", 2).toUpperCase(), zip: s("zip", 10),
     website: s("website", 200),
   };
+  const fromPickle = s("from", 20) === "pickle.tours";
   const open = registrationOpen(ctx);
   if (!open) return html(registerPage(v, false), 403);
   const fail = (msg: string) => html(registerPage(v, true, msg), 422);
@@ -128,7 +137,8 @@ async function submit(req: Request, ctx: Context) {
     await ensureField();
     await ml(`/subscribers`, { method: "POST", body: JSON.stringify({
       email: v.email, groups: [await mlGroupId()],
-      fields: { name: v.contact_name, company: v.club_name, phone: v.phone, referral_club: code },
+      fields: { name: v.contact_name, company: v.club_name, phone: v.phone, referral_club: code,
+                club_name: v.club_name, club_code: code, club_link: `${SITE}/${slug}` },
     }) });
     rec.registration!.mailerlite_ok = true;
   } catch (e) {
@@ -152,6 +162,7 @@ async function submit(req: Request, ctx: Context) {
     ``,
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,
     `MailerLite tag: ${rec.registration!.mailerlite_ok ? "done" : "FAILED — check"}`,
+    `Promo kit: being made from the Canva templates (flyer + email graphic). Links are posted here as a comment when ready; nothing goes to the club until this card is moved to Onboarded.`,
     ``,
     held
       ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac, add the partner and create ${code} in Tour Amigo, and move this card to Onboarded.`
@@ -170,6 +181,8 @@ async function submit(req: Request, ctx: Context) {
 
   await alertMike(ctx, `New club affiliate${held ? ` (on hold, ${v.state})` : ""}: ${v.club_name} (${code})`, desc.replace(/\*\*/g, ""), v.email);
 
+  // Signed up from the pickle.tours/clubs landing page: send them back to that site's thank-you page.
+  if (fromPickle) return redirect(`${PICKLE_THANKS}?code=${encodeURIComponent(code)}${held ? "&held=1" : ""}`);
   return html(registeredPage(v.club_name, v.email, held ? STATES[v.state] : undefined));
 }
 
@@ -192,10 +205,12 @@ async function alertMike(ctx: Context, subject: string, text: string, replyTo: s
 export default async (req: Request, ctx: Context) => {
   const url = new URL(req.url);
   if (url.pathname === "/api/club-signup") return req.method === "POST" ? submit(req, ctx) : html(notFound(), 405);
+  // The form page lives at pickle.tours/clubs/register (proxied to /api/clubs/register-form here). Old links forward.
+  if (url.pathname === "/clubs/register" && isProduction(ctx)) return new Response(null, { status: 301, headers: { Location: `${PICKLE}/clubs/register${url.search}` } });
   const email = (url.searchParams.get("email") ?? "").trim().slice(0, 200);
   const short = normCodePrefix(url.searchParams.get("short") ?? "").slice(0, 14);
   return html(registerPage(blank(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "", short), registrationOpen(ctx)), 200,
     { "X-Robots-Tag": "noindex, nofollow" });
 };
 
-export const config: Config = { path: ["/clubs/register", "/api/club-signup"] };
+export const config: Config = { path: ["/clubs/register", "/api/clubs/register-form", "/api/club-signup"] };

@@ -12,7 +12,10 @@
  */
 import { getStore } from "@netlify/blobs";
 
-export const TERMS_VERSION = "2026-11-03";
+export const TERMS_VERSION = "2026-11-30"; // must match the version line on pickle.tours/club-terms (pickle-tours repo, club-terms.html)
+export const TERMS_URL = "https://pickle.tours/club-terms";
+/** Club-facing pages live on pickle.tours (Mike, 30 Nov 2026). pickle.tours proxies /clubs/register, /join/* and the club APIs here. */
+export const PICKLE = "https://pickle.tours";
 export const CODE_SUFFIX = "500"; // e.g. ABQE500. Was "MEMBER500" (Nov 2026) and "FAM" before that — never use FAM: travel advisors read it as "familiarization trip"
 const LEGACY_SUFFIXES = ["MEMBER500", "FAM"]; // checked before CODE_SUFFIX so MPCMEMBER500 -> MPC
 export const SITE = "https://route66pickleballtour.com";
