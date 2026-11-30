@@ -94,8 +94,8 @@ async function submit(req: Request, ctx: Context) {
   if (!STATES[v.state]) return fail("Please choose your club's state.");
   if (BLOCKED_STATES.has(v.state)) {
     await alertMike(ctx, `Club registration from ${STATES[v.state]} needs you: ${v.club_name || "(no name)"}`,
-      `${v.club_name} (${v.city}, ${v.state}) tried to register for the club referral program. Registration is closed in ${STATES[v.state]}, so nothing was saved and they were told we'll be in touch.\n\n` +
-      `Contact: ${v.contact_name}, ${v.contact_title}\nEmail: ${v.email}\nPhone: ${v.phone}\nAddress: ${v.address_1}, ${v.city}, ${v.state} ${v.zip}\nWebsite: ${v.website}\nShort name asked for: ${v.short}`, v.email);
+      `${v.club_name} (${v.state}) tried to register for the club referral program. Registration is closed in ${STATES[v.state]}, so nothing was saved and they were told we'll be in touch.\n\n` +
+      `Contact: ${v.contact_name}, ${v.contact_title}\nEmail: ${v.email}\nPhone: ${v.phone}\nState: ${v.state}\nWebsite: ${v.website}\nShort name asked for: ${v.short}`, v.email);
     return html(registerPage(v, true, undefined, true), 200);
   }
   const held = HELD_STATES.has(v.state);
@@ -107,7 +107,7 @@ async function submit(req: Request, ctx: Context) {
   if (!v.contact_name || !v.contact_title) return fail("Please add your name and title.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return fail("Please add a valid email.");
   if (v.phone.replace(/\D/g, "").length < 10) return fail("Please add a phone number with area code.");
-  if (!v.address_1 || !v.city || !/^\d{5}(-\d{4})?$/.test(v.zip)) return fail("Please add the club's street address, city and ZIP.");
+  if (!/^(https?:\/\/)?[^\s.]+\.[^\s]+$/i.test(v.website)) return fail("Please add your club's website.");
   if (s("agree") !== "yes") return fail("Please agree to the Club Referral Agreement.");
   if (!(await isFree(ctx, "slug", slug)) || !(await isFree(ctx, "code", code))) {
     return fail(`${pre} is already taken by another club. Try another short name.`);
@@ -149,7 +149,7 @@ async function submit(req: Request, ctx: Context) {
   // Trello card on Club Affiliates → Active. Everything Tour Amigo needs is on it.
   const tk = Netlify.env.get("TRELLO_KEY"), tt = Netlify.env.get("TRELLO_TOKEN");
   const desc = [
-    `**${v.club_name}** · ${v.city}, ${v.state} · self-signup ${now.slice(0, 10)}`,
+    `**${v.club_name}** · ${v.state} · self-signup ${now.slice(0, 10)}`,
     ``,
     `**Link:** route66pickleballtour.com/${slug}`,
     `**Code to create in Tour Amigo:** ${code} ($500 off per person)`,
@@ -157,7 +157,7 @@ async function submit(req: Request, ctx: Context) {
     `**Contact:** ${v.contact_name}, ${v.contact_title}`,
     `**Email:** ${v.email}`,
     `**Phone:** ${v.phone}`,
-    `**Address:** ${v.address_1}, ${v.city}, ${v.state} ${v.zip}`,
+    `**State:** ${v.state} (address to be taken from the website)`,
     `**Website:** ${website || "(none given)"}`,
     ``,
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,

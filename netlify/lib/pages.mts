@@ -41,6 +41,7 @@ background:var(--optic);color:var(--green);padding:1rem 1.8rem;box-shadow:4px 4p
 form.stack{display:grid;gap:1rem;max-width:36rem}
 input[type=text],input[type=email],input[type=tel]{width:100%;font:400 1rem 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;padding:.75rem .9rem;border:2px solid var(--green);background:var(--white)}
 .field{display:grid;gap:.35rem}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}.row.short{grid-template-columns:1fr 12rem}@media(max-width:560px){.row,.row.short{grid-template-columns:1fr}}
 .hint{font-size:15px;color:var(--muted);margin:0}
 .ok{color:var(--green-line);font-weight:700}.bad{color:#B3261E;font-weight:700}
 .step{background:var(--white);border-left:6px solid var(--optic);padding:1.4rem 1.4rem 1.6rem;margin:1.2rem 0;box-shadow:0 1px 0 var(--rule)}
@@ -104,10 +105,10 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
     <div class="prefix"><span>route66pickleballtour.com/</span><input type="text" name="slug" id="slug" value="${esc(c.suggested_slug)}" required maxlength="40" autocapitalize="none" spellcheck="false"></div>
     <p class="hint" id="slug-msg">Letters, numbers and dashes. Put this link in your member emails; it takes members to the tour and lets us credit your club.</p></div>
   <div class="step"><p class="label">Step B</p><h2>Choose your members' code</h2>
-    <div class="prefix"><input type="text" name="code" id="code" value="${esc(prefix)}" required maxlength="14" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div>
+    <div class="prefix"><input type="text" name="code" id="code" value="${esc(prefix)}" required maxlength="6" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div>
     <p class="hint" id="code-msg">Members type this at checkout to save ${esc(discountText())}.</p></div>
   <div class="step"><p class="label">Step C</p><h2>Agree to the referral terms</h2>
-    <p>Your members save ${esc(discountText())}. The club earns $500 for every booking made with your code that travels, paid within 30 days after the trip ends. We handle every booking and payment.</p>
+    <p>An exclusive $500 discount for ${esc(c.club_name || "your club's")} members plus $500 for ${esc(c.club_name || "your club")} with every booking. We pay the club within 30 days after the trip ends and handle every booking and payment.</p>
     <p><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
     <div class="field"><label class="label" for="sn">Your name</label><input type="text" id="sn" name="signer_name" required autocomplete="name" value="${esc(c.contact_name ?? "")}"></div>
     <div class="field"><label class="label" for="st">Your title at the club</label><input type="text" id="st" name="signer_title" required></div>
@@ -168,33 +169,36 @@ export function registerPage(v: Signup, open: boolean, error?: string, blocked =
 <header class="hero"><div class="wrap">
   <div class="marks"><img src="${SITE}/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour" width="87" height="96"></div>
   <h1>Register for club referral commission</h1>
-  <p>Your members save ${esc(discountText())} on the Route 66 Pickleball Tour, and your club earns $500 for every booking made with your code that travels. Three short steps; we email your ready-to-print flyer and email graphic once they're set up.</p>
+  <p>An exclusive $500 discount for <span class="cn">your club's</span> members plus $500 for <span class="cn2">your club</span> with every booking. Two quick steps; we email your ready-to-print flyer and email graphic once they're set up.</p>
 </div></header>
 <main class="wrap">
 ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</p>` : ""}
 <form method="POST" action="/api/club-signup" id="reg">
   <p style="display:none"><label>Leave blank <input name="bot-field"></label></p>
-  <div class="step"><p class="label">Step 1</p><h2>Your club</h2>
-    ${f("club_name", "Club name", "text", 'required maxlength="120" autocomplete="organization"')}
-    <div class="field"><label class="label" for="short">Short name for your members' code</label>
-      <div class="prefix"><input type="text" id="short" name="short" value="${esc(v.short)}" required maxlength="14" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div>
-      <p class="hint" id="short-msg">3–14 letters or numbers, e.g. ABQE. Your members' code becomes ABQE${CODE_SUFFIX}.</p></div>
-    ${f("website", "Club website (optional)", "text", 'maxlength="200" autocomplete="url"')}
+  <div class="step"><p class="label">Step 1</p><h2>Your club and you</h2>
+    <div class="row short">
+      ${f("club_name", "Club name", "text", 'required maxlength="120" autocomplete="organization"')}
+      <div class="field"><label class="label" for="short">Short name</label>
+        <div class="prefix"><input type="text" id="short" name="short" value="${esc(v.short)}" required minlength="3" maxlength="6" pattern="[A-Za-z0-9]{3,6}" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div></div>
+    </div>
+    <p class="hint" id="short-msg" style="margin:-.5rem 0 1rem">Short name: 3–6 letters or numbers, e.g. ABQE. Your members' code becomes ABQE${CODE_SUFFIX}.</p>
+    <div class="row">
+      ${f("website", "Club website", "text", 'required maxlength="200" autocomplete="url" placeholder="yourclub.com"')}
+      <div class="field"><label class="label" for="state">State</label>
+        <select id="state" name="state" required style="width:100%;font:400 1rem 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;padding:.75rem .9rem;border:2px solid var(--green);background:var(--white)">
+          <option value="">Choose…</option>${Object.keys(STATES).map(opt).join("")}</select></div>
+    </div>
+    <div class="row">
+      ${f("contact_name", "Your name", "text", 'required maxlength="120" autocomplete="name"')}
+      ${f("contact_title", "Your title at the club", "text", 'required maxlength="120" autocomplete="organization-title"')}
+    </div>
+    <div class="row">
+      ${f("email", "Your email", "email", 'required maxlength="200" autocomplete="email"')}
+      ${f("phone", "Phone", "tel", 'required maxlength="40" autocomplete="tel"')}
+    </div>
   </div>
-  <div class="step"><p class="label">Step 2</p><h2>Address and contact</h2>
-    ${f("address_1", "Street address", "text", 'required maxlength="200" autocomplete="address-line1"')}
-    ${f("city", "City", "text", 'required maxlength="80" autocomplete="address-level2"')}
-    <div class="field"><label class="label" for="state">State</label>
-      <select id="state" name="state" required style="font:400 1rem 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;padding:.75rem .9rem;border:2px solid var(--green);background:var(--white)">
-        <option value="">Choose…</option>${Object.keys(STATES).map(opt).join("")}</select></div>
-    ${f("zip", "ZIP code", "text", 'required inputmode="numeric" maxlength="10" autocomplete="postal-code"')}
-    ${f("contact_name", "Your name", "text", 'required maxlength="120" autocomplete="name"')}
-    ${f("contact_title", "Your title at the club", "text", 'required maxlength="120" autocomplete="organization-title"')}
-    ${f("email", "Your email", "email", 'required maxlength="200" autocomplete="email"')}
-    ${f("phone", "Phone", "tel", 'required maxlength="40" autocomplete="tel"')}
-  </div>
-  <div class="step"><p class="label">Step 3</p><h2>Agree to the referral terms</h2>
-    <p>Your members save ${esc(discountText())} with your code. The club earns $500 for every booking made with it that travels, paid within 30 days after the trip ends. We handle every booking and payment.</p>
+  <div class="step"><p class="label">Step 2</p><h2>Agree to the referral terms</h2>
+    <p>An exclusive $500 discount for <span class="cn">your club's</span> members plus $500 for <span class="cn2">your club</span> with every booking. We pay the club within 30 days after the trip ends and handle every booking and payment.</p>
     <p>Your code is for members only: share it inside your club, in emails to your members and on password-protected member pages, never anywhere the public can see it.</p>
     <p><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
     <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I'm authorized to act for this club, and the club agrees to the Club Referral Agreement.</span></label></div>
@@ -202,6 +206,9 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
 </form>
 <script>
 (function(){
+  var n=document.getElementById('club_name');
+  function nm(){var t=n.value.trim();document.querySelectorAll('.cn').forEach(function(e){e.textContent=t||"your club's"});document.querySelectorAll('.cn2').forEach(function(e){e.textContent=t||'your club'})}
+  n.addEventListener('input',nm);nm();
   var s=document.getElementById('short'),m=document.getElementById('short-msg'),tm;
   function check(){var v=s.value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!v)return;
     fetch('/api/club-check?kind=code&value='+encodeURIComponent(v)).then(function(r){return r.json()}).then(function(j){

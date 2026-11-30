@@ -169,7 +169,7 @@ export function normCodePrefix(v: string): string {
 }
 
 export function codeProblem(prefix: string): string | null {
-  if (prefix.length < 2 || prefix.length > 14) return `Use 2–14 letters or numbers before ${CODE_SUFFIX}.`;
+  if (prefix.length < 3 || prefix.length > 6) return `Use 3–6 letters or numbers before ${CODE_SUFFIX}.`;
   return null;
 }
 
