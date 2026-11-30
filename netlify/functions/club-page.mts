@@ -1,5 +1,5 @@
 import type { Context, Config } from "@netlify/functions";
-import { clubBySlug, html, trackingUrl, MANUAL_LINKS } from "../lib/clubs.mts";
+import { clubBySlug, html, trackingUrl, MANUAL_LINKS, TERMS_URL } from "../lib/clubs.mts";
 import { notFound } from "../lib/pages.mts";
 
 /**
@@ -11,6 +11,8 @@ import { notFound } from "../lib/pages.mts";
  */
 export default async (req: Request, ctx: Context) => {
   const slug = (ctx.params?.slug ?? "").toLowerCase();
+  // The Club Referral Agreement moved to pickle.tours (30 Nov 2026).
+  if (slug === "club-terms" || slug === "club-terms.html") return new Response(null, { status: 301, headers: { Location: TERMS_URL } });
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return html(notFound(), 404);
   let code = MANUAL_LINKS[slug];
   if (!code) {

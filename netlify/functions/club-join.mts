@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import {
   getClub, putClub, store, isProduction, isFree, normSlug, slugProblem, normCodePrefix, codeProblem,
-  CODE_SUFFIX, TERMS_VERSION, SITE, html,
+  CODE_SUFFIX, TERMS_VERSION, SITE, PICKLE, html,
 } from "../lib/clubs.mts";
 import { joinPage, donePage, notFound } from "../lib/pages.mts";
 
@@ -50,7 +50,7 @@ async function check(ctx: Context, url: URL) {
   const kind = url.searchParams.get("kind");
   const token = url.searchParams.get("token") ?? "";
   const raw = url.searchParams.get("value") ?? "";
-  const json = (o: object) => Response.json(o, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": "https://pickle.tours" } });
+  const json = (o: object) => Response.json(o, { headers: { "Cache-Control": "no-store", "Access-Control-Allow-Origin": PICKLE } });
   if (kind === "slug") {
     const v = normSlug(raw);
     const p = slugProblem(v);
@@ -132,6 +132,10 @@ export default async (req: Request, ctx: Context) => {
   if (p === "/api/club-register") return req.method === "POST" ? register(req, ctx) : html(notFound(), 405);
 
   const token = ctx.params?.token ?? "";
+  // The join page lives at pickle.tours/join/<token> (proxied to /api/join/<token> here). Old links forward.
+  if ((p.startsWith("/join/") || p.startsWith("/club-preview/")) && isProduction(ctx)) {
+    return new Response(null, { status: 301, headers: { Location: `${PICKLE}/join/${encodeURIComponent(token)}`, "X-Robots-Tag": "noindex, nofollow" } });
+  }
   const club = await getClub(ctx, token);
   if (!club || club.status === "declined") return html(notFound(), 404);
   const noindex = { "X-Robots-Tag": "noindex, nofollow" };
@@ -140,5 +144,5 @@ export default async (req: Request, ctx: Context) => {
 };
 
 export const config: Config = {
-  path: ["/club-preview/:token", "/join/:token", "/api/club-check", "/api/club-register"],
+  path: ["/club-preview/:token", "/join/:token", "/api/join/:token", "/api/club-check", "/api/club-register"],
 };

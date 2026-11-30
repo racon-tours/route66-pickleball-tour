@@ -1,5 +1,5 @@
 /** HTML for the club sign-up flow (clubs get a tracked short link, not a page). Brand: Guide v1.3 tokens. */
-import { ClubRecord, esc, discountText, CODE_SUFFIX, TERMS_VERSION, normCodePrefix, STATES } from "./clubs.mts";
+import { ClubRecord, esc, discountText, CODE_SUFFIX, TERMS_VERSION, normCodePrefix, STATES, SITE, TERMS_URL } from "./clubs.mts";
 import type { Signup } from "../functions/club-signup.mts";
 
 const FONTS = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -64,7 +64,7 @@ function shell(title: string, body: string, opts: { noindex?: boolean; desc?: st
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>${opts.desc ? `<meta name="description" content="${esc(opts.desc)}">` : ""}
 ${opts.noindex ? '<meta name="robots" content="noindex,nofollow">' : ""}
-<link rel="icon" href="/assets/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<link rel="icon" href="${SITE}/assets/favicon-32.png" sizes="32x32"><link rel="apple-touch-icon" href="${SITE}/assets/favicon-180.png">
 ${FONTS}<style>${CSS}</style>${GTM_HEAD}</head><body>${body}</body></html>`;
 }
 
@@ -80,7 +80,7 @@ const FOOT = `<footer class="pdt-foot">
     <div class="pdt-right">
       <nav aria-label="Footer"><a href="mailto:hello@pickle.tours">hello@pickle.tours</a> <a href="https://pickle.tours/terms">Terms</a> <a href="https://pickle.tours/privacy">Privacy</a></nav>
       <p class="sot-phone"><a href="tel:+18887743465">Call or text 1-888-774-DINK</a></p>
-      <img class="pdt-logo" src="/assets/pdt-wordmark-green.png" alt="Pickle Dot Tours" width="640" height="164">
+      <img class="pdt-logo" src="${SITE}/assets/pdt-wordmark-green.png" alt="Pickle Dot Tours" width="640" height="164">
     </div>
   </div>
 </footer>`;
@@ -92,7 +92,7 @@ export function joinPage(c: ClubRecord, open: boolean, error?: string) {
   const closed = open ? "" : `<div class="notice">Sign-up opens once the club agreement is final. You can look around — we'll email you when it's ready.</div>`;
   const body = `${closed}
 <header class="hero"><div class="wrap">
-  <div class="marks">${clubMark(c)}<span class="x">×</span><img src="/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour" width="87" height="96"></div>
+  <div class="marks">${clubMark(c)}<span class="x">×</span><img src="${SITE}/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour" width="87" height="96"></div>
   <h1>Set up ${name}'s club link</h1>
   <p>Four quick steps. When you finish, your club link goes live and your members' code starts working at booking.</p>
 </div></header>
@@ -107,8 +107,8 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
     <div class="prefix"><input type="text" name="code" id="code" value="${esc(prefix)}" required maxlength="14" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div>
     <p class="hint" id="code-msg">Members type this at checkout to save ${esc(discountText())}.</p></div>
   <div class="step"><p class="label">Step C</p><h2>Agree to the referral terms</h2>
-    <p>Your members save ${esc(discountText())}. The club earns $250 for every member who books with your code and travels, paid within 30 days after their trip ends. We handle every booking and payment.</p>
-    <p><a href="/club-terms.html" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
+    <p>Your members save ${esc(discountText())}. The club earns $500 for every booking made with your code that travels, paid within 30 days after the trip ends. We handle every booking and payment.</p>
+    <p><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
     <div class="field"><label class="label" for="sn">Your name</label><input type="text" id="sn" name="signer_name" required autocomplete="name" value="${esc(c.contact_name ?? "")}"></div>
     <div class="field"><label class="label" for="st">Your title at the club</label><input type="text" id="st" name="signer_title" required></div>
     <div class="field"><label class="label" for="se">Your email</label><input type="email" id="se" name="signer_email" required autocomplete="email" value="${esc(c.contact_email ?? "")}"></div>
@@ -148,7 +148,7 @@ export function donePage(c: ClubRecord, url: string) {
 export function notFound() {
   return shell("Page not found | Route 66 Pickleball Tour", `<header class="hero"><div class="wrap">
   <h1>That exit isn't on our map.</h1><p>The page you're after doesn't exist (or isn't live yet).</p>
-  <p><a class="btn" href="/">Back to the tour</a></p></div></header>${FOOT}`, { noindex: true });
+  <p><a class="btn" href="${SITE}/">Back to the tour</a></p></div></header>${FOOT}`, { noindex: true });
 }
 
 /** Self-serve registration (/clubs/register), linked from the MailerLite welcome email. */
@@ -158,7 +158,7 @@ export function registerPage(v: Signup, open: boolean, error?: string, blocked =
   <h1>We're not there yet.</h1>
   <p>Thanks, ${esc(v.contact_name || "friend")}. The club referral program isn't open to clubs in ${esc(STATES[v.state] ?? v.state)} yet.
   Mike has your details and will be in touch personally.</p>
-  <p><a class="btn" href="/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
+  <p><a class="btn" href="${SITE}/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
   }
   const closed = open ? "" : `<div class="notice">Registration isn't open yet. We'll email you when it is.</div>`;
   const opt = (code: string) => `<option value="${code}"${v.state === code ? " selected" : ""}>${esc(STATES[code])}</option>`;
@@ -166,9 +166,9 @@ export function registerPage(v: Signup, open: boolean, error?: string, blocked =
     `<div class="field"><label class="label" for="${id}">${label}</label><input type="${type}" id="${id}" name="${id}" value="${esc(v[id])}" ${extra}></div>`;
   const body = `${closed}
 <header class="hero"><div class="wrap">
-  <div class="marks"><img src="/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour" width="87" height="96"></div>
+  <div class="marks"><img src="${SITE}/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour" width="87" height="96"></div>
   <h1>Register for club referral commission</h1>
-  <p>Your members save ${esc(discountText())} on the Route 66 Pickleball Tour, and your club earns $250 for every member who books with your code and travels. Three short steps; we email your member flyer, newsletter graphic, link and code once they're set up.</p>
+  <p>Your members save ${esc(discountText())} on the Route 66 Pickleball Tour, and your club earns $500 for every booking made with your code that travels. Three short steps; we email your member flyer, newsletter graphic, link and code once they're set up.</p>
 </div></header>
 <main class="wrap">
 ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</p>` : ""}
@@ -194,9 +194,9 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
     ${f("phone", "Phone", "tel", 'required maxlength="40" autocomplete="tel"')}
   </div>
   <div class="step"><p class="label">Step 3</p><h2>Agree to the referral terms</h2>
-    <p>Your members save ${esc(discountText())} with your code. The club earns $250 for every member who books with it and travels, paid within 30 days after their trip ends. We handle every booking and payment.</p>
+    <p>Your members save ${esc(discountText())} with your code. The club earns $500 for every booking made with it that travels, paid within 30 days after the trip ends. We handle every booking and payment.</p>
     <p>Your code is for members only: share it inside your club, in emails to your members and on password-protected member pages, never anywhere the public can see it.</p>
-    <p><a href="/club-terms.html" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
+    <p><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
     <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I'm authorized to act for this club, and the club agrees to the Club Referral Agreement.</span></label></div>
   <p style="margin:2rem 0 3rem"><button class="btn dark" type="submit" ${open ? "" : "disabled"}>Register our club</button></p>
 </form>
@@ -220,12 +220,12 @@ export function registeredPage(clubName = "Your club", email = "", heldState?: s
   <h1>${esc(clubName)} is registered.</h1>
   <p>We've reserved your club link and code. We're finishing our ${esc(heldState)} travel-seller registration, and as soon as it clears we'll switch your code on and email your member flyer, newsletter graphic, link and code${email ? ` to ${esc(email)}` : ""}.</p>
   <p>Questions? Call or text 1-888-774-DINK.</p>
-  <p><a class="btn" href="/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
+  <p><a class="btn" href="${SITE}/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
   }
   return shell("You're registered | Route 66 Pickleball Tour", `<header class="hero"><div class="wrap">
   <span class="script">You're in!</span>
   <h1>${esc(clubName)} is registered.</h1>
   <p>We're setting up your members' code now. Your member flyer, newsletter graphic, club link and code will arrive by email${email ? ` at ${esc(email)}` : ""}, usually within a business day.</p>
   <p>Questions? Call or text 1-888-774-DINK.</p>
-  <p><a class="btn" href="/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
+  <p><a class="btn" href="${SITE}/">See the tour</a></p></div></header>${FOOT}`, { noindex: true });
 }
