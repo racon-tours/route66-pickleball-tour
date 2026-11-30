@@ -128,7 +128,6 @@ async function register(req: Request, ctx: Context) {
 export default async (req: Request, ctx: Context) => {
   const url = new URL(req.url);
   const p = url.pathname;
-  if (p === "/api/club-check" && url.searchParams.get("ipcheck") === "1") return Response.json({ xff: req.headers.get("x-forwarded-for"), nf: req.headers.get("x-nf-client-connection-ip"), picked: clientIp(req) }, { headers: { "Cache-Control": "no-store" } });
   if (p === "/api/club-check") return check(ctx, url);
   if (p === "/api/club-register") return req.method === "POST" ? register(req, ctx) : html(notFound(), 405);
 
