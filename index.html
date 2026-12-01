@@ -222,6 +222,7 @@
   .pdt-foot{background:var(--ink);color:#E4E2D9;padding:clamp(32px,4vw,64px) 0;font-size:clamp(.85rem,.95vw,1.05rem)}
   .pdt-grid{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
   .pdt-right{text-align:right}
+  .pdt-grid .pdt-right{grid-column:1/-1;justify-self:end}.pdt-grid .pdt-legal{grid-column:1/-1;order:2;margin:0}
   .pdt-right nav a,.sot-phone a{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;text-decoration:none;
     font-size:clamp(1rem,1.25vw,1.5rem);color:#E4E2D9;margin-left:20px}
   .sot-phone a{color:var(--optic)}
@@ -238,7 +239,7 @@
     .vig-band{display:none}
     .paddles{position:static;margin-left:auto;width:138px}
     .facts div{grid-template-columns:1fr}.facts dt{border-right:0;padding-bottom:0}
-    .pdt-right{text-align:left}.pdt-right nav a{margin:0 16px 0 0}
+    .pdt-right{text-align:left}.pdt-grid .pdt-right{justify-self:start}.pdt-right nav a{margin:0 16px 0 0}
     .dir-toggle button{padding:12px 18px}
   }
 

@@ -51,7 +51,7 @@ h1,h2,p,label{overflow-wrap:break-word}
 .check{display:flex;gap:.7rem;align-items:flex-start}.check input{margin-top:.45rem;width:20px;height:20px;flex:none}
 footer{padding:2rem 0 3rem;font-size:15px;color:var(--muted)}
 footer.pdt-foot .pdt-grid{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:1.5rem 2.5rem}
-footer.pdt-foot .pdt-legal{flex:1 1 280px;order:1;margin:0;font-size:10px;line-height:1.6;letter-spacing:.01em}
+footer.pdt-foot .pdt-legal{flex:1 1 100%;order:3;margin:0;font-size:10px;line-height:1.6;letter-spacing:.01em}
 footer.pdt-foot .pdt-right{flex:0 1 auto;order:2;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:.75rem}
 footer.pdt-foot .pdt-right nav{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.4rem 1.1rem}
 footer.pdt-foot .sot-phone{margin:0;font-weight:700;font-size:clamp(1.2rem,3vw,1.5rem);line-height:1.2;letter-spacing:.01em}
