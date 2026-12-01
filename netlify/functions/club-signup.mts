@@ -58,7 +58,7 @@ async function mlGroupId(): Promise<string> {
 }
 
 async function ensureField() {
-  const fields = await ml(`/fields?filter[keyword]=referral_club&limit=100`);
+  const fields = await ml(`/fields?limit=100`); // keyword filter matches field names, not keys, so list them all
   if (!fields.data?.some((f: any) => f.key === "referral_club")) {
     await ml(`/fields`, { method: "POST", body: JSON.stringify({ name: "Referral Club", type: "text" }) });
   }
