@@ -168,7 +168,7 @@ export default async (req: Request) => {
 
     const r = await zoom(`/meetings/${meeting}/registrants${occ ? `?occurrence_ids=${occ}` : ""}`, { method: "POST", body: JSON.stringify(reg) });
     if (!r.ok) {
-      console.error("zoom register", kind, date, r.status, JSON.stringify(r.body).slice(0, 300));
+      console.error("zoom register", kind, pick.id, r.status, JSON.stringify(r.body).slice(0, 300));
       return json({ ok: false, message: "Zoom couldn't take that registration just now." }, 502);
     }
     return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
