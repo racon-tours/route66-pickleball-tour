@@ -136,7 +136,7 @@ async function submit(req: Request, ctx: Context) {
   try {
     await ensureField();
     await ml(`/subscribers`, { method: "POST", body: JSON.stringify({
-      email: v.email, groups: [await mlGroupId()], status: "active", // registering is joining the list (Mike, 30 Nov 2026)
+      email: v.email, groups: [await mlGroupId()], // no status: MailerLite double opt-in sends the confirm email (Mike, 30 Nov 2026)
       fields: { name: v.contact_name, company: v.club_name, phone: v.phone, referral_club: code,
                 club_name: v.club_name, club_code: code, club_link: `${SITE}/${slug}` },
     }) });
