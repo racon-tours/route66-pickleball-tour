@@ -162,6 +162,7 @@ async function submit(req: Request, ctx: Context) {
     ``,
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,
     `MailerLite tag: ${rec.registration!.mailerlite_ok ? "done" : "FAILED — check"}`,
+    `**Email confirmed:** not yet. A comment appears on this card when they click the confirm link; the kit email only reaches them after that.`,
     `Promo kit: being made from the Canva templates (flyer + email graphic). Links are posted here as a comment when ready; nothing goes to the club until this card is moved to Onboarded.`,
     ``,
     held
