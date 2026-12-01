@@ -36,7 +36,7 @@ async function ml(path: string, init: RequestInit = {}) {
 
 /** Find-or-create the club partner group, and the referral_club field club-link visitors' waitlist signups are tagged with. */
 async function mailerliteSetup(): Promise<string> {
-  const fields = await ml(`/fields?filter[keyword]=referral_club&limit=100`);
+  const fields = await ml(`/fields?limit=100`); // keyword filter matches field names, not keys
   if (!fields.data?.some((f: any) => f.key === "referral_club")) {
     await ml(`/fields`, { method: "POST", body: JSON.stringify({ name: "Referral Club", type: "text" }) });
   }
