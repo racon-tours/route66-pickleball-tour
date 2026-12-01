@@ -91,14 +91,14 @@ async function submit(req: Request, ctx: Context) {
   const fail = (msg: string) => html(registerPage(v, true, msg), 422);
 
   if (!v.club_name) return fail("Please add your club's name.");
-  if (!STATES[v.state]) return fail("Please choose your club's state.");
-  if (BLOCKED_STATES.has(v.state)) {
+  // No state on the form (Mike, 30 Nov 2026): a club's state says nothing about where its members live.
+  if (v.state && BLOCKED_STATES.has(v.state)) {
     await alertMike(ctx, `Club registration from ${STATES[v.state]} needs you: ${v.club_name || "(no name)"}`,
       `${v.club_name} (${v.state}) tried to register for the club referral program. Registration is closed in ${STATES[v.state]}, so nothing was saved and they were told we'll be in touch.\n\n` +
       `Contact: ${v.contact_name}, ${v.contact_title}\nEmail: ${v.email}\nPhone: ${v.phone}\nState: ${v.state}\nWebsite: ${v.website}\nShort name asked for: ${v.short}`, v.email);
     return html(registerPage(v, true, undefined, true), 200);
   }
-  const held = HELD_STATES.has(v.state);
+  const held = !!v.state && HELD_STATES.has(v.state);
   const pre = normCodePrefix(v.short);
   const slug = pre.toLowerCase();
   const code = pre + CODE_SUFFIX;
@@ -149,7 +149,7 @@ async function submit(req: Request, ctx: Context) {
   // Trello card on Club Affiliates → Active. Everything Tour Amigo needs is on it.
   const tk = Netlify.env.get("TRELLO_KEY"), tt = Netlify.env.get("TRELLO_TOKEN");
   const desc = [
-    `**${v.club_name}** · ${v.state} · self-signup ${now.slice(0, 10)}`,
+    `**${v.club_name}** · self-signup ${now.slice(0, 10)}`,
     ``,
     `**Link:** route66pickleballtour.com/${slug}`,
     `**Code to create in Tour Amigo:** ${code} ($500 off per person)`,
@@ -157,7 +157,7 @@ async function submit(req: Request, ctx: Context) {
     `**Contact:** ${v.contact_name}, ${v.contact_title}`,
     `**Email:** ${v.email}`,
     `**Phone:** ${v.phone}`,
-    `**State:** ${v.state} (address to be taken from the website)`,
+    `**Address:** take from the club's website`,
     `**Website:** ${website || "(none given)"}`,
     ``,
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,

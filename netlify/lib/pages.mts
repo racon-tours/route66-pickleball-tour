@@ -182,12 +182,7 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
         <div class="prefix"><input type="text" id="short" name="short" value="${esc(v.short)}" required minlength="3" maxlength="6" pattern="[A-Za-z0-9]{3,6}" autocapitalize="characters" spellcheck="false" style="text-transform:uppercase"><span>${CODE_SUFFIX}</span></div></div>
     </div>
     <p class="hint" id="short-msg" style="margin:-.5rem 0 1rem">Short name: 3–6 letters or numbers, e.g. ABQE. Your members' code becomes ABQE${CODE_SUFFIX}.</p>
-    <div class="row">
-      ${f("website", "Club website", "text", 'required maxlength="200" autocomplete="url" placeholder="yourclub.com"')}
-      <div class="field"><label class="label" for="state">State</label>
-        <select id="state" name="state" required style="width:100%;font:400 1rem 'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;padding:.75rem .9rem;border:2px solid var(--green);background:var(--white)">
-          <option value="">Choose…</option>${Object.keys(STATES).map(opt).join("")}</select></div>
-    </div>
+    ${f("website", "Club website", "text", 'required maxlength="200" autocomplete="url" placeholder="yourclub.com"')}
     <div class="row">
       ${f("contact_name", "Your name", "text", 'required maxlength="120" autocomplete="name"')}
       ${f("contact_title", "Your title at the club", "text", 'required maxlength="120" autocomplete="organization-title"')}
@@ -202,7 +197,7 @@ ${error ? `<p class="bad" role="alert" style="margin-top:1.4rem">${esc(error)}</
     <p>Your code is for members only: share it inside your club, in emails to your members and on password-protected member pages, never anywhere the public can see it.</p>
     <p><a href="${TERMS_URL}" target="_blank" rel="noopener">Read the Club Referral Agreement</a> (version ${TERMS_VERSION}).</p>
     <label class="check"><input type="checkbox" name="agree" value="yes" required><span>I'm authorized to act for this club, and the club agrees to the Club Referral Agreement.</span></label></div>
-  <p style="margin:2rem 0 3rem"><button class="btn dark" type="submit" ${open ? "" : "disabled"}>Register our club</button></p>
+  <p style="margin:2rem 0 3rem"><button class="btn dark" type="submit" ${open ? "" : "disabled"}>Register my Club</button></p>
 </form>
 <script>
 (function(){
