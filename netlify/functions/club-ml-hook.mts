@@ -29,6 +29,10 @@ export default async (req: Request, ctx: Context) => {
     if (!r.ok) continue;
     const sub = (await r.json()).data;
     if (sub?.status !== "active") continue;
+    // Now that they're confirmed (active), fill in the rest; updating an active subscriber sends no second confirm email.
+    await fetch(`${ML}/subscribers`, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ email, fields: { company: rec.club_name, phone: rec.phone ?? "", referral_club: rec.registration!.code } }) })
+      .catch((e) => console.error("club-ml-hook: fields", e));
     const now = new Date().toISOString();
     (rec.registration as any).email_confirmed_at = now;
     await putClub(ctx, rec);

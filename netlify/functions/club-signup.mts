@@ -35,6 +35,7 @@ const registrationOpen = (ctx: Context) =>
 
 const ML = "https://connect.mailerlite.com/api";
 const ML_GROUP = "Pickle Dot Tours — Club Affiliates";
+const ML_FORM = "https://assets.mailerlite.com/jsonp/2737371/forms/203232587911529667/subscribe"; // Club & Pro Partners form (double opt-in)
 const TRELLO_ACTIVE_LIST = "6adae72f79e9a73bc71cd928"; // Club Affiliates → Active
 const PICKLE_THANKS = "https://pickle.tours/clubs-thanks"; // the pickle.tours/clubs form posts here with from=pickle.tours
 const redirect = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
@@ -132,14 +133,18 @@ async function submit(req: Request, ctx: Context) {
   await st.set(`slug/${slug}`, token);
   await st.set(`code/${code}`, token);
 
-  // MailerLite: they joined the list in step A; tag them with the code (re-adds to the group if they came another way).
+  // MailerLite: submit through the "Club & Pro Partners" form, not the API, so the club gets that form's own
+  // confirmation email (club wording; the API one is shared with guests and advisors). Mike, 30 Nov 2026.
+  // The remaining fields are written by club-ml-hook once the club confirms.
   try {
-    await ensureField();
-    await ml(`/subscribers`, { method: "POST", body: JSON.stringify({
-      email: v.email, groups: [await mlGroupId()], // no status: MailerLite double opt-in sends the confirm email (Mike, 30 Nov 2026)
-      fields: { name: v.contact_name, company: v.club_name, phone: v.phone, referral_club: code,
-                club_name: v.club_name, club_code: code, club_link: `${SITE}/${slug}` },
-    }) });
+    const fd = new URLSearchParams({
+      "fields[email]": v.email, "fields[name]": v.contact_name, "fields[club_name]": v.club_name,
+      "fields[club_code]": code, "fields[club_link]": `${SITE}/${slug}`, "fields[signup_source]": "pickle.tours/clubs",
+      "ml-submit": "1", "anticsrf": "true",
+    });
+    const r = await fetch(ML_FORM, { method: "POST", body: fd });
+    const j: any = await r.json().catch(() => ({}));
+    if (!r.ok || !j.success) throw new Error(`form ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
     rec.registration!.mailerlite_ok = true;
   } catch (e) {
     console.error("club-signup: MailerLite", e);
