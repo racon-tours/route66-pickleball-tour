@@ -7,14 +7,59 @@ import type { Config } from "@netlify/functions";
  *   POST /api/webinar              registers one person for one Tuesday; Zoom emails the join link
  * Zoom keys: Server-to-Server OAuth app "Pickle Dot Tours site", 1Password item "Zoom Signup Embed API"
  * (vault RaconTours), stored here as ZOOM_ACCOUNT_ID / ZOOM_CLIENT_ID / ZOOM_CLIENT_SECRET.
- * The app has registrant scopes only (no meeting read), so meeting numbers and start times live here.
+ * Sessions are read live from Zoom: every upcoming meeting whose topic matches a series below is that series,
+ * so a new or replacement Zoom series is picked up by its name (keep "Clubs", "Travel Advisors" or
+ * "Info Session" in the topic). The meeting numbers are only a fallback if the meeting list can't be read.
  */
 
-const SERIES: Record<string, { meeting: number; start: string }> = {
-  "clubs": { meeting: 79841335118, start: "11:00" },
-  "advisors": { meeting: 76697072756, start: "12:30" },
-  "info-session": { meeting: 83267233703, start: "14:00" },
+const SERIES: Record<string, { match: RegExp; fallback: number }> = {
+  "clubs": { match: /\bclubs?\b/i, fallback: 79841335118 },
+  "advisors": { match: /\badvisors?\b/i, fallback: 76697072756 },
+  "info-session": { match: /\binfo(rmation)? session\b/i, fallback: 83267233703 },
 };
+
+type Session = { id: string; start: string; minutes: number };
+const sCache: { at: number; meetings: { id: number; topic: string }[] } = { at: 0, meetings: [] };
+const dCache: Record<number, { until: number; det: any }> = {};
+
+async function meetingsFor(kind: string): Promise<number[]> {
+  if (Date.now() - sCache.at > 5 * 60000) {
+    const r = await zoom(`/users/me/meetings?type=upcoming_meetings&page_size=300`);
+    if (r.ok) {
+      const seen = new Map<number, string>();
+      for (const m of r.body.meetings ?? []) seen.set(m.id, m.topic ?? "");
+      sCache.meetings = [...seen].map(([id, topic]) => ({ id, topic }));
+      sCache.at = Date.now();
+    }
+  }
+  const ids = sCache.meetings.filter((m) => SERIES[kind].match.test(m.topic)).map((m) => m.id);
+  return ids.length ? ids : [SERIES[kind].fallback];
+}
+
+async function detail(id: number) {
+  const c = dCache[id];
+  if (c && c.until > Date.now()) return c.det;
+  const r = await zoom(`/meetings/${id}`);
+  if (!r.ok) throw new Error(`Zoom meeting ${id} ${r.status}`);
+  dCache[id] = { until: Date.now() + 5 * 60000, det: r.body };
+  return r.body;
+}
+
+/** Upcoming sessions across every Zoom meeting in the series, soonest first. id = "<meeting>:<occurrence>". */
+async function sessions(kind: string): Promise<Session[]> {
+  const out: Session[] = [];
+  for (const id of await meetingsFor(kind)) {
+    const d = await detail(id);
+    const mins = d.duration ?? 30;
+    const occ = d.occurrences?.length
+      ? d.occurrences.filter((o: any) => o.status === "available").map((o: any) => ({ occ: o.occurrence_id, start: o.start_time, mins: o.duration ?? mins }))
+      : d.start_time ? [{ occ: "", start: d.start_time, mins }] : [];
+    for (const o of occ) {
+      if (Date.parse(o.start) + o.mins * 60000 > Date.now()) out.push({ id: `${id}:${o.occ}`, start: o.start, minutes: o.mins });
+    }
+  }
+  return out.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).slice(0, 8);
+}
 
 const ORIGINS = ["https://pickle.tours", "https://route66pickleballtour.com"];
 
@@ -62,22 +107,11 @@ const qCache: Record<string, { q: Questions; until: number }> = {};
 async function questions(kind: string): Promise<Questions> {
   const c = qCache[kind];
   if (c && c.until > Date.now()) return c.q;
-  const r = await zoom(`/meetings/${SERIES[kind].meeting}/registrants/questions`);
+  const r = await zoom(`/meetings/${(await meetingsFor(kind))[0]}/registrants/questions`);
   if (!r.ok) throw new Error(`Zoom questions ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
   const q = { questions: r.body.questions ?? [], custom_questions: r.body.custom_questions ?? [] };
   qCache[kind] = { q, until: Date.now() + 10 * 60000 };
   return q;
-}
-
-/** The UTC instant of a Chicago wall-clock time (handles CST and CDT). */
-function chicagoInstant(date: string, hhmm: string): number | null {
-  for (const off of ["-06:00", "-05:00"]) {
-    const t = Date.parse(`${date}T${hhmm}:00${off}`);
-    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(new Date(t));
-    const g = (k: string) => parts.find((p) => p.type === k)?.value;
-    if (`${g("year")}-${g("month")}-${g("day")}` === date && `${g("hour")}:${g("minute")}` === hhmm) return t;
-  }
-  return null;
 }
 
 const STD_FIELDS = ["first_name", "last_name", "email", "city", "state", "phone", "country", "zip", "address", "industry", "org", "job_title", "comments"];
@@ -93,21 +127,22 @@ export default async (req: Request) => {
     if (req.method === "GET") {
       const kind = url.searchParams.get("kind") ?? "";
       if (!SERIES[kind]) return json({ ok: false, message: "Unknown webinar." }, 404);
-      return json({ ok: true, ...(await questions(kind)) });
+      return json({ ok: true, ...(await questions(kind)), sessions: await sessions(kind) });
     }
     if (req.method !== "POST") return json({ ok: false, message: "Method not allowed." }, 405);
 
     const b: any = await req.json().catch(() => ({}));
     if (b.website) return json({ ok: true, start_time: null }); // honeypot: bots fill every field
     const kind = clip(b.kind, 40);
-    const s = SERIES[kind];
-    if (!s) return json({ ok: false, message: "Unknown webinar." }, 400);
+    if (!SERIES[kind]) return json({ ok: false, message: "Unknown webinar." }, 400);
 
-    const date = clip(b.date, 10);
-    const at = /^\d{4}-\d{2}-\d{2}$/.test(date) ? chicagoInstant(date, s.start) : null;
-    if (!at || new Date(at).getUTCDay() !== 2 || at < Date.now() - 15 * 60000 || at > Date.now() + 200 * 86400000) {
-      return json({ ok: false, message: "Please pick one of the listed Tuesdays." }, 400);
+    const list = await sessions(kind);
+    let pick = list.find((x) => x.id === clip(b.session, 60));
+    if (!pick && /^\d{4}-\d{2}-\d{2}$/.test(clip(b.date, 10))) { // older cached widgets send a date
+      pick = list.find((x) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(x.start)) === b.date);
     }
+    if (!pick) return json({ ok: false, message: "Please pick one of the listed sessions." }, 400);
+    const [meeting, occ] = pick.id.split(":");
 
     const q = await questions(kind);
     const reg: Record<string, unknown> = {};
@@ -131,12 +166,12 @@ export default async (req: Request) => {
     if (missing.length) return json({ ok: false, message: "Please fill in: " + missing.join(", ") + "." }, 400);
     if (custom.length) reg.custom_questions = custom;
 
-    const r = await zoom(`/meetings/${s.meeting}/registrants?occurrence_ids=${at}`, { method: "POST", body: JSON.stringify(reg) });
+    const r = await zoom(`/meetings/${meeting}/registrants${occ ? `?occurrence_ids=${occ}` : ""}`, { method: "POST", body: JSON.stringify(reg) });
     if (!r.ok) {
       console.error("zoom register", kind, date, r.status, JSON.stringify(r.body).slice(0, 300));
       return json({ ok: false, message: "Zoom couldn't take that registration just now." }, 502);
     }
-    return json({ ok: true, start_time: new Date(at).toISOString(), join_url: r.body.join_url ?? null });
+    return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
   } catch (e) {
     console.error("webinar", e);
     return json({ ok: false, message: "Registration is unavailable just now." }, 500);
