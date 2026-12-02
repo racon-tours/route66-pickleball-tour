@@ -13,8 +13,8 @@ CHECKED = "November 2026"
 CITIES = [
   {
     "slug": "chicago", "name": "Chicago", "state": "Illinois", "font": "Monoton",
-    "title": "Chicago: where to eat, drink and explore near the Chicago Athletic Association",
-    "desc": "Your Route 66 Pickleball Tour night in Chicago: what's inside the Chicago Athletic Association, plus the best food, blues and sights a short walk from Millennium Park.",
+    "title": "Chicago Athletic Association: where to eat, drink and explore",
+    "desc": "Your Route 66 Pickleball Tour night in Chicago: inside the Chicago Athletic Association, plus food, blues and sights a short walk from Millennium Park.",
     "when": [("Westbound", "Day 1 (Sunday) — arrival, Kickoff Reception 7:00–9:00 pm"),
              ("Eastbound", "Day 10 (Thursday) — Farewell Happy Hour, then your last night")],
     "hotels": [("Chicago Athletic Association", "12 S. Michigan Ave., across from Millennium Park",
@@ -49,7 +49,7 @@ CITIES = [
   },
   {
     "slug": "st-louis", "name": "St. Louis", "state": "Missouri", "font": "Chango",
-    "title": "St. Louis: where to eat, drink and explore in the Central West End",
+    "title": "St. Louis Central West End: where to eat, drink and explore",
     "desc": "Your Route 66 Pickleball Tour night in St. Louis at the Chase Park Plaza: dinner, drinks and sights in the Central West End, your tour directors' home neighborhood.",
     "when": [("Westbound", "Day 2 (Monday) — after the morning session and the drive down from Chicago"),
              ("Eastbound", "Day 9 (Wednesday) — after the Ozarks and the big river")],
@@ -114,7 +114,7 @@ CITIES = [
   },
   {
     "slug": "amarillo", "name": "Amarillo", "state": "Texas", "font": "Rye",
-    "title": "Amarillo: where to eat and drink near The Barfield after Cadillac Ranch",
+    "title": "Amarillo near The Barfield: where to eat after Cadillac Ranch",
     "desc": "Your Route 66 Pickleball Tour night in Amarillo: steak, patios and live music near The Barfield on Polk Street, plus Route 66's Sixth Street district.",
     "when": [("Westbound", "Day 5 (Thursday) — the road all day, Cadillac Ranch at golden hour"),
              ("Eastbound", "Day 6 (Sunday) — the Blue Swallow at Tucumcari, then Cadillac Ranch")],
@@ -142,7 +142,7 @@ CITIES = [
   },
   {
     "slug": "albuquerque", "name": "Albuquerque", "state": "New Mexico", "font": "Vast Shadow",
-    "title": "Albuquerque: green chile, rooftop cocktails and Route 66 near Hotel Parq Central",
+    "title": "Albuquerque: green chile and Route 66 near Hotel Parq Central",
     "desc": "Your Route 66 Pickleball Tour night in Albuquerque at Hotel Parq Central, a restored 1926 railway hospital on Route 66: New Mexican food, EDo dining and Old Town.",
     "when": [("Westbound", "Day 6 (Friday) — after the morning session"),
              ("Eastbound", "Day 5 (Saturday) — after the Wigwam Motel at Holbrook")],
@@ -231,7 +231,7 @@ CITIES = [
   {
     "slug": "santa-monica", "name": "Santa Monica", "state": "California", "font": "Baumans",
     "title": "Santa Monica: where to eat, drink and explore near the pier",
-    "desc": "Your Route 66 Pickleball Tour nights in Santa Monica at The Georgian and The Eden on Ocean Avenue: the End of the Trail sign, the pier, dinner and the Wednesday farmers market.",
+    "desc": "Your Route 66 Pickleball Tour nights in Santa Monica at The Georgian and The Eden: the End of the Trail sign, the pier, dinner and the farmers market.",
     "when": [("Westbound", "Day 10 (Tuesday) — End of the Trail, Farewell Happy Hour and your last night (The Georgian)"),
              ("Eastbound", "Day 1 (Tuesday) — arrival and Kickoff Reception (The Eden)")],
     "hotels": [("The Georgian", "1415 Ocean Ave. — westbound",

@@ -11,3 +11,16 @@
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
+
+# SEO (2 Dec 2026): repo tooling under /tools/ is served but must never be indexed (tools/kimp/source-copy-index.html duplicated the home page).
+[[headers]]
+  for = "/tools/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+
+# /itinerary was linked from blog drafts but never existed; send it to the day-by-day page.
+[[redirects]]
+  from = "/itinerary"
+  to = "/westbound"
+  status = 301
+  force = true

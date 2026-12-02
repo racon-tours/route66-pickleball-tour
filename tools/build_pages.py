@@ -207,7 +207,7 @@ def direction_page(key, days, other):
     nice = "Westbound" if key == "westbound" else "Eastbound"
     route = "Chicago to Santa Monica" if key == "westbound" else "Santa Monica to Chicago"
     path = f"/{key}"
-    title = f"{nice} Route 66 Pickleball Tour: {route} day by day"
+    title = f"Route 66 Pickleball Tour Itinerary: {route}"
     desc = f"The 11-day {nice.lower()} Route 66 Pickleball Tour, {route}, day by day: where we sleep, where we play and the Route 66 landmarks along the way."
     items = ""
     for day, wd, slug, landmark, what, play, along in days:
@@ -248,7 +248,7 @@ def direction_page(key, days, other):
 
 def faq_page():
     path = "/faq"
-    title = "Route 66 Pickleball Tour FAQ: levels, what's included, booking and travel"
+    title = "Route 66 Pickleball Tour FAQ: levels, booking and travel"
     desc = "Answers to common questions about the Route 66 Pickleball Tour: skill level, partners, what's included, hotels, deposits, airports and luggage."
     groups, qa = "", []
     for g, items in D.FAQ:
