@@ -30,6 +30,18 @@ BY_SLUG = {c["slug"]: c for c in D.CITIES}
 
 e = lambda s: html.escape(s, quote=True)
 
+# City-guide hero photos: assets/cities/<slug>.webp, made by tools/build_city_heroes.py
+CITY_HERO_ALT = {
+    "chicago": "The Route 66 BEGIN sign on Adams Street with the Willis Tower behind it",
+    "st-louis": "The Gateway Arch at sunset from the Mississippi riverfront",
+    "grand-lake": "Waterfalls in the woods near Shangri-La Resort on Grand Lake",
+    "amarillo": "The spray-painted cars of Cadillac Ranch outside Amarillo",
+    "albuquerque": "Hot-air balloons over Hotel Parq Central in Albuquerque",
+    "flagstaff": "Ponderosa pines and red rock at sunset in the high country near Flagstaff",
+    "la-quinta": "The pool at La Quinta Resort & Club with the Santa Rosa Mountains behind",
+    "santa-monica": "Santa Monica Pier and the Ferris wheel at sunset",
+}
+
 EXTRA_CSS = """
   /* Inner pages in the home page's Route 66 design (Mike, 2 Dec 2026) */
   .sub-hero{padding:16px 32px 8px;max-width:1920px;margin:0 auto}
@@ -79,6 +91,11 @@ EXTRA_CSS = """
   .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
   .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
   .faq .wrap{max-width:1100px}
+  /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
+  .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+  .hero-photo{margin:0}
+  .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:28px;border:4px solid var(--cream);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+  @media(max-width:900px){.sub-hero > .wrap.with-photo{grid-template-columns:1fr}.hero-photo img{border-radius:20px}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
 """
@@ -173,11 +190,14 @@ def city_page(c, i):
     pager += f'<a href="/cities/{next_c["slug"]}">{e(next_c["name"])} &rarr;</a>' if next_c else '<a href="/eastbound">Eastbound day by day &rarr;</a>'
     pager += "</div>"
     body = f"""<header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap with-photo">
+    <div class="hero-text">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; City guides</p>
     <h1 style="font-family:'{c['font']}',cursive">{e(c['name'])}</h1>
     <span class="state">{e(c['state'])}</span>
     <p class="lede">{e(c['intro'])}</p>
+    </div>
+    <figure class="hero-photo"><img src="/assets/cities/{c['slug']}.webp" alt="{e(CITY_HERO_ALT[c['slug']])}" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
 <section class="guide">

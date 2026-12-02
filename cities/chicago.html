@@ -302,6 +302,11 @@
   .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
   .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
   .faq .wrap{max-width:1100px}
+  /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
+  .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+  .hero-photo{margin:0}
+  .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:28px;border:4px solid var(--cream);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+  @media(max-width:900px){.sub-hero > .wrap.with-photo{grid-template-columns:1fr}.hero-photo img{border-radius:20px}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
 </style>
@@ -326,11 +331,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <a class="pill red" href="/#book">Book Now</a>
 </nav>
 <header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap with-photo">
+    <div class="hero-text">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; City guides</p>
     <h1 style="font-family:'Monoton',cursive">Chicago</h1>
     <span class="state">Illinois</span>
     <p class="lede">You&#x27;re on Michigan Avenue with Millennium Park and the Art Institute across the street. Everything below is walkable, and the hotel itself could fill your whole evening.</p>
+    </div>
+    <figure class="hero-photo"><img src="/assets/cities/chicago.webp" alt="The Route 66 BEGIN sign on Adams Street with the Willis Tower behind it" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
 <section class="guide">

@@ -15,8 +15,17 @@
   :root{--red:#D40000;--blue:#0135A4;--ink:#2E2925;--cream:#FEEFD0;--tan:#F0B478}
   *{margin:0;padding:0;box-sizing:border-box}
   body{font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);font-size:18px;line-height:1.7;
-    background:#F5DFA9 url(/assets/kimp/parchment.webp) center top/100% auto repeat-y;min-height:100vh;display:grid;place-items:center;padding:2rem;text-align:center}
-  body > *:not(script):not(noscript){max-width:44rem}
+    background:#F5DFA9 url(/assets/kimp/parchment.webp) center top/100% auto repeat-y;min-height:100vh;display:flex;flex-direction:column}
+  main{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:3rem 2rem;max-width:44rem;margin:0 auto;width:100%}
+  .pdt-foot{background:var(--ink);color:#E4E2D9;padding:clamp(32px,4vw,64px) 0;font-size:clamp(.85rem,.95vw,1.05rem);line-height:1.6}
+  .pdt-foot .wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,48px)}
+  .pdt-grid{display:grid;grid-template-columns:1fr;gap:24px}
+  .pdt-right{text-align:right;justify-self:end}.pdt-legal{order:2;margin:0}
+  .pdt-right nav a,.sot-phone a{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;text-decoration:none;
+    font-size:clamp(1rem,1.25vw,1.5rem);color:#E4E2D9;margin-left:20px}
+  .sot-phone a{color:#E7FB20}
+  .pdt-logo{display:block;width:220px;max-width:100%;height:auto;margin:16px 0 0 auto}
+  @media (max-width:900px){.pdt-right{text-align:left;justify-self:start}.pdt-right nav a{margin:0 16px 0 0}.pdt-logo{margin-left:0}}
   .badge{width:150px;height:auto;display:block;margin:0 auto 1.5rem;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
   .label{display:inline-block;font-family:'Yesteryear',cursive;font-size:1.6rem;color:#000;background:#fff;padding:.05em .55em .1em;
     border-radius:40% 55% 45% 60%/60% 40% 55% 45%;line-height:1.2}
@@ -50,10 +59,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p class="body">Add hello@pickle.tours to your contacts so our emails don't end up in spam.</p>
     <a class="btn" href="/">Back to the road</a>
   </main>
-<footer class="pdt-legal-foot" style="position:relative;z-index:1;background:#04421D;color:#FFFAFF;font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:15px;line-height:1.6;padding:1.5rem 1.25rem;margin-top:3rem">
-  <div style="max-width:760px;margin:0 auto">
-    <p style="margin:0 0 .75rem">Pickle Dot Tours | St. Louis, MO USA<br>CA Registered Seller of Travel CST 2175274-50<br>WA Seller of Travel UBI 606297094<br>Fla. Seller of Travel Reg. No. ST150318<br>Registration as a Seller of Travel does not constitute approval by the State of California.<br>&copy; 2026 Nichols &amp; Company</p>
-    <p style="margin:0"><a href="mailto:hello@pickle.tours" style="color:#E7FB20">hello@pickle.tours</a> &middot; <a href="tel:+18887743465" style="color:#E7FB20">1-888-774-DINK</a> &middot; <a href="https://pickle.tours/privacy" style="color:#E7FB20">Privacy</a> &middot; <a href="https://pickle.tours/terms" style="color:#E7FB20">Terms</a></p>
+<footer class="pdt-foot">
+  <div class="wrap pdt-grid">
+    <p class="pdt-legal">Pickle Dot Tours | St. Louis, MO USA<br>CA Registered Seller of Travel CST 2175274-50<br>WA Seller of Travel UBI 606297094<br>Fla. Seller of Travel Reg. No. ST150318<br>Registration as a Seller of Travel does not constitute approval by the State of California.<br>&copy; 2026 Nichols &amp; Company</p>
+    <div class="pdt-right">
+      <nav aria-label="Footer"><a href="/">The Route 66 tour</a> <a href="https://pickle.tours/advisors">Travel advisors</a> <a href="https://pickle.tours/#partners">Clubs</a> <a href="https://pickle.tours/blog/">Blog</a> <a href="https://pickle.tours/privacy">Privacy</a> <a href="https://pickle.tours/terms">Terms</a></nav>
+      <p class="sot-phone"><a href="mailto:hello@pickle.tours">hello@pickle.tours</a> &middot; <a href="tel:+18887743465">Call or text 1-888-774-DINK</a></p>
+      <img class="pdt-logo" src="/assets/pdt-wordmark-optic.png" alt="Pickle Dot Tours" width="640" height="164">
+    </div>
   </div>
 </footer>
 <script src="https://pickle.tours/attrib.js" defer></script>
