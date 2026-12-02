@@ -91,6 +91,7 @@ def nav():
       <a href="/#route">The Road</a>
       <a href="/#tournament">The Pickleball</a>
       <a href="/#comfort">The Experience</a>
+      <a href="/#hosts">Your Hosts</a>
       <a class="btn small clay" href="/#book">Book Now</a>
     </div>
   </div>
