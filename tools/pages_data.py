@@ -83,7 +83,7 @@ CITIES = [
   {
     "slug": "grand-lake", "name": "Grand Lake", "state": "Oklahoma", "font": "Limelight",
     "title": "Grand Lake: your two nights at Shangri-La Resort",
-    "desc": "Two nights at Shangri-La Resort on Grand Lake, Oklahoma: the indoor court dome, the Anchor Activity Park, lakeside bars, the spa and where to eat on the resort.",
+    "desc": "Two nights at Shangri-La Resort on Grand Lake, Oklahoma: the Anchor Activity Park and its courts, lakeside bars, the spa and where to eat on the resort.",
     "when": [("Westbound", "Days 3–4 (Tuesday and Wednesday) — two nights, three sessions"),
              ("Eastbound", "Days 7–8 (Monday and Tuesday) — two nights, three sessions and the finals")],
     "hotels": [("Shangri-La Resort", "57301 E. Highway 125, Monkey Island, Afton, Oklahoma",
@@ -91,7 +91,7 @@ CITIES = [
     "intro": "The first of the tour's two resort stays, and the place to unpack properly. Everything is on the property, so there's nowhere you need to be after the morning session except the pool, the lake or the bar.",
     "sections": [
       ("The Anchor Activity Park", [
-        ("The dome", "At The Anchor", "Our courts under a giant heated dome — play in any weather."),
+        ("The courts", "At The Anchor", "Where the bracket plays out — the round of 16 and quarterfinals on the way west, the semifinals and finals on the way east."),
         ("Outdoor courts and lawn games", "At The Anchor", "Pickleball and tennis courts, cornhole, sand volleyball and fire pits."),
         ("Arcade, simulators and bar games", "Inside The Anchor", "Golf simulators, an arcade, ping pong, shuffleboard and darts."),
       ]),
@@ -233,7 +233,7 @@ CITIES = [
     "title": "Santa Monica: where to eat, drink and explore near the pier",
     "desc": "Your Route 66 Pickleball Tour nights in Santa Monica at The Georgian and The Eden: the End of the Trail sign, the pier, dinner and the farmers market.",
     "when": [("Westbound", "Day 10 (Tuesday) — End of the Trail, Farewell Happy Hour and your last night (The Georgian)"),
-             ("Eastbound", "Day 1 (Tuesday) — arrival and Kickoff Reception (The Eden)")],
+             ("Eastbound", "Day 1 (Tuesday) — arrival, Kickoff Reception 7:00–9:00 pm (The Eden)")],
     "hotels": [("The Georgian", "1415 Ocean Ave. — westbound",
                 "A turquoise 1933 Art Deco landmark across from the beach, with a front porch made for sunset."),
                ("The Eden", "1301 Ocean Ave. — eastbound",
@@ -266,7 +266,7 @@ CITIES = [
 WESTBOUND = [
   ("Day 1", "Sunday", "chicago", "The BEGIN sign", "Arrive in Chicago, a sidewalk photo at the sign on Adams Street, then the Kickoff Reception at the hotel, 7:00–9:00 pm.", "Arrival day", []),
   ("Day 2", "Monday", "st-louis", "The Mississippi", "Indoor courts on the way out of Chicago, then down the old road across Illinois to the big river by evening.", "Morning session", ["Route 66 Hall of Fame & Museum, Pontiac, Illinois"]),
-  ("Days 3–4", "Tuesday–Wednesday", "grand-lake", "The dome", "A Missouri morning on the courts, the Ozarks, then two nights at the lake.", "Three sessions", ["Gary's Gay Parita, a restored Sinclair station in Ash Grove, Missouri"]),
+  ("Days 3–4", "Tuesday–Wednesday", "grand-lake", "Shangri-La Resort", "A Missouri morning on the courts, the Ozarks, then two nights at the lake.", "Three sessions", ["Gary's Gay Parita, a restored Sinclair station in Ash Grove, Missouri"]),
   ("Day 5", "Thursday", "amarillo", "Cadillac Ranch", "The road all day across Oklahoma and into Texas, then spray paint at golden hour.", "The road all day", ["The Blue Whale of Catoosa, Oklahoma", "POPS 66 Soda Ranch and its 66-foot neon bottle, Arcadia, Oklahoma"]),
   ("Day 6", "Friday", "albuquerque", "Green chile", "A morning session, then west into New Mexico and a night in a restored 1926 railway hospital.", "Morning session", ["The 1939 neon of the Blue Swallow Motel, Tucumcari, New Mexico"]),
   ("Day 7", "Saturday", "flagstaff", "Ponderosa country", "A morning session, then up to seven thousand feet in the pines.", "Morning session", ["Wigwam Motel, Holbrook, Arizona", "Standin' on the Corner Park, Winslow, Arizona"]),
@@ -276,12 +276,12 @@ WESTBOUND = [
 ]
 
 EASTBOUND = [
-  ("Day 1", "Tuesday", "santa-monica", "End of the Trail", "Arrive in Santa Monica, the sign on the pier in the last of the light, then the Kickoff Reception.", "Arrival day", []),
+  ("Day 1", "Tuesday", "santa-monica", "End of the Trail", "Arrive in Santa Monica, the sign on the pier in the last of the light, then the Kickoff Reception at the hotel, 7:00–9:00 pm.", "Arrival day", []),
   ("Days 2–3", "Wednesday–Thursday", "la-quinta", "Under the lights", "A morning in Los Angeles, then east into the desert for two nights.", "Three sessions", []),
   ("Day 4", "Friday", "flagstaff", "Ponderosa country", "Kingman's museum and Angel Delgadillo's barbershop in Seligman, then the climb into the pines.", "The road all day", ["Arizona Route 66 Museum, Kingman", "Angel Delgadillo's barbershop, Seligman, Arizona"]),
   ("Day 5", "Saturday", "albuquerque", "Green chile", "A high-country morning, the Wigwam Motel at Holbrook, then a restored 1926 railway hospital.", "Morning session", ["Wigwam Motel, Holbrook, Arizona"]),
   ("Day 6", "Sunday", "amarillo", "Cadillac Ranch", "The Blue Swallow at Tucumcari, then spray paint at golden hour.", "Morning session", ["The 1939 neon of the Blue Swallow Motel, Tucumcari, New Mexico", "Buc-ee's, Amarillo — a very Texas pit stop"]),
-  ("Days 7–8", "Monday–Tuesday", "grand-lake", "The dome", "An Amarillo morning, the Blue Whale on the way in, two nights at the lake and the finals.", "Three sessions · finals", ["POPS 66 Soda Ranch, Arcadia, Oklahoma", "The Blue Whale of Catoosa, Oklahoma"]),
+  ("Days 7–8", "Monday–Tuesday", "grand-lake", "Shangri-La Resort", "An Amarillo morning, the Blue Whale on the way in, two nights at the lake and the finals.", "Three sessions · finals", ["POPS 66 Soda Ranch, Arcadia, Oklahoma", "The Blue Whale of Catoosa, Oklahoma"]),
   ("Day 9", "Wednesday", "st-louis", "Challenge Day", "One last morning on the resort courts, then the Ozarks and the big river.", "Morning session", ["Gary's Gay Parita, Ash Grove, Missouri"]),
   ("Day 10", "Thursday", "chicago", "The BEGIN sign", "A last St. Louis morning, up the old road to the sidewalk where it all starts, then the Farewell Happy Hour.", "Morning session", ["Route 66 Hall of Fame & Museum, Pontiac, Illinois"]),
   ("Day 11", "Friday", None, "Home", "Your last hotel night is included. Fly home from O'Hare or Midway whenever suits you.", "Departure day", []),
@@ -306,7 +306,7 @@ FAQ = [
   ("What's included", [
     ("What does the price include?", "The motorcoach, ten nights of hotels, all ten sessions, club-pro coaching, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour."),
     ("Are dinners included?", "No, and that's on purpose. Every other evening you're loose in some of the best roadfood country in America. Each overnight has a guide to the neighborhood around the hotel — start with <a href=\"/cities/chicago\">Chicago</a>."),
-    ("What are the hotels like?", "Every night is in a hotel with a story: an 1893 athletic club in Chicago, a lakeside resort under a court dome in Oklahoma, a restored 1926 railway hospital in Albuquerque, the desert's first resort in La Quinta, and Art Deco on the ocean in Santa Monica."),
+    ("What are the hotels like?", "Every night is in a hotel with a story: an 1893 athletic club in Chicago, a lakeside resort on Grand Lake in Oklahoma, a restored 1926 railway hospital in Albuquerque, the desert's first resort in La Quinta, and Art Deco on the ocean in Santa Monica."),
     ("What's the motorcoach like?", "A full-size luxury motorcoach with a restroom on board and room to spread out."),
   ]),
   ("Booking and payment", [
