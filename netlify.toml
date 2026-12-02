@@ -18,9 +18,4 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
-# /itinerary was linked from blog drafts but never existed; send it to the day-by-day page.
-[[redirects]]
-  from = "/itinerary"
-  to = "/westbound"
-  status = 301
-  force = true
+# /itinerary is now a real page (both directions at a glance, Mike 2 Dec 2026); the old redirect to /westbound is gone.

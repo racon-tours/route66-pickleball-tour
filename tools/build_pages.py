@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the city guides (/cities/<slug>), /westbound, /eastbound and /faq from tools/pages_data.py.
+"""Build the city guides (/cities/<slug>), /itinerary, /westbound, /eastbound and /faq from tools/pages_data.py.
 
 The look comes from index.html: its <style> block, nav, footer and analytics tag are reused, so
 the new pages always match the home page. Run from the repo root:
@@ -79,6 +79,19 @@ EXTRA_CSS = """
   .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
   .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
   .faq .wrap{max-width:1100px}
+  /* /itinerary overview (Mike, 2 Dec 2026) */
+  .it-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1rem}
+  .it-grid .card h2{font-size:clamp(1.8rem,2.6vw,2.6rem);color:var(--red);margin-bottom:.1rem}
+  .it-list{list-style:none;margin:.8rem 0 1rem;padding:0}
+  .it-list li{display:grid;grid-template-columns:5.6rem 1fr;gap:.8rem;padding:.55rem 0;border-top:1px dashed rgba(150,100,50,.35)}
+  .it-list li:first-child{border-top:0}
+  .it-list .marker{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:1rem;color:var(--blue)}
+  .it-list .city{font-weight:700;display:block}
+  .it-list .note{font-size:15px;color:var(--ink);opacity:.85}
+  .rhythm{margin-top:2.4rem}
+  .rhythm ul{margin:.6rem 0 0 1.2rem}
+  .rhythm li{margin:.35rem 0}
+  @media(max-width:760px){.it-grid{grid-template-columns:1fr}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
 """
@@ -244,6 +257,59 @@ def direction_page(key, days, other):
     return path, page(path, title, desc, body, ld)
 
 
+def itinerary_page():
+    path = "/itinerary"
+    title = "Route 66 Pickleball Tour Itinerary: 11 Days, Both Directions"
+    desc = ("The Route 66 Pickleball Tour itinerary at a glance: 11 days and 10 nights between Chicago and Santa Monica, "
+            "westbound or eastbound, with where we sleep, where we play and the landmarks between.")
+
+    def column(key, days, route):
+        nice = key.capitalize()
+        rows = ""
+        for day, wd, slug, landmark, what, play, along in days:
+            city = f'{BY_SLUG[slug]["name"]}, {BY_SLUG[slug]["state"]}' if slug else "Fly home"
+            rows += (f'<li><span class="marker">{e(day)}<br>{e(wd)}</span>'
+                     f'<span><span class="city">{e(city)}</span><span class="note">{e(landmark)} &middot; {e(play)}</span></span></li>\n')
+        return f"""<div class="card">
+      <span class="where">{route}</span>
+      <h2>{nice}</h2>
+      <ol class="it-list">
+{rows}      </ol>
+      <a class="guide-link" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.1rem;color:var(--blue)" href="/{key}">{nice} day by day &rarr;</a>
+    </div>"""
+
+    body = f"""<header class="sub-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Itinerary</p>
+    <h1>The itinerary</h1>
+    <span class="state">Chicago &harr; Santa Monica &middot; 11 days, 10 nights</span>
+    <p class="lede">One tour, run in both directions. Westbound starts at the BEGIN sign in Chicago and ends on the pier in Santa Monica; eastbound runs the same road the other way. Pick the direction that suits your flights and your calendar.</p>
+  </div>
+</header>
+<section class="guide">
+  <div class="wrap" style="max-width:1200px">
+    <div class="it-grid">
+    {column("westbound", D.WESTBOUND, "Chicago to Santa Monica")}
+    {column("eastbound", D.EASTBOUND, "Santa Monica to Chicago")}
+    </div>
+    <div class="tips rhythm"><h2>How a day runs</h2><ul>
+      <li>Breakfast on your own schedule, on the hotel's credit, before the motorcoach leaves. It never leaves before 8:30 am.</li>
+      <li>A morning session on six courts, most of them two hours, with a clinic from the local pro where the club has one.</li>
+      <li>Lunch is on the tour every day: a box lunch at the courts or a seated lunch at a Route 66 landmark on the drive.</li>
+      <li>Afternoons on the road, with a comfort stop at least every three hours and the landmarks in between.</li>
+      <li>Evenings are yours, in neighborhoods chosen for their restaurants. The tour hosts the Kickoff Reception and the Farewell Happy Hour.</li>
+    </ul></div>
+    <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
+    <p class="checked">Exact stops and times are in the route book every guest receives before departure. Landmarks along the way can change with road conditions.</p>
+    <div class="pager"><a href="/westbound">&larr; Westbound day by day</a><a href="/eastbound">Eastbound day by day &rarr;</a></div>
+  </div>
+</section>
+{cta()}"""
+    ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Itinerary", path)]),
+          {"@context": "https://schema.org", "@type": "WebPage", "url": SITE + path, "name": title, "publisher": ORG}]
+    return path, page(path, title, desc, body, ld)
+
+
 def faq_page():
     path = "/faq"
     title = "Route 66 Pickleball Tour FAQ: levels, booking and travel"
@@ -282,7 +348,7 @@ def write(path, content):
 def sitemap(paths):
     home = re.search(r"<url><loc>https://route66pickleballtour.com/</loc>.*?</url>",
                      (ROOT / "sitemap.xml").read_text(encoding="utf-8"), re.S).group(0)
-    urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p in ('/westbound', '/eastbound') else '0.7'}</priority></url>" for p in paths)
+    urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p in ('/itinerary', '/westbound', '/eastbound') else '0.7'}</priority></url>" for p in paths)
     (ROOT / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   {home}
@@ -292,7 +358,8 @@ def sitemap(paths):
 
 
 if __name__ == "__main__":
-    built = [write(*direction_page("westbound", D.WESTBOUND, "eastbound")),
+    built = [write(*itinerary_page()),
+             write(*direction_page("westbound", D.WESTBOUND, "eastbound")),
              write(*direction_page("eastbound", D.EASTBOUND, "westbound")),
              write(*faq_page())]
     built += [write(*city_page(c, i)) for i, c in enumerate(D.CITIES)]
