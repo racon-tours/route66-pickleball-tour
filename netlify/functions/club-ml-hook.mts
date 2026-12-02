@@ -37,7 +37,7 @@ export default async (req: Request, ctx: Context) => {
     (rec.registration as any).email_confirmed_at = now;
     await putClub(ctx, rec);
     if (rec.trello_card_id && tk && tt && isProduction(ctx)) {
-      const q = new URLSearchParams({ key: tk, token: tt, text: `✅ Email confirmed (${now.slice(0, 16).replace("T", " ")} UTC). The kit email will reach ${email} once this card is moved to Onboarded.` });
+      const q = new URLSearchParams({ key: tk, token: tt, text: `✅ Email confirmed (${now.slice(0, 16).replace("T", " ")} UTC). The flyer and email graphic now go to ${email} by MailerLite as soon as the kit is made; nothing to do here.` });
       await fetch(`https://api.trello.com/1/cards/${rec.trello_card_id}/actions/comments?${q}`, { method: "POST" })
         .catch((e) => console.error("club-ml-hook: Trello", e));
     }

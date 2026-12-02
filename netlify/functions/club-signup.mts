@@ -168,11 +168,11 @@ async function submit(req: Request, ctx: Context) {
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,
     `MailerLite tag: ${rec.registration!.mailerlite_ok ? "done" : "FAILED — check"}`,
     `**Email confirmed:** not yet. A comment appears on this card when they click the confirm link; the kit email only reaches them after that.`,
-    `Promo kit: being made from the Canva templates (flyer + email graphic). Links are posted here as a comment when ready; nothing goes to the club until this card is moved to Onboarded.`,
+    `Promo kit: the flyer + email graphic are made automatically and go to the club by MailerLite once they confirm their email. Moving this card does not send anything.`,
     ``,
     held
-      ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac, add the partner and create ${code} in Tour Amigo, and move this card to Onboarded.`
-      : `**Next:** add the partner and create ${code} in Tour Amigo, then move this card to Onboarded — the kit email goes out from there.`,
+      ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac.`
+      : `**Next:** nothing. The nightly Tour Amigo task creates ${code} ($500 off per person) within 24 hours.`,
   ].join("\n");
   if (tk && tt && isProduction(ctx)) {
     try {
