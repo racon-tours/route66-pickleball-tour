@@ -301,6 +301,19 @@
   .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
   .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
   .faq .wrap{max-width:1100px}
+  /* /itinerary overview (Mike, 2 Dec 2026) */
+  .it-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-top:1rem}
+  .it-grid .card h2{font-size:clamp(1.8rem,2.6vw,2.6rem);color:var(--red);margin-bottom:.1rem}
+  .it-list{list-style:none;margin:.8rem 0 1rem;padding:0}
+  .it-list li{display:grid;grid-template-columns:5.6rem 1fr;gap:.8rem;padding:.55rem 0;border-top:1px dashed rgba(150,100,50,.35)}
+  .it-list li:first-child{border-top:0}
+  .it-list .marker{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:1rem;color:var(--blue)}
+  .it-list .city{font-weight:700;display:block}
+  .it-list .note{font-size:15px;color:var(--ink);opacity:.85}
+  .rhythm{margin-top:2.4rem}
+  .rhythm ul{margin:.6rem 0 0 1.2rem}
+  .rhythm li{margin:.35rem 0}
+  @media(max-width:760px){.it-grid{grid-template-columns:1fr}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
 </style>
