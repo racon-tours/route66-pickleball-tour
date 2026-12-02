@@ -18,83 +18,79 @@ SITE = "https://route66pickleballtour.com"
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 BASE_CSS = re.search(r"<style>(.*?)</style>", INDEX, re.S).group(1)
 GTM_HEAD = re.search(r"<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->", INDEX, re.S).group(0)
-GTM_BODY = re.search(r"<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->", INDEX, re.S).group(0)
+_m = re.search(r"<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->", INDEX, re.S)
+GTM_BODY = _m.group(0) if _m else """<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M5XQRL26"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->"""
 FOOTER = re.search(r'<footer class="pdt-foot">.*?</footer>', INDEX, re.S).group(0)
 ORG = {"@type": "Organization", "@id": "https://pickle.tours/#org", "name": "Pickle Dot Tours", "url": "https://pickle.tours"}
-SHARE_IMG = SITE + "/assets/route66-pickleball-tour-2027-badge.png"
+SHARE_IMG = SITE + "/assets/route66-pickleball-tour-share.png"
 BY_SLUG = {c["slug"]: c for c in D.CITIES}
 
 e = lambda s: html.escape(s, quote=True)
 
 EXTRA_CSS = """
-  .sub-hero{background:var(--green);color:var(--chalk);padding:4rem 0 3.6rem;position:relative}
-  .sub-hero .label{color:var(--chalk)}
-  .sub-hero h1{color:var(--optic);font-weight:400;margin-bottom:.6rem}
-  .sub-hero .state{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:1.1rem;margin-bottom:1.4rem;display:block}
-  .sub-hero .lede{max-width:44rem;color:var(--chalk)}
+  /* Inner pages in the home page's Route 66 design (Mike, 2 Dec 2026) */
+  .sub-hero{padding:16px 32px 8px;max-width:1920px;margin:0 auto}
+  .sub-hero > .wrap{position:relative;background:var(--blue);color:var(--cream);border-radius:48px;border:2px solid var(--tan);
+    box-shadow:0 0 0 14px rgba(240,180,120,.25);padding:clamp(40px,5vw,80px) clamp(24px,5vw,80px);max-width:1728px}
+  .sub-hero .label{display:inline-block;font-family:'Yesteryear',cursive;font-size:clamp(1.3rem,1.6vw,1.9rem);color:#000;background:#fff;
+    padding:.05em .55em .1em;border-radius:40% 55% 45% 60%/60% 40% 55% 45%;line-height:1.2;margin-bottom:.6rem}
+  .sub-hero h1{color:#fff;font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:.6rem}
+  .sub-hero .state{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(1rem,1.2vw,1.4rem);margin-bottom:1.2rem;display:block;color:var(--tan)}
+  .sub-hero .lede{max-width:46rem;color:var(--cream);font-size:clamp(1rem,1.2vw,1.35rem)}
   .crumbs{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:.95rem;margin-bottom:1.2rem}
-  .crumbs a{color:var(--chalk)}
-  .guide{padding:3.5rem 0}
-  .guide .wrap{max-width:880px}
+  .crumbs a{color:var(--cream)}
+  .guide{padding:clamp(40px,4vw,72px) 0}
+  .guide .wrap{max-width:960px}
+  .guide h2{font-size:clamp(2rem,3.4vw,3.4rem)}
   .stay{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-bottom:1rem}
-  .card{background:#FFFFFF;border:3px solid var(--green);padding:1.3rem 1.4rem}
-  .card h3{font-size:1.2rem;color:var(--green);margin-bottom:.35rem}
-  .card .where{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--clay);display:block;margin-bottom:.4rem}
-  .card p{font-size:16px;line-height:1.6;margin:0}
-  .when dl div{display:grid;grid-template-columns:7.5rem 1fr;gap:.6rem;padding:.35rem 0;border-top:1px solid var(--rule)}
-  .when dl div:first-child{border-top:none}
-  .when dt{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--clay)}
-  .when dd{font-size:15.5px;line-height:1.55}
-  @media(max-width:720px){.stay{grid-template-columns:1fr}}
-  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:0 0 3rem}
-  .ph-slot{aspect-ratio:4/3;border:2px dashed var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--muted);background:#FFFFFF}
-  @media(max-width:720px){.photos{grid-template-columns:1fr}}
-  .picks{margin-bottom:2.6rem}
-  .picks h2{font-size:clamp(1.5rem,3vw,1.9rem);border-top:3px solid var(--green);padding-top:1rem;margin-bottom:1rem}
-  .pick{padding:.9rem 0;border-bottom:1px solid var(--rule)}
-  .pick h3{font-size:1.15rem;color:var(--ink);margin-bottom:.15rem;font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
-  .pick .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.92rem;color:var(--clay);display:block;margin-bottom:.25rem}
-  .pick p{font-size:16.5px;line-height:1.65;margin:0}
-  .tips{background:#FFFFFF;border-left:6px solid var(--optic);padding:1.2rem 1.4rem;margin:2rem 0}
-  .tips h2{font-size:1.3rem;margin-bottom:.6rem}
-  .tips li{margin:.3rem 0 .3rem 1.1rem;font-size:16.5px}
-  .checked{font-size:15px;color:var(--muted);font-style:italic}
-  .pager{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:3px solid var(--green);padding-top:1.2rem;margin-top:2.6rem}
-  .pager a{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-decoration:none;color:var(--green)}
-  .pager a:hover{color:var(--clay)}
-  .cta-band{background:var(--green);color:var(--chalk);padding:3rem 0;text-align:center}
-  .cta-band h2{color:var(--chalk)}
-  .cta-band p{max-width:36rem;margin:0 auto 1.6rem}
-  .cta-band .btn{margin:.3rem}
-  .days{list-style:none}
-  .day{display:grid;grid-template-columns:8.5rem 1fr;gap:1.4rem;padding:1.6rem 0;border-top:1px solid var(--rule)}
-  .day:first-child{border-top:3px solid var(--green)}
-  .day .marker{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:var(--green);color:var(--chalk);padding:.2rem .6rem;display:inline-block}
-  .day .wd{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--muted);margin-top:.4rem}
-  .day .city{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:1rem}
-  .day .landmark{font-family:'Yesteryear',cursive;font-size:30px;line-height:1.15;color:var(--green);display:block;margin:.1rem 0 .4rem}
-  .day p{font-size:16.5px;line-height:1.65;margin:0 0 .5rem}
-  .day .play{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--clay)}
-  .day ul{margin:.5rem 0 0 1.1rem;font-size:15.5px;color:var(--ink)}
-  .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;color:var(--green)}
+  .card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;padding:1.3rem 1.5rem;box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .card h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .card .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.4rem}
+  .when dl div{display:grid;grid-template-columns:7.5rem 1fr;gap:.6rem;padding:.35rem 0;border-top:1px dashed rgba(150,100,50,.35)}
+  .when dl div:first-child{border-top:0}
+  .when dt{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue)}
+  .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.6rem 0}
+  .ph-slot{aspect-ratio:4/3;border:2px dashed var(--tan);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--ink);background:rgba(255,240,210,.7)}
+  .picks{margin-top:2.4rem}
+  .picks h2{font-size:clamp(1.8rem,3vw,2.8rem);border-top:2px dashed rgba(150,100,50,.45);padding-top:1.2rem;margin-bottom:.8rem}
+  .pick{padding:.9rem 0;border-bottom:1px dashed rgba(150,100,50,.35)}
+  .pick h3{font-size:1.2rem;color:var(--ink);margin-bottom:.15rem;font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
+  .pick .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1rem;color:var(--blue);display:block;margin-bottom:.25rem}
+  .tips{background:rgba(255,240,210,.85);border-left:8px solid var(--red);border-radius:12px;padding:1.2rem 1.5rem;margin:2rem 0}
+  .tips h2,.tips h3{color:var(--red)}
+  .checked{font-size:15px;color:var(--ink);opacity:.8;font-style:italic}
+  .pager{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:2px dashed rgba(150,100,50,.45);padding-top:1.2rem;margin-top:2.6rem}
+  .pager a{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem;text-decoration:none;color:var(--blue)}
+  .pager a:hover{color:var(--red)}
+  .cta-band{padding:clamp(48px,5vw,96px) 0;text-align:center}
+  .cta-band h2{color:var(--red)}
+  .btn.clay{background:var(--red);color:#fff;border-radius:64px;padding:.55em 1.6em}
+  .btn.small{font-size:1rem}
+  .days{margin-top:.5rem}
+  .day{display:grid;grid-template-columns:9rem 1fr;gap:1.4rem;padding:1.4rem 1.5rem;margin-bottom:1.2rem;background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .day .marker{font-family:'Barlow Condensed',sans-serif;font-weight:500;text-transform:uppercase;background:var(--red);color:var(--cream);border-radius:20px;padding:2px 12px;display:inline-block;font-size:1.05rem}
+  .day .wd{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;color:var(--ink);opacity:.8;margin-top:.4rem}
+  .day .city{font-family:'Barlow Condensed',sans-serif;font-weight:500;text-transform:uppercase;color:var(--blue);font-size:clamp(1.05rem,1.2vw,1.4rem);display:block}
+  .day .landmark{font-family:'Passion One','Arial Black',sans-serif;font-size:clamp(1.5rem,1.8vw,2.1rem);line-height:1.1;color:var(--red);display:block;margin:.2rem 0 .5rem}
+  .day .play{display:inline-block;margin-top:.6rem;font-family:'Yesteryear',cursive;font-size:1.2rem;background:#fff;color:#000;padding:0 10px;border-radius:12px}
+  .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
+  .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
+  .faq .wrap{max-width:1100px}
+  @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
 """
 
 
 def nav():
-    return """<nav>
-  <div class="nav-inner">
-    <a class="wordmark" href="/">
-      <img class="pdt-head" src="/assets/pdt-wordmark-green.png" alt="Pickle Dot Tours" width="640" height="163">
-    </a>
-    <div class="nav-links">
-      <a href="/#route">The Road</a>
-      <a href="/#tournament">The Pickleball</a>
-      <a href="/#comfort">The Experience</a>
-      <a href="/#hosts">Your Hosts</a>
-      <a class="btn small clay" href="/#book">Book Now</a>
-    </div>
+    return """<nav class="topnav" aria-label="Main">
+  <a class="brand" href="/" aria-label="Route 66 Pickleball Tour home"><img src="/assets/route66-pickleball-tour-logo.png" alt="" width="76" height="80"></a>
+  <div class="menu">
+    <a href="/#route">The Road</a><a href="/#tournament">The Pickleball</a><a href="/#comfort">The Experience</a><a href="/#hosts">Your Hosts</a>
   </div>
+  <a class="pill red" href="/#book">Book Now</a>
 </nav>"""
 
 
@@ -134,6 +130,7 @@ def page(path, title, desc, body, jsonld, fonts=""):
 {nav()}
 {body}
 {FOOTER}
+<script src="https://pickle.tours/attrib.js" defer></script>
 </body>
 </html>
 """
