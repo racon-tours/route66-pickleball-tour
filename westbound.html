@@ -69,14 +69,17 @@
   .hero-frame{position:relative;border-radius:64px;overflow:hidden;border:2px solid var(--tan);min-height:min(1030px,92vh);
     display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(240,180,120,.25)}
   .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06)}
-  /* Kimp hero video (final V2 R6) with the Pickle Green centre panel from Kimp's design laid over it */
-  .hero-panel{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(4,66,29,0) 22%,rgba(4,66,29,.93) 30%,rgba(4,66,29,.93) 70%,rgba(4,66,29,0) 78%)}
-  @media(max-width:760px){.hero-panel{background:rgba(4,66,29,.72)}}
-  @media(prefers-reduced-motion:reduce){video.hero-bg{display:none}.hero-frame{background:url(/assets/kimp/hero.webp) center/cover}.hero-panel{display:none}}
-  .hero-inner{position:relative;max-width:760px;text-align:center;color:#fff;padding:96px 24px}
+  /* Kimp hero video (final V2 R6) with a cream centre panel laid over it, matching the paper of the route map (Mike, 2 Dec 2026) */
+  .hero-panel{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(254,239,208,0) 22%,rgba(254,239,208,.94) 30%,rgba(254,239,208,.94) 70%,rgba(254,239,208,0) 78%)}
+  @media(max-width:760px){.hero-panel{background:rgba(254,239,208,.88)}}
+  @media(prefers-reduced-motion:reduce){video.hero-bg{display:none}.hero-frame{background:url(/assets/kimp/hero.webp) center/cover}}
+  .hero-inner{position:relative;max-width:760px;text-align:center;color:var(--ink);padding:96px 24px}
+  .hero .eyebrow{color:var(--red)}
+  .hero .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  .hero .btn.optic{box-shadow:inset 0 0 0 2px var(--green)}
   .hero-badge{width:clamp(110px,10vw,170px);height:auto;margin:0 auto 28px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
   .eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(.9rem,1vw,1.15rem);margin-bottom:18px}
-  .hero h1{color:#fff;font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:28px}
+  .hero h1{color:var(--blue);font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:28px}
   .hero-lede{font-size:clamp(1rem,1.2vw,1.35rem);line-height:1.7;margin-bottom:36px}
   .hero-ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 
