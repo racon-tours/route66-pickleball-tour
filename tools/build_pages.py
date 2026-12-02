@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the city guides (/cities/<slug>), /westbound, /eastbound and /faq from tools/pages_data.py.
+"""Build the city guides (/cities/<slug>), /itinerary (westbound + eastbound tabs) and /faq from tools/pages_data.py.
 
 The look comes from index.html: its <style> block, nav, footer and analytics tag are reused, so
 the new pages always match the home page. Run from the repo root:
@@ -91,6 +91,13 @@ EXTRA_CSS = """
   .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
   .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
   .faq .wrap{max-width:1100px}
+  /* One itinerary page, two tabs (Mike, 2 Dec 2026) */
+  .dir-tabs{display:flex;gap:.8rem;flex-wrap:wrap;margin:0 0 1.6rem}
+  .dir-tab{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(1.05rem,1.3vw,1.35rem);
+    border:2px solid var(--blue);background:transparent;color:var(--blue);border-radius:64px;padding:.45em 1.4em;cursor:pointer}
+  .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
+  .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
+  .dir-panel h2{margin-bottom:.4rem}
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -186,8 +193,8 @@ def city_page(c, i):
     prev_c = D.CITIES[i - 1] if i > 0 else None
     next_c = D.CITIES[i + 1] if i + 1 < len(D.CITIES) else None
     pager = '<div class="pager">'
-    pager += f'<a href="/cities/{prev_c["slug"]}">&larr; {e(prev_c["name"])}</a>' if prev_c else '<a href="/westbound">&larr; Westbound day by day</a>'
-    pager += f'<a href="/cities/{next_c["slug"]}">{e(next_c["name"])} &rarr;</a>' if next_c else '<a href="/eastbound">Eastbound day by day &rarr;</a>'
+    pager += f'<a href="/cities/{prev_c["slug"]}">&larr; {e(prev_c["name"])}</a>' if prev_c else '<a href="/itinerary#westbound">&larr; Westbound day by day</a>'
+    pager += f'<a href="/cities/{next_c["slug"]}">{e(next_c["name"])} &rarr;</a>' if next_c else '<a href="/itinerary#eastbound">Eastbound day by day &rarr;</a>'
     pager += "</div>"
     body = f"""<header class="sub-hero">
   <div class="wrap with-photo">
@@ -221,12 +228,7 @@ def city_page(c, i):
     return path, page(path, c["title"], c["desc"], body, ld, fonts=fam)
 
 
-def direction_page(key, days, other):
-    nice = "Westbound" if key == "westbound" else "Eastbound"
-    route = "Chicago to Santa Monica" if key == "westbound" else "Santa Monica to Chicago"
-    path = f"/{key}"
-    title = f"Route 66 Pickleball Tour Itinerary: {route}"
-    desc = f"The 11-day {nice.lower()} Route 66 Pickleball Tour, {route}, day by day: where we sleep, where we play and the Route 66 landmarks along the way."
+def day_items(days):
     items = ""
     for day, wd, slug, landmark, what, play, along in days:
         if slug:
@@ -238,29 +240,68 @@ def direction_page(key, days, other):
         al = ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in along) + "</ul>") if along else ""
         items += f"""<li class="day"><div><span class="marker">{e(day)}</span><span class="wd">{e(wd)}</span></div>
   <div>{city}<span class="landmark">{e(landmark)}</span><p>{e(what)}</p><span class="play">{e(play)}</span>{al}<p style="margin-top:.6rem">{link}</p></div></li>\n"""
+    return items
+
+
+def itinerary_page():
+    """One page, two tabs. /westbound and /eastbound redirect here (netlify.toml)."""
+    path = "/itinerary"
+    title = "Route 66 Pickleball Tour Itinerary: Chicago to Santa Monica, or back"
+    desc = ("The 11-day Route 66 Pickleball Tour day by day, westbound or eastbound: "
+            "where we sleep, where we play and the Route 66 landmarks along the way.")
+    dirs = [("westbound", "Westbound", "Chicago to Santa Monica", "Starts on Sundays", D.WESTBOUND),
+            ("eastbound", "Eastbound", "Santa Monica to Chicago", "Starts on Tuesdays", D.EASTBOUND)]
+    tabs = "".join(
+        f'<button class="dir-tab" role="tab" id="tab-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}" '
+        f'data-dir="{k}">{n}<small>{r}</small></button>' for i, (k, n, r, _, _d) in enumerate(dirs))
+    panels = "".join(f"""<div class="dir-panel" role="tabpanel" id="{k}" aria-labelledby="tab-{k}">
+      <h2>{n}: {r}</h2>
+      <span class="state" style="color:var(--blue)">{w} &middot; 11 days, 10 nights</span>
+      <ol class="days">
+{day_items(d)}      </ol>
+    </div>
+""" for k, n, r, w, d in dirs)
     body = f"""<header class="sub-hero">
   <div class="wrap">
-    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; {nice}</p>
-    <h1>{nice}</h1>
-    <span class="state">{route} &middot; 11 days, 10 nights</span>
-    <p class="lede">The same tour as the {other} run, in the other direction: same resorts, same landmarks, ten morning sessions. Here's how the days fall.</p>
+    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Itinerary</p>
+    <h1>The itinerary</h1>
+    <span class="state">11 days, 10 nights &middot; Chicago to Santa Monica, or back</span>
+    <p class="lede">One tour, run both ways: same resorts, same landmarks, ten morning pickleball sessions. Pick your direction to see how the days fall.</p>
   </div>
 </header>
 <section class="guide">
   <div class="wrap">
-    <ol class="days">
-{items}    </ol>
-    <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
+    <div class="dir-tabs" role="tablist" aria-label="Direction">{tabs}</div>
+{panels}    <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
     <p class="checked">Exact stops and times are in the route book every guest receives before departure. Landmarks along the way can change with road conditions.</p>
-    <div class="pager"><a href="/">&larr; The tour</a><a href="/{other}">{other.capitalize()} day by day &rarr;</a></div>
+    <div class="pager"><a href="/">&larr; The tour</a><a href="/faq">Questions? The FAQ &rarr;</a></div>
   </div>
 </section>
+<script>
+(function(){{
+  var tabs=[].slice.call(document.querySelectorAll('.dir-tab'));
+  function show(k,push){{
+    tabs.forEach(function(t){{
+      var on=t.getAttribute('data-dir')===k;
+      t.setAttribute('aria-selected',on?'true':'false');
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+    }});
+    if(push&&history.replaceState) history.replaceState(null,'','#'+k);
+  }}
+  tabs.forEach(function(t){{ t.addEventListener('click',function(){{ show(t.getAttribute('data-dir'),true); }}); }});
+  function fromHash(){{ show(location.hash==='#eastbound'?'eastbound':'westbound',false); }}
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+}})();
+</script>
 {cta()}"""
-    ld = [crumbs([("Route 66 Pickleball Tour", "/"), (nice, path)]),
-          {"@context": "https://schema.org", "@type": "TouristTrip", "name": title, "url": SITE + path, "provider": ORG,
-           "itinerary": {"@type": "ItemList", "itemListElement": [
-               {"@type": "ListItem", "position": n + 1, "item": {"@type": "City", "name": f'{BY_SLUG[d[2]]["name"]}, {BY_SLUG[d[2]]["state"]}'}}
-               for n, d in enumerate([x for x in days if x[2]])]}}]
+    def trip(n, r, d):
+        return {"@context": "https://schema.org", "@type": "TouristTrip", "name": f"Route 66 Pickleball Tour, {n.lower()}: {r}",
+                "url": SITE + path + "#" + n.lower(), "provider": ORG,
+                "itinerary": {"@type": "ItemList", "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "item": {"@type": "City", "name": f'{BY_SLUG[x[2]]["name"]}, {BY_SLUG[x[2]]["state"]}'}}
+                    for i, x in enumerate([y for y in d if y[2]])]}}
+    ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Itinerary", path)])] + [trip(n, r, d) for _, n, r, _, d in dirs]
     return path, page(path, title, desc, body, ld)
 
 
@@ -302,7 +343,7 @@ def write(path, content):
 def sitemap(paths):
     home = re.search(r"<url><loc>https://route66pickleballtour.com/</loc>.*?</url>",
                      (ROOT / "sitemap.xml").read_text(encoding="utf-8"), re.S).group(0)
-    urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p in ('/westbound', '/eastbound') else '0.7'}</priority></url>" for p in paths)
+    urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p == '/itinerary' else '0.7'}</priority></url>" for p in paths)
     (ROOT / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   {home}
@@ -312,9 +353,7 @@ def sitemap(paths):
 
 
 if __name__ == "__main__":
-    built = [write(*direction_page("westbound", D.WESTBOUND, "eastbound")),
-             write(*direction_page("eastbound", D.EASTBOUND, "westbound")),
-             write(*faq_page())]
+    built = [write(*itinerary_page()), write(*faq_page())]
     built += [write(*city_page(c, i)) for i, c in enumerate(D.CITIES)]
     sitemap(built)
     print("built", len(built), "pages:", ", ".join(built))

@@ -302,6 +302,13 @@
   .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
   .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
   .faq .wrap{max-width:1100px}
+  /* One itinerary page, two tabs (Mike, 2 Dec 2026) */
+  .dir-tabs{display:flex;gap:.8rem;flex-wrap:wrap;margin:0 0 1.6rem}
+  .dir-tab{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(1.05rem,1.3vw,1.35rem);
+    border:2px solid var(--blue);background:transparent;color:var(--blue);border-radius:64px;padding:.45em 1.4em;cursor:pointer}
+  .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
+  .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
+  .dir-panel h2{margin-bottom:.4rem}
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -357,7 +364,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <div class="tips"><h2>Good to know</h2><ul><li>The hotel adds a nightly resort fee that includes skip-the-line entry to Cindy&#x27;s — ask at the desk.</li><li>O&#x27;Hare and Midway both connect to the Loop by the L train; a cab or rideshare is easier with luggage.</li></ul></div>
     <p class="checked">Picks checked November 2026. Hours change, so call ahead or ask the front desk. Dinner and drinks are on you; breakfast and lunch are on the tour.</p>
-    <div class="pager"><a href="/westbound">&larr; Westbound day by day</a><a href="/cities/st-louis">St. Louis &rarr;</a></div>
+    <div class="pager"><a href="/itinerary#westbound">&larr; Westbound day by day</a><a href="/cities/st-louis">St. Louis &rarr;</a></div>
   </div>
 </section>
 <section class="cta-band">

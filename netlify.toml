@@ -18,9 +18,15 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
 
-# /itinerary was linked from blog drafts but never existed; send it to the day-by-day page.
+# One itinerary page with westbound/eastbound tabs (Mike, 2 Dec 2026). The old per-direction pages redirect to their tab.
 [[redirects]]
-  from = "/itinerary"
-  to = "/westbound"
+  from = "/westbound"
+  to = "/itinerary#westbound"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "/eastbound"
+  to = "/itinerary#eastbound"
   status = 301
   force = true
