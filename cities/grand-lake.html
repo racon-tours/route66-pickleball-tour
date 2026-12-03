@@ -308,6 +308,22 @@
   .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
   .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
   .dir-panel h2{margin-bottom:.4rem}
+  /* "One day in <city>": hotel, neighborhood, club & pro, Route 66 stop (Mike, Dec 2026) */
+  .oneday{padding:clamp(40px,4vw,72px) 0 0}
+  .oneday .wrap{max-width:1100px}
+  .oneday h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.3rem}
+  .oneday .oneday-lede{font-size:clamp(1rem,1.2vw,1.25rem);margin-bottom:1.6rem}
+  .day4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+  .dp{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(120,70,20,.22);margin:0}
+  .dp img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .dp .dp-txt{padding:1.1rem 1.4rem 1.3rem}
+  .dp .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.3rem}
+  .dp h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .dp.text-only{display:flex;flex-direction:column;justify-content:center;border:2px dashed var(--tan)}
+  .dp.text-only .dp-txt{padding:clamp(1.6rem,3vw,2.6rem)}
+  .dp.text-only h3{font-size:clamp(1.8rem,2.4vw,2.6rem)}
+  @media(max-width:760px){.day4{grid-template-columns:1fr}}
+  .sub-hero h1.long-word{font-size:clamp(1.9rem,8vw,5.4rem)}  /* one long word in a wide face (Albuquerque) must not overflow a phone */
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -355,6 +371,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <figure class="hero-photo"><img src="/assets/cities/grand-lake.webp" alt="Waterfalls in the woods near Shangri-La Resort on Grand Lake" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
+<section class="oneday">
+  <div class="wrap">
+    <h2>One day at Grand Lake</h2>
+    <p class="oneday-lede">Two nights at the lake, and the bracket played on the resort&#x27;s own courts.</p>
+    <div class="day4">
+<figure class="dp"><img src="/assets/img/cities/grand-lake/hotel.webp" alt="Shangri-La Resort&#x27;s hotel building lit up at dusk" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The hotel</span><h3>Shangri-La Resort</h3><p>A lakeside resort on Monkey Island, home for two nights while the bracket opens (westbound) or is decided (eastbound). Shangri-La Resort, or similar.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/grand-lake/neighborhood.webp" alt="Boat docks and a lakeside restaurant on Grand Lake at Shangri-La Resort" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The neighborhood</span><h3>Grand Lake o&#x27; the Cherokees</h3><p>Docks, a lakeside bar and grill and a long view over the water. Between rounds there&#x27;s time for the pool, the spa or a slow walk by the lake.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/grand-lake/club.webp" alt="Aerial view of Shangri-La Resort&#x27;s sport courts and lawns beside Grand Lake" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The courts</span><h3>Bracket play at the resort</h3><p>The bracket is played right on the resort&#x27;s courts, a short walk from your room. The directors run the draw; all you have to do is play.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/grand-lake/stop.webp" alt="The Blue Whale of Catoosa in its pond, framed by trees" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">Route 66 stop</span><h3>The Blue Whale of Catoosa</h3><p>Built in the early 1970s as an anniversary present, the grinning whale outside Tulsa is one of the old road&#x27;s best-loved stops.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
 <section class="guide">
   <div class="wrap">
     <div class="stay">
@@ -363,7 +391,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="card when"><span class="where">When we're here</span><dl><div><dt>Westbound</dt><dd>Days 3–4 (Tuesday and Wednesday) — two nights, three sessions</dd></div><div><dt>Eastbound</dt><dd>Days 7–8 (Monday and Tuesday) — two nights, three sessions and the finals</dd></div></dl></div>
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
-    <div class="photos"><div class="ph-slot" data-photo="grand-lake-hotel">Photo to choose: the hotel</div><div class="ph-slot" data-photo="grand-lake-neighborhood">Photo to choose: the neighborhood</div><div class="ph-slot" data-photo="grand-lake-landmark">Photo to choose: a Route 66 landmark</div></div>
+    
 <div class="picks"><h2>The Anchor Activity Park</h2><div class="pick"><h3>The courts</h3><span class="where">At The Anchor</span><p>Where the bracket plays out — the round of 16 and quarterfinals on the way west, the semifinals and finals on the way east.</p></div><div class="pick"><h3>Outdoor courts and lawn games</h3><span class="where">At The Anchor</span><p>Pickleball and tennis courts, cornhole, sand volleyball and fire pits.</p></div><div class="pick"><h3>Arcade, simulators and bar games</h3><span class="where">Inside The Anchor</span><p>Golf simulators, an arcade, ping pong, shuffleboard and darts.</p></div></div>
 <div class="picks"><h2>Eat and drink on the resort</h2><div class="pick"><h3>The Summit Restaurant</h3><span class="where">Resort hotel</span><p>The resort&#x27;s main dining room.</p></div><div class="pick"><h3>Doc&#x27;s Bar &amp; Grill</h3><span class="where">By the pool</span><p>Casual food and drinks poolside.</p></div><div class="pick"><h3>Eddy&#x27;s Lakeside Bar</h3><span class="where">On the water</span><p>The sunset spot.</p></div><div class="pick"><h3>The Galley</h3><span class="where">At The Anchor</span><p>Quick food between games.</p></div><div class="pick"><h3>Buffalo Bar</h3><span class="where">Resort hotel</span><p>A nightcap close to your room.</p></div></div>
 <div class="picks"><h2>Unwind</h2><div class="pick"><h3>The Spa at Shangri-La</h3><span class="where">Resort hotel</span><p>Massages and body treatments. Book early in the day — the whole tour has the same idea.</p></div><div class="pick"><h3>Indoor and outdoor pools</h3><span class="where">Resort hotel</span><p>The outdoor pool is seasonal; the indoor pool runs year-round.</p></div><div class="pick"><h3>Golf</h3><span class="where">On the property</span><p>Championship golf on the lake. Ask the golf shop about tee times on your free afternoon.</p></div><div class="pick"><h3>The marina</h3><span class="where">On Grand Lake</span><p>Boat and watercraft rentals in season.</p></div></div>

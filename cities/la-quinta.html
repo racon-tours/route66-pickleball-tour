@@ -308,6 +308,22 @@
   .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
   .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
   .dir-panel h2{margin-bottom:.4rem}
+  /* "One day in <city>": hotel, neighborhood, club & pro, Route 66 stop (Mike, Dec 2026) */
+  .oneday{padding:clamp(40px,4vw,72px) 0 0}
+  .oneday .wrap{max-width:1100px}
+  .oneday h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.3rem}
+  .oneday .oneday-lede{font-size:clamp(1rem,1.2vw,1.25rem);margin-bottom:1.6rem}
+  .day4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+  .dp{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(120,70,20,.22);margin:0}
+  .dp img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .dp .dp-txt{padding:1.1rem 1.4rem 1.3rem}
+  .dp .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.3rem}
+  .dp h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .dp.text-only{display:flex;flex-direction:column;justify-content:center;border:2px dashed var(--tan)}
+  .dp.text-only .dp-txt{padding:clamp(1.6rem,3vw,2.6rem)}
+  .dp.text-only h3{font-size:clamp(1.8rem,2.4vw,2.6rem)}
+  @media(max-width:760px){.day4{grid-template-columns:1fr}}
+  .sub-hero h1.long-word{font-size:clamp(1.9rem,8vw,5.4rem)}  /* one long word in a wide face (Albuquerque) must not overflow a phone */
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -355,6 +371,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <figure class="hero-photo"><img src="/assets/cities/la-quinta.webp" alt="The pool at La Quinta Resort &amp; Club with the Santa Rosa Mountains behind" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
+<section class="oneday">
+  <div class="wrap">
+    <h2>One day in the Coachella Valley</h2>
+    <p class="oneday-lede">Two nights in the desert, and the westbound finals under the lights.</p>
+    <div class="day4">
+<figure class="dp"><img src="/assets/img/cities/la-quinta/hotel.webp" alt="A casita and pool among the palms at La Quinta Resort &amp; Club" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The hotel</span><h3>La Quinta Resort &amp; Club</h3><p>The desert&#x27;s first resort, opened in 1926: Spanish-style casitas, palms and pools beneath the Santa Rosa Mountains. La Quinta Resort &amp; Club, or similar.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/la-quinta/neighborhood.webp" alt="A golf green and lake in front of the Santa Rosa Mountains" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The neighborhood</span><h3>The resort &amp; the mountains</h3><p>Fairways, citrus and the Santa Rosa Mountains turning pink at sunset. Old Town La Quinta&#x27;s restaurants are a few minutes away.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/la-quinta/club.webp" alt="Pickleball courts among palms and mountains at La Quinta Resort &amp; Club" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The courts</span><h3>Finals under the lights</h3><p>Bracket play on the resort&#x27;s own courts. On the westbound tour the finals are staged here after dark, with the whole tour watching.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/la-quinta/stop.webp" alt="Your tour host with a vintage Edsel outside the Snow Cap in Seligman, Arizona" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">Route 66 stop</span><h3>Seligman, Arizona</h3><p>Down from the pines, the old road runs through Seligman, where barber Angel Delgadillo and his family helped save Route 66.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
 <section class="guide">
   <div class="wrap">
     <div class="stay">
@@ -364,7 +392,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="card when"><span class="where">When we're here</span><dl><div><dt>Westbound</dt><dd>Days 8–9 (Sunday and Monday) — two nights, three sessions and the finals</dd></div><div><dt>Eastbound</dt><dd>Days 2–3 (Wednesday and Thursday) — two nights, three sessions</dd></div></dl></div>
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
-    <div class="photos"><div class="ph-slot" data-photo="la-quinta-hotel">Photo to choose: the hotel</div><div class="ph-slot" data-photo="la-quinta-neighborhood">Photo to choose: the neighborhood</div><div class="ph-slot" data-photo="la-quinta-landmark">Photo to choose: a Route 66 landmark</div></div>
+    
 <div class="picks"><h2>Eat and drink on the resort</h2><div class="pick"><h3>Morgan&#x27;s in the Desert</h3><span class="where">Resort</span><p>The signature restaurant, dinner only, with live music on weekends. Book this one ahead.</p></div><div class="pick"><h3>TWENTY6</h3><span class="where">Resort</span><p>Relaxed American bistro and bar.</p></div><div class="pick"><h3>Adobe Grill</h3><span class="where">Resort</span><p>Mexican food and more than 100 tequilas on a terrace facing the mountains.</p></div><div class="pick"><h3>Ernie&#x27;s</h3><span class="where">Resort</span><p>Sports bar and a hearty breakfast.</p></div></div>
 <div class="picks"><h2>Unwind</h2><div class="pick"><h3>The pools</h3><span class="where">All over the property</span><p>More than 40 of them. Wander until you find a quiet one.</p></div><div class="pick"><h3>Spa La Quinta</h3><span class="where">Resort</span><p>The valley&#x27;s famous spa. Treatments book up — reserve before you arrive.</p></div><div class="pick"><h3>Golf</h3><span class="where">Next to the resort</span><p>The Mountain and Dunes courses start steps from the casitas.</p></div></div>
 <div class="picks"><h2>Just off the property</h2><div class="pick"><h3>Old Town La Quinta</h3><span class="where">About a mile — a short ride</span><p>Restaurants, galleries and boutiques around a walkable village square.</p></div><div class="pick"><h3>Palm Springs</h3><span class="where">About 30 minutes by car</span><p>Mid-century architecture, the Aerial Tramway and Palm Canyon Drive.</p></div></div>

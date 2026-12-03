@@ -12,16 +12,17 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PHOTOS = pathlib.Path.home() / "Library/CloudStorage/GoogleDrive-tourcwe@gmail.com/My Drive/Nichols & Company/Pickle Dot Tours/Marketing/Photos/Route 66 Waypoints"
+HOTELS = PHOTOS.parent / "Hotels & Play Venues/Hotels"
 KIMP = ROOT / "assets/kimp"
 
 # slug: (source, trim fraction per edge, vertical focus 0=top .5=centre 1=bottom)
 SOURCES = {
     "chicago": (PHOTOS / "01 - Chicago/261019 - Chicago 002.jpeg", 0.0, 0.45),
-    "st-louis": (KIMP / "card-stlouis.webp", 0.0, 0.5),
+    "st-louis": (HOTELS / "royal_sonesta_chase_park_plaza/royal_sonesta_chase_park_plaza_01_exterior-tower-at-sunset.jpg", 0.0, 0.5),  # real photo, replaces the Kimp illustration (Dec 2026)
     "grand-lake": (PHOTOS / "03 - ShangriLa/Shangri-La Resort/261019 - Shangri-La Resort - natural falls 007.jpg", 0.0, 0.5),
     "amarillo": (PHOTOS / "05 - Albuquerque/261019 - Albuquerque 007.jpeg", 0.0, 0.6),
     "albuquerque": (PHOTOS / "05 - Albuquerque/Hotel Parq Central/261019 - Hotel Parq Central - hpc ext with balloons 004.jpg", 0.0, 0.5),
-    "flagstaff": (KIMP / "canyon.webp", 0.2, 0.6),
+    "flagstaff": (HOTELS / "little_america_flagstaff/little_america_flagstaff_05_route66-sign-flagstaff-approach.jpg", 0.0, 0.5),  # real photo, replaces the Kimp illustration (Dec 2026)
     "la-quinta": (PHOTOS / "07 - Palm Springs/La Quinta Resort & Club/261019 - La Quinta Resort & Club - LaQuinta Pool 001.jpg", 0.0, 0.5),
     "santa-monica": (PHOTOS / "08 - Santa Monica/The Pierside/261019 - The Pierside - matthew lejune unsplash 008.jpg", 0.0, 0.55),
 }

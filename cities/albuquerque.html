@@ -308,6 +308,22 @@
   .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
   .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
   .dir-panel h2{margin-bottom:.4rem}
+  /* "One day in <city>": hotel, neighborhood, club & pro, Route 66 stop (Mike, Dec 2026) */
+  .oneday{padding:clamp(40px,4vw,72px) 0 0}
+  .oneday .wrap{max-width:1100px}
+  .oneday h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.3rem}
+  .oneday .oneday-lede{font-size:clamp(1rem,1.2vw,1.25rem);margin-bottom:1.6rem}
+  .day4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+  .dp{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(120,70,20,.22);margin:0}
+  .dp img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .dp .dp-txt{padding:1.1rem 1.4rem 1.3rem}
+  .dp .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.3rem}
+  .dp h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .dp.text-only{display:flex;flex-direction:column;justify-content:center;border:2px dashed var(--tan)}
+  .dp.text-only .dp-txt{padding:clamp(1.6rem,3vw,2.6rem)}
+  .dp.text-only h3{font-size:clamp(1.8rem,2.4vw,2.6rem)}
+  @media(max-width:760px){.day4{grid-template-columns:1fr}}
+  .sub-hero h1.long-word{font-size:clamp(1.9rem,8vw,5.4rem)}  /* one long word in a wide face (Albuquerque) must not overflow a phone */
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -348,13 +364,25 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap with-photo">
     <div class="hero-text">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; City guides</p>
-    <h1 style="font-family:'Vast Shadow',cursive">Albuquerque</h1>
+    <h1 class="long-word" style="font-family:'Vast Shadow',cursive">Albuquerque</h1>
     <span class="state">New Mexico</span>
     <p class="lede">Central Avenue out front is Route 66, and you&#x27;re on the edge of EDo, East Downtown, a neighborhood of brick Victorians and good restaurants. Tonight&#x27;s one question is the state question: red or green? (Say &quot;Christmas&quot; and you get both.)</p>
     </div>
     <figure class="hero-photo"><img src="/assets/cities/albuquerque.webp" alt="Hot-air balloons over Hotel Parq Central in Albuquerque" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
+<section class="oneday">
+  <div class="wrap">
+    <h2>One day in Albuquerque</h2>
+    <p class="oneday-lede">Central Avenue is Route 66, and our hotel sits right on it.</p>
+    <div class="day4">
+<figure class="dp"><img src="/assets/img/cities/albuquerque/hotel.webp" alt="Hotel Parq Central and its stone sign on Central Avenue" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The hotel</span><h3>Hotel Parq Central</h3><p>A 1926 railway hospital turned boutique hotel, right on Central Avenue, old Route 66 itself. Hotel Parq Central, or similar.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/albuquerque/neighborhood.webp" alt="Guests on Hotel Parq Central&#x27;s rooftop with the downtown Albuquerque skyline at dusk" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The neighborhood</span><h3>Central Avenue &amp; the rooftop</h3><p>The hotel&#x27;s rooftop bar looks out over downtown at sunset. Nob Hill&#x27;s restaurants and the old neon of Central Avenue are a short ride either way.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/albuquerque/club.webp" alt="Players watching a game on the indoor courts at The Picklr Albuquerque East" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The club &amp; pro</span><h3>The Picklr Albuquerque East</h3><p>Indoor courts on the east side of town. At this altitude we keep the session to 90 minutes, with a short clinic from the club pro.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/albuquerque/stop.webp" alt="Open grassland and flat-topped mesas under a big sky on the road into New Mexico" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">Route 66 stop</span><h3>Tucumcari, New Mexico</h3><p>Into New Mexico on the high plains: lunch under the steer sign at Del&#x27;s in Tucumcari and the 1939 neon of the Blue Swallow.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
 <section class="guide">
   <div class="wrap">
     <div class="stay">
@@ -363,7 +391,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="card when"><span class="where">When we're here</span><dl><div><dt>Westbound</dt><dd>Day 6 (Friday) — after the morning session</dd></div><div><dt>Eastbound</dt><dd>Day 5 (Saturday) — after the Wigwam Motel at Holbrook</dd></div></dl></div>
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
-    <div class="photos"><div class="ph-slot" data-photo="albuquerque-hotel">Photo to choose: the hotel</div><div class="ph-slot" data-photo="albuquerque-neighborhood">Photo to choose: the neighborhood</div><div class="ph-slot" data-photo="albuquerque-landmark">Photo to choose: a Route 66 landmark</div></div>
+    
 <div class="picks"><h2>Inside the hotel</h2><div class="pick"><h3>Apothecary Lounge</h3><span class="where">Rooftop</span><p>Cocktails with a view across the city to the Sandia Mountains — go at sunset.</p></div></div>
 <div class="picks"><h2>Dinner nearby</h2><div class="pick"><h3>Artichoke Cafe</h3><span class="where">424 Central Ave. SE — about 8 minutes on foot</span><p>Albuquerque&#x27;s long-running EDo dining room, with a deep wine cellar.</p></div><div class="pick"><h3>66 Diner</h3><span class="where">Central Ave. — about 10 minutes on foot</span><p>Neon, chrome, green chile cheeseburgers and milkshakes. Route 66 straight up.</p></div><div class="pick"><h3>Frontier Restaurant</h3><span class="where">Central Ave. across from the university — a short ride</span><p>A beloved, cheap and cheerful New Mexican institution. Get a sweet roll.</p></div><div class="pick"><h3>The Grove Cafe &amp; Market</h3><span class="where">600 Central Ave. SE — 4 minutes on foot</span><p>Daytime only, but the best coffee and pastry in EDo before the motorcoach leaves.</p></div></div>
 <div class="picks"><h2>See and do</h2><div class="pick"><h3>Old Town Plaza</h3><span class="where">About 10 minutes by car</span><p>San Felipe de Neri Church, whose parish dates to the city&#x27;s founding in 1706, plus adobe shops and galleries around the original plaza.</p></div><div class="pick"><h3>Sawmill Market</h3><span class="where">Near Old Town</span><p>A food hall in an old lumber warehouse — good when the group can&#x27;t agree on dinner.</p></div><div class="pick"><h3>KiMo Theatre</h3><span class="where">Central Ave. downtown — about 15 minutes on foot</span><p>A 1927 Pueblo Deco movie palace on Route 66. Check for a show.</p></div></div>

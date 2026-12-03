@@ -308,6 +308,22 @@
   .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
   .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
   .dir-panel h2{margin-bottom:.4rem}
+  /* "One day in <city>": hotel, neighborhood, club & pro, Route 66 stop (Mike, Dec 2026) */
+  .oneday{padding:clamp(40px,4vw,72px) 0 0}
+  .oneday .wrap{max-width:1100px}
+  .oneday h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.3rem}
+  .oneday .oneday-lede{font-size:clamp(1rem,1.2vw,1.25rem);margin-bottom:1.6rem}
+  .day4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+  .dp{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(120,70,20,.22);margin:0}
+  .dp img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .dp .dp-txt{padding:1.1rem 1.4rem 1.3rem}
+  .dp .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.3rem}
+  .dp h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .dp.text-only{display:flex;flex-direction:column;justify-content:center;border:2px dashed var(--tan)}
+  .dp.text-only .dp-txt{padding:clamp(1.6rem,3vw,2.6rem)}
+  .dp.text-only h3{font-size:clamp(1.8rem,2.4vw,2.6rem)}
+  @media(max-width:760px){.day4{grid-template-columns:1fr}}
+  .sub-hero h1.long-word{font-size:clamp(1.9rem,8vw,5.4rem)}  /* one long word in a wide face (Albuquerque) must not overflow a phone */
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -352,9 +368,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <span class="state">Missouri</span>
     <p class="lede">Welcome to our neighborhood — Mike and Trina live a few blocks away. The Central West End is the city&#x27;s most walkable dining district, and Forest Park, one of the largest city parks in the country, is across the street.</p>
     </div>
-    <figure class="hero-photo"><img src="/assets/cities/st-louis.webp" alt="The Gateway Arch at sunset from the Mississippi riverfront" width="1200" height="900" fetchpriority="high"></figure>
+    <figure class="hero-photo"><img src="/assets/cities/st-louis.webp" alt="The Chase Park Plaza tower at sunset above the trees of the Central West End" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
+<section class="oneday">
+  <div class="wrap">
+    <h2>One day in St. Louis</h2>
+    <p class="oneday-lede">From the Chase Park Plaza&#x27;s front door to a Missouri morning on the courts.</p>
+    <div class="day4">
+<figure class="dp"><img src="/assets/img/cities/st-louis/hotel.webp" alt="The Chase Park Plaza towers above a green lawn in St. Louis" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The hotel</span><h3>Royal Sonesta Chase Park Plaza</h3><p>A 1920s Art Deco landmark across the street from Forest Park, with a courtyard pool and its own little cinema. Royal Sonesta Chase Park Plaza, or similar.</p></figcaption></figure>
+<figure class="dp text-only"><figcaption class="dp-txt"><span class="where">The neighborhood</span><h3>Central West End &amp; Forest Park</h3><p>Our own neighborhood: sidewalk cafés, bookshops and some of the city&#x27;s best dinners along Euclid Avenue and Maryland Plaza, with Forest Park across the street.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/st-louis/club.webp" alt="Indoor pickleball courts at the Missouri Pickleball Club in Fenton, seen from the mezzanine" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The club &amp; pro</span><h3>Missouri Pickleball Club, Fenton</h3><p>A big indoor club just off the old road southwest of the city. Two hours on six courts, with the club pro running a doubles clinic.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/st-louis/stop.webp" alt="A Route 66 mural on a brick wall in Pontiac, Illinois" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">Route 66 stop</span><h3>Pontiac, Illinois</h3><p>On the drive down from Chicago we stop at the Route 66 Hall of Fame &amp; Museum in Pontiac, a small town that wears the road on its walls.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
 <section class="guide">
   <div class="wrap">
     <div class="stay">
@@ -363,7 +391,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="card when"><span class="where">When we're here</span><dl><div><dt>Westbound</dt><dd>Day 2 (Monday) — after the morning session and the drive down from Chicago</dd></div><div><dt>Eastbound</dt><dd>Day 9 (Wednesday) — after the Ozarks and the big river</dd></div></dl></div>
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
-    <div class="photos"><div class="ph-slot" data-photo="st-louis-hotel">Photo to choose: the hotel</div><div class="ph-slot" data-photo="st-louis-neighborhood">Photo to choose: the neighborhood</div><div class="ph-slot" data-photo="st-louis-landmark">Photo to choose: a Route 66 landmark</div></div>
+    
 <div class="picks"><h2>Inside the hotel</h2><div class="pick"><h3>The Tenderloin Room</h3><span class="where">In the hotel</span><p>A St. Louis steakhouse institution, all dark wood and white tablecloths.</p></div><div class="pick"><h3>Chase Club</h3><span class="where">In the hotel</span><p>Gastropub menu, a big bar and a patio by the pool with an outdoor fireplace.</p></div><div class="pick"><h3>Chase Park Plaza Cinemas</h3><span class="where">In the hotel</span><p>A real movie theater downstairs. Catch a film after dinner without stepping outside.</p></div></div>
 <div class="picks"><h2>Dinner nearby</h2><div class="pick"><h3>Brasserie by Niche</h3><span class="where">4580 Laclede Ave. — about 5 minutes on foot</span><p>A French bistro from one of the city&#x27;s best chefs: steak frites, mussels, roast chicken.</p></div><div class="pick"><h3>Bar Italia</h3><span class="where">13 Maryland Plaza — about 5 minutes on foot</span><p>A neighborhood Italian fixture with a big sidewalk patio.</p></div><div class="pick"><h3>Vicia</h3><span class="where">Cortex district — a short ride</span><p>Vegetable-forward tasting menus, recognized nationally. Worth a reservation.</p></div></div>
 <div class="picks"><h2>A Route 66 detour</h2><div class="pick"><h3>Ted Drewes Frozen Custard</h3><span class="where">6726 Chippewa St. — about 15 minutes by car</span><p>On old Route 66 since the 1940s. Order a &quot;concrete&quot; — it&#x27;s served upside down to prove how thick it is.</p></div></div>

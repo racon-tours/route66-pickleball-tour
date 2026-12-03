@@ -308,6 +308,22 @@
   .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
   .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
   .dir-panel h2{margin-bottom:.4rem}
+  /* "One day in <city>": hotel, neighborhood, club & pro, Route 66 stop (Mike, Dec 2026) */
+  .oneday{padding:clamp(40px,4vw,72px) 0 0}
+  .oneday .wrap{max-width:1100px}
+  .oneday h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.3rem}
+  .oneday .oneday-lede{font-size:clamp(1rem,1.2vw,1.25rem);margin-bottom:1.6rem}
+  .day4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+  .dp{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(120,70,20,.22);margin:0}
+  .dp img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .dp .dp-txt{padding:1.1rem 1.4rem 1.3rem}
+  .dp .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.3rem}
+  .dp h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .dp.text-only{display:flex;flex-direction:column;justify-content:center;border:2px dashed var(--tan)}
+  .dp.text-only .dp-txt{padding:clamp(1.6rem,3vw,2.6rem)}
+  .dp.text-only h3{font-size:clamp(1.8rem,2.4vw,2.6rem)}
+  @media(max-width:760px){.day4{grid-template-columns:1fr}}
+  .sub-hero h1.long-word{font-size:clamp(1.9rem,8vw,5.4rem)}  /* one long word in a wide face (Albuquerque) must not overflow a phone */
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -355,6 +371,18 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <figure class="hero-photo"><img src="/assets/cities/amarillo.webp" alt="The spray-painted cars of Cadillac Ranch outside Amarillo" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
+<section class="oneday">
+  <div class="wrap">
+    <h2>One day in Amarillo</h2>
+    <p class="oneday-lede">A night in a 1927 tower downtown, a morning on the courts, then spray paint.</p>
+    <div class="day4">
+<figure class="dp"><img src="/assets/img/cities/amarillo/hotel.webp" alt="The Barfield hotel lit up at night in downtown Amarillo" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The hotel</span><h3>The Barfield</h3><p>A 1927 downtown office tower reborn as a boutique hotel, with a rooftop terrace and a handsome lobby bar. The Barfield, Autograph Collection, or similar.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/amarillo/neighborhood.webp" alt="The Barfield&#x27;s street front on a sunny morning in downtown Amarillo" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The neighborhood</span><h3>Downtown &amp; Sixth Avenue</h3><p>Polk Street is right outside. Old Route 66 runs along Sixth Avenue a short ride away, lined with antique shops, honky-tonks and steakhouses.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/amarillo/club.webp" alt="Players on the indoor courts at Amarillo Netplex" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">The club</span><h3>Amarillo Netplex</h3><p>A bright indoor club with room to spread out. Two hours of clinic and rec play, then back on the motorcoach.</p></figcaption></figure>
+<figure class="dp"><img src="/assets/img/cities/amarillo/stop.webp" alt="The row of spray-painted cars at Cadillac Ranch under a big Texas sky" width="1200" height="900" loading="lazy" decoding="async"><figcaption class="dp-txt"><span class="where">Route 66 stop</span><h3>Cadillac Ranch</h3><p>Ten Cadillacs nose-down in a field west of town. Bring a can of spray paint and leave your mark, like everyone else.</p></figcaption></figure>
+    </div>
+  </div>
+</section>
 <section class="guide">
   <div class="wrap">
     <div class="stay">
@@ -363,7 +391,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="card when"><span class="where">When we're here</span><dl><div><dt>Westbound</dt><dd>Day 5 (Thursday) — the road all day, Cadillac Ranch at golden hour</dd></div><div><dt>Eastbound</dt><dd>Day 6 (Sunday) — the Blue Swallow at Tucumcari, then Cadillac Ranch</dd></div></dl></div>
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
-    <div class="photos"><div class="ph-slot" data-photo="amarillo-hotel">Photo to choose: the hotel</div><div class="ph-slot" data-photo="amarillo-neighborhood">Photo to choose: the neighborhood</div><div class="ph-slot" data-photo="amarillo-landmark">Photo to choose: a Route 66 landmark</div></div>
+    
 <div class="picks"><h2>Inside the hotel</h2><div class="pick"><h3>Toscana</h3><span class="where">In the hotel</span><p>A Texas-style Italian steakhouse — the steak the route promised.</p></div><div class="pick"><h3>Paramount Recreation Club</h3><span class="where">In the hotel</span><p>A Prohibition-style speakeasy bar.</p></div></div>
 <div class="picks"><h2>On Polk Street</h2><div class="pick"><h3>Crush Wine Bar &amp; Grill</h3><span class="where">627 S. Polk St. — 2 minutes on foot</span><p>Steaks, small plates and a serious wine list, with a patio.</p></div><div class="pick"><h3>Six Car Pub &amp; Brewery</h3><span class="where">Polk St. — 2 minutes on foot</span><p>House-brewed beer and a rooftop bar.</p></div><div class="pick"><h3>Braceros</h3><span class="where">727 S. Polk St. — 4 minutes on foot</span><p>A big, lively Mexican restaurant and bar.</p></div><div class="pick"><h3>Nomad Napoletana</h3><span class="where">Polk St. — a few minutes on foot</span><p>Wood-fired Neapolitan pizza and one of the street&#x27;s best patios.</p></div></div>
 <div class="picks"><h2>Route 66&#x27;s Sixth Street</h2><div class="pick"><h3>GoldenLight Cafe &amp; Cantina</h3><span class="where">2906 SW 6th Ave. — about 10 minutes by car</span><p>Open since 1946 — the longest continuously operating restaurant on Route 66, still flipping burgers. The cantina next door has live music on Thursday to Saturday nights.</p></div><div class="pick"><h3>Historic Route 66–Sixth Street District</h3><span class="where">SW 6th Ave. between Georgia and Western</span><p>A mile of antique shops, murals and old service stations on the original road.</p></div></div>

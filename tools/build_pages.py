@@ -33,11 +33,11 @@ e = lambda s: html.escape(s, quote=True)
 # City-guide hero photos: assets/cities/<slug>.webp, made by tools/build_city_heroes.py
 CITY_HERO_ALT = {
     "chicago": "The Route 66 BEGIN sign on Adams Street with the Willis Tower behind it",
-    "st-louis": "The Gateway Arch at sunset from the Mississippi riverfront",
+    "st-louis": "The Chase Park Plaza tower at sunset above the trees of the Central West End",
     "grand-lake": "Waterfalls in the woods near Shangri-La Resort on Grand Lake",
     "amarillo": "The spray-painted cars of Cadillac Ranch outside Amarillo",
     "albuquerque": "Hot-air balloons over Hotel Parq Central in Albuquerque",
-    "flagstaff": "Ponderosa pines and red rock at sunset in the high country near Flagstaff",
+    "flagstaff": "A Route 66 sign beside the road into Flagstaff, with the San Francisco Peaks behind",
     "la-quinta": "The pool at La Quinta Resort & Club with the Santa Rosa Mountains behind",
     "santa-monica": "Santa Monica Pier and the Ferris wheel at sunset",
 }
@@ -98,6 +98,22 @@ EXTRA_CSS = """
   .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
   .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
   .dir-panel h2{margin-bottom:.4rem}
+  /* "One day in <city>": hotel, neighborhood, club & pro, Route 66 stop (Mike, Dec 2026) */
+  .oneday{padding:clamp(40px,4vw,72px) 0 0}
+  .oneday .wrap{max-width:1100px}
+  .oneday h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.3rem}
+  .oneday .oneday-lede{font-size:clamp(1rem,1.2vw,1.25rem);margin-bottom:1.6rem}
+  .day4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem}
+  .dp{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;overflow:hidden;box-shadow:0 8px 18px rgba(120,70,20,.22);margin:0}
+  .dp img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+  .dp .dp-txt{padding:1.1rem 1.4rem 1.3rem}
+  .dp .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.3rem}
+  .dp h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .dp.text-only{display:flex;flex-direction:column;justify-content:center;border:2px dashed var(--tan)}
+  .dp.text-only .dp-txt{padding:clamp(1.6rem,3vw,2.6rem)}
+  .dp.text-only h3{font-size:clamp(1.8rem,2.4vw,2.6rem)}
+  @media(max-width:760px){.day4{grid-template-columns:1fr}}
+  .sub-hero h1.long-word{font-size:clamp(1.9rem,8vw,5.4rem)}  /* one long word in a wide face (Albuquerque) must not overflow a phone */
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
@@ -184,6 +200,32 @@ def cta():
 </section>"""
 
 
+def one_day_section(c):
+    """Four panels: hotel, neighborhood, club & pro, Route 66 stop. Text only where no real photo exists."""
+    od = getattr(D, "ONE_DAY", {}).get(c["slug"])
+    if not od:
+        return ""
+    head, lede, parts = od
+    panels = ""
+    for part, label, h, cap, alt in parts:
+        rel = f"assets/img/cities/{c['slug']}/{part}.webp"
+        if (ROOT / rel).exists():
+            img = f'<img src="/{rel}" alt="{e(alt)}" width="1200" height="900" loading="lazy" decoding="async">'
+            cls = "dp"
+        else:
+            img, cls = "", "dp text-only"
+        panels += f'''<figure class="{cls}">{img}<figcaption class="dp-txt"><span class="where">{e(label)}</span><h3>{e(h)}</h3><p>{e(cap)}</p></figcaption></figure>\n'''
+    return f"""<section class="oneday">
+  <div class="wrap">
+    <h2>{e(head)}</h2>
+    <p class="oneday-lede">{e(lede)}</p>
+    <div class="day4">
+{panels}    </div>
+  </div>
+</section>
+"""
+
+
 def city_page(c, i):
     path = f"/cities/{c['slug']}"
     fam = c["font"].replace(" ", "+")
@@ -196,7 +238,8 @@ def city_page(c, i):
                         for n, w, why in picks)
         sections += f'<div class="picks"><h2>{e(head)}</h2>{items}</div>\n'
     tips = "".join(f"<li>{e(t)}</li>" for t in c["tips"])
-    slots = "".join(f'<div class="ph-slot" data-photo="{c["slug"]}-{k}">Photo to choose: {lbl}</div>'
+    one_day = one_day_section(c)
+    slots = "" if one_day else "".join(f'<div class="ph-slot" data-photo="{c["slug"]}-{k}">Photo to choose: {lbl}</div>'
                     for k, lbl in (("hotel", "the hotel"), ("neighborhood", "the neighborhood"), ("landmark", "a Route 66 landmark")))
     prev_c = D.CITIES[i - 1] if i > 0 else None
     next_c = D.CITIES[i + 1] if i + 1 < len(D.CITIES) else None
@@ -208,21 +251,21 @@ def city_page(c, i):
   <div class="wrap with-photo">
     <div class="hero-text">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; City guides</p>
-    <h1 style="font-family:'{c['font']}',cursive">{e(c['name'])}</h1>
+    <h1{' class="long-word"' if ' ' not in c['name'] and len(c['name']) > 9 else ''} style="font-family:'{c['font']}',cursive">{e(c['name'])}</h1>
     <span class="state">{e(c['state'])}</span>
     <p class="lede">{e(c['intro'])}</p>
     </div>
     <figure class="hero-photo"><img src="/assets/cities/{c['slug']}.webp" alt="{e(CITY_HERO_ALT[c['slug']])}" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
-<section class="guide">
+{one_day}<section class="guide">
   <div class="wrap">
     <div class="stay">
       {hotels}
       <div class="card when"><span class="where">When we're here</span><dl>{when}</dl></div>
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
-    <div class="photos">{slots}</div>
+    {f'<div class="photos">{slots}</div>' if slots else ''}
 {sections}
     <div class="tips"><h2>Good to know</h2><ul>{tips}</ul></div>
     <p class="checked">Picks checked {D.CHECKED}. Hours change, so call ahead or ask the front desk. Dinner and drinks are on you; breakfast and lunch are on the tour.</p>
