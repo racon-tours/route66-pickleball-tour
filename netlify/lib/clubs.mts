@@ -147,7 +147,6 @@ export function trackingUrl(slug: string, code: string): string {
  */
 export const MANUAL_LINKS: Record<string, string> = {
   abqe: "ABQE500", // Picklr Albuquerque East (Jeaney) — set up 3 Nov 2026
-  mpc: "MPC500", // Missouri Pickleball Club, Fenton (Anne) — set up 3 Dec 2026
 };
 
 export function normSlug(v: string): string {
