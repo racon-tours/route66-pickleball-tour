@@ -1,0 +1,226 @@
+import type { Config } from "@netlify/functions";
+
+/**
+ * Tuesday webinar sign-up, used by the widget at pickle.tours/webinars/widget.js so guests register
+ * without leaving our sites (Mike, 1 Dec 2026).
+ *   GET  /api/webinar?kind=clubs   the series' registration questions, read live from Zoom
+ *   POST /api/webinar              registers one person for one Tuesday; Zoom emails the join link
+ * Zoom keys: Server-to-Server OAuth app "Pickle Dot Tours site", 1Password item "Zoom Signup Embed API"
+ * (vault RaconTours), stored here as ZOOM_ACCOUNT_ID / ZOOM_CLIENT_ID / ZOOM_CLIENT_SECRET.
+ * Sessions are read live from Zoom: every upcoming meeting whose topic matches a series below is that series,
+ * so a new or replacement Zoom series is picked up by its name (keep "Clubs", "Travel Advisors" or
+ * "Info Session" in the topic). The meeting numbers are only a fallback if the meeting list can't be read.
+ */
+
+const SERIES: Record<string, { match: RegExp; fallback: number }> = {
+  "clubs": { match: /\bclubs?\b/i, fallback: 79841335118 },
+  "advisors": { match: /\badvisors?\b/i, fallback: 76697072756 },
+  "info-session": { match: /\binfo(rmation)? session\b/i, fallback: 83267233703 },
+};
+
+type Session = { id: string; start: string; minutes: number };
+const sCache: { at: number; meetings: { id: number; topic: string }[] } = { at: 0, meetings: [] };
+const dCache: Record<number, { until: number; det: any }> = {};
+
+async function meetingsFor(kind: string): Promise<number[]> {
+  if (Date.now() - sCache.at > 5 * 60000) {
+    const r = await zoom(`/users/me/meetings?type=upcoming_meetings&page_size=300`);
+    if (r.ok) {
+      const seen = new Map<number, string>();
+      for (const m of r.body.meetings ?? []) seen.set(m.id, m.topic ?? "");
+      sCache.meetings = [...seen].map(([id, topic]) => ({ id, topic }));
+      sCache.at = Date.now();
+    }
+  }
+  const ids = sCache.meetings.filter((m) => SERIES[kind].match.test(m.topic)).map((m) => m.id);
+  return ids.length ? ids : [SERIES[kind].fallback];
+}
+
+async function detail(id: number) {
+  const c = dCache[id];
+  if (c && c.until > Date.now()) return c.det;
+  const r = await zoom(`/meetings/${id}`);
+  if (!r.ok) throw new Error(`Zoom meeting ${id} ${r.status}`);
+  dCache[id] = { until: Date.now() + 5 * 60000, det: r.body };
+  return r.body;
+}
+
+/** Upcoming sessions across every Zoom meeting in the series, soonest first. id = "<meeting>:<occurrence>". */
+async function sessions(kind: string): Promise<Session[]> {
+  const out: Session[] = [];
+  for (const id of await meetingsFor(kind)) {
+    const d = await detail(id);
+    const mins = d.duration ?? 30;
+    const occ = d.occurrences?.length
+      ? d.occurrences.filter((o: any) => o.status === "available").map((o: any) => ({ occ: o.occurrence_id, start: o.start_time, mins: o.duration ?? mins }))
+      : d.start_time ? [{ occ: "", start: d.start_time, mins }] : [];
+    for (const o of occ) {
+      if (Date.parse(o.start) + o.mins * 60000 > Date.now()) out.push({ id: `${id}:${o.occ}`, start: o.start, minutes: o.mins });
+    }
+  }
+  return out.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).slice(0, 8);
+}
+
+const ORIGINS = ["https://pickle.tours", "https://route66pickleballtour.com"];
+
+function cors(req: Request): Record<string, string> {
+  const o = req.headers.get("origin") ?? "";
+  const ok = ORIGINS.includes(o) || /^https:\/\/[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/.test(o) || /^http:\/\/localhost(:\d+)?$/.test(o);
+  return {
+    "Access-Control-Allow-Origin": ok ? o : ORIGINS[0],
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Vary": "Origin",
+  };
+}
+
+let token: { value: string; until: number } | null = null;
+
+async function zoomToken(): Promise<string> {
+  if (token && token.until > Date.now()) return token.value;
+  const id = Netlify.env.get("ZOOM_CLIENT_ID"), secret = Netlify.env.get("ZOOM_CLIENT_SECRET"), acct = Netlify.env.get("ZOOM_ACCOUNT_ID");
+  if (!id || !secret || !acct) throw new Error("Zoom keys not set");
+  const res = await fetch(`https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(acct)}`, {
+    method: "POST",
+    headers: { Authorization: "Basic " + btoa(`${id}:${secret}`) },
+  });
+  if (!res.ok) throw new Error(`Zoom token ${res.status} ${(await res.text()).slice(0, 200)}`);
+  const j = await res.json();
+  token = { value: j.access_token, until: Date.now() + (j.expires_in - 120) * 1000 };
+  return token.value;
+}
+
+async function zoom(path: string, init: RequestInit = {}) {
+  const res = await fetch("https://api.zoom.us/v2" + path, {
+    ...init,
+    headers: { Authorization: "Bearer " + (await zoomToken()), "Content-Type": "application/json" },
+  });
+  const text = await res.text();
+  let body: any = {};
+  try { body = text ? JSON.parse(text) : {}; } catch { body = { message: text }; }
+  return { ok: res.ok, status: res.status, body };
+}
+
+type Questions = { questions: { field_name: string; required: boolean }[]; custom_questions: { title: string; type: string; required: boolean; answers: string[] }[] };
+const qCache: Record<string, { q: Questions; until: number }> = {};
+
+async function questions(kind: string): Promise<Questions> {
+  const c = qCache[kind];
+  if (c && c.until > Date.now()) return c.q;
+  const r = await zoom(`/meetings/${(await meetingsFor(kind))[0]}/registrants/questions`);
+  if (!r.ok) throw new Error(`Zoom questions ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
+  const q = { questions: r.body.questions ?? [], custom_questions: r.body.custom_questions ?? [] };
+  qCache[kind] = { q, until: Date.now() + 10 * 60000 };
+  return q;
+}
+
+/**
+ * Past sessions (info-session page, Mike 2 Dec 2026). GET /api/webinar?kind=info-session&past=1 lists the series'
+ * Zoom cloud recordings from the last six months, newest first. A recording is listed ONLY when its sharing is set
+ * to "publicly" in Zoom (Recordings -> Share), so nothing reaches the site until someone turns sharing on for it.
+ * Needs the Zoom app scope cloud_recording:read (recording list + recording settings); without it the list is empty
+ * and the failure is logged. YOUTUBE below is for any session re-hosted elsewhere: { title, start, url }.
+ */
+type Recording = { title: string; start: string; minutes: number; url: string };
+const YOUTUBE: Record<string, Recording[]> = { "info-session": [] };
+const rCache: Record<string, { until: number; list: Recording[]; error: boolean }> = {};
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+const uuidPath = (u: string) => (u.startsWith("/") || u.includes("//") ? encodeURIComponent(encodeURIComponent(u)) : encodeURIComponent(u));
+
+async function recordings(kind: string): Promise<{ list: Recording[]; error: boolean }> {
+  const c = rCache[kind];
+  if (c && c.until > Date.now()) return c;
+  let error = false;
+  const found: Recording[] = [];
+  for (let m = 0; m < 6; m++) {
+    const to = new Date(Date.now() - m * 30 * 86400000 + 86400000), from = new Date(to.getTime() - 30 * 86400000);
+    const r = await zoom(`/users/me/recordings?page_size=300&from=${ymd(from)}&to=${ymd(to)}`);
+    if (!r.ok) { error = true; console.error("zoom recordings", r.status, JSON.stringify(r.body).slice(0, 200)); break; }
+    for (const mt of r.body.meetings ?? []) {
+      if (!SERIES[kind].match.test(mt.topic ?? "") || !mt.share_url) continue;
+      if (!(mt.recording_files ?? []).some((f: any) => f.file_type === "MP4" && f.status === "completed")) continue;
+      const st = await zoom(`/meetings/${uuidPath(mt.uuid)}/recordings/settings`);
+      if (!st.ok) { error = true; console.error("zoom recording settings", st.status); continue; }
+      if (st.body.share_recording !== "publicly") continue;
+      let url = mt.share_url;
+      if (mt.recording_play_passcode && !/[?&]pwd=/.test(url)) url += (url.includes("?") ? "&" : "?") + "pwd=" + encodeURIComponent(mt.recording_play_passcode);
+      found.push({ title: mt.topic, start: mt.start_time, minutes: mt.duration ?? 0, url });
+    }
+  }
+  const seen = new Set<string>();
+  const list = [...found, ...(YOUTUBE[kind] ?? [])]
+    .filter((x) => !seen.has(x.start) && seen.add(x.start))
+    .sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 12);
+  rCache[kind] = { until: Date.now() + 10 * 60000, list, error };
+  return rCache[kind];
+}
+
+const STD_FIELDS = ["first_name", "last_name", "email", "city", "state", "phone", "country", "zip", "address", "industry", "org", "job_title", "comments"];
+const clip = (v: unknown, n = 200) => String(v ?? "").trim().slice(0, n);
+
+export default async (req: Request) => {
+  const H = { ...cors(req), "Cache-Control": "no-store" };
+  const json = (o: object, status = 200) => Response.json(o, { status, headers: H });
+  if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: H });
+  const url = new URL(req.url);
+
+  try {
+    if (req.method === "GET") {
+      const kind = url.searchParams.get("kind") ?? "";
+      if (!SERIES[kind]) return json({ ok: false, message: "Unknown webinar." }, 404);
+      if (url.searchParams.get("past")) {
+        const r = await recordings(kind);
+        return json({ ok: true, recordings: r.list, partial: r.error });
+      }
+      return json({ ok: true, ...(await questions(kind)), sessions: await sessions(kind) });
+    }
+    if (req.method !== "POST") return json({ ok: false, message: "Method not allowed." }, 405);
+
+    const b: any = await req.json().catch(() => ({}));
+    if (b.website) return json({ ok: true, start_time: null }); // honeypot: bots fill every field
+    const kind = clip(b.kind, 40);
+    if (!SERIES[kind]) return json({ ok: false, message: "Unknown webinar." }, 400);
+
+    const list = await sessions(kind);
+    let pick = list.find((x) => x.id === clip(b.session, 60));
+    if (!pick && /^\d{4}-\d{2}-\d{2}$/.test(clip(b.date, 10))) { // older cached widgets send a date
+      pick = list.find((x) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(x.start)) === b.date);
+    }
+    if (!pick) return json({ ok: false, message: "Please pick one of the listed sessions." }, 400);
+    const [meeting, occ] = pick.id.split(":");
+
+    const q = await questions(kind);
+    const reg: Record<string, unknown> = {};
+    const missing: string[] = [];
+    for (const f of ["first_name", "email", ...q.questions.map((x) => x.field_name)]) {
+      if (!STD_FIELDS.includes(f)) continue;
+      const v = clip(b[f]);
+      if (v) reg[f] = v;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(reg.email ?? ""))) return json({ ok: false, message: "Please enter a valid email address." }, 400);
+    if (!reg.first_name) missing.push("first name");
+    for (const x of q.questions) if (x.required && STD_FIELDS.includes(x.field_name) && !reg[x.field_name]) missing.push(x.field_name.replace("_", " "));
+    const answers = b.answers && typeof b.answers === "object" ? b.answers : {};
+    const custom: { title: string; value: string }[] = [];
+    for (const x of q.custom_questions) {
+      let v = clip(answers[x.title], 300);
+      if (v && x.answers?.length && !x.answers.includes(v)) v = "";
+      if (v) custom.push({ title: x.title, value: v });
+      else if (x.required) missing.push(x.title.toLowerCase());
+    }
+    if (missing.length) return json({ ok: false, message: "Please fill in: " + missing.join(", ") + "." }, 400);
+    if (custom.length) reg.custom_questions = custom;
+
+    const r = await zoom(`/meetings/${meeting}/registrants${occ ? `?occurrence_ids=${occ}` : ""}`, { method: "POST", body: JSON.stringify(reg) });
+    if (!r.ok) {
+      console.error("zoom register", kind, pick.id, r.status, JSON.stringify(r.body).slice(0, 300));
+      return json({ ok: false, message: "Zoom couldn't take that registration just now." }, 502);
+    }
+    return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
+  } catch (e) {
+    console.error("webinar", e);
+    return json({ ok: false, message: "Registration is unavailable just now." }, 500);
+  }
+};
+
+export const config: Config = { path: "/api/webinar" };

@@ -70,14 +70,17 @@
   .hero-frame{position:relative;border-radius:64px;overflow:hidden;border:2px solid var(--tan);min-height:min(1030px,92vh);
     display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 14px rgba(240,180,120,.25)}
   .hero-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.06)}
-  /* Kimp hero video (final V2 R6) with the Pickle Green centre panel from Kimp's design laid over it */
-  .hero-panel{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(4,66,29,0) 22%,rgba(4,66,29,.93) 30%,rgba(4,66,29,.93) 70%,rgba(4,66,29,0) 78%)}
-  @media(max-width:760px){.hero-panel{background:rgba(4,66,29,.72)}}
-  @media(prefers-reduced-motion:reduce){video.hero-bg{display:none}.hero-frame{background:url(/assets/kimp/hero.webp) center/cover}.hero-panel{display:none}}
-  .hero-inner{position:relative;max-width:760px;text-align:center;color:#fff;padding:96px 24px}
+  /* Kimp hero video (final V2 R6) with a cream centre panel laid over it, matching the paper of the route map (Mike, 2 Dec 2026) */
+  .hero-panel{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(254,239,208,0) 22%,rgba(254,239,208,.94) 30%,rgba(254,239,208,.94) 70%,rgba(254,239,208,0) 78%)}
+  @media(max-width:760px){.hero-panel{background:rgba(254,239,208,.88)}}
+  @media(prefers-reduced-motion:reduce){video.hero-bg{display:none}.hero-frame{background:url(/assets/kimp/hero.webp) center/cover}}
+  .hero-inner{position:relative;max-width:760px;text-align:center;color:var(--ink);padding:96px 24px}
+  .hero .eyebrow{color:var(--red)}
+  .hero .btn.ghost{color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  .hero .btn.optic{box-shadow:inset 0 0 0 2px var(--green)}
   .hero-badge{width:clamp(110px,10vw,170px);height:auto;margin:0 auto 28px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
   .eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(.9rem,1vw,1.15rem);margin-bottom:18px}
-  .hero h1{color:#fff;font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:28px}
+  .hero h1{color:var(--blue);font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:28px}
   .hero-lede{font-size:clamp(1rem,1.2vw,1.35rem);line-height:1.7;margin-bottom:36px}
   .hero-ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 
@@ -197,6 +200,13 @@
   }
 
   /* info session */
+  .hosts .two{align-items:start}
+  .host-promises{margin:0 0 1em 1.2em;font-size:clamp(1rem,1.1vw,1.3rem);line-height:1.55}
+  .host-promises li{margin-bottom:.35em}
+  .host-sig{font-family:'Yesteryear',cursive;font-size:clamp(1.8rem,2.4vw,2.6rem);color:var(--blue);margin-top:.25em}
+  .host-photo{margin:0 auto;position:sticky;top:96px;width:100%;max-width:480px}
+  .host-photo img{display:block;width:100%;height:auto;border-radius:50%;border:6px solid var(--optic);box-shadow:0 18px 40px rgba(0,0,0,.18)}
+  @media(max-width:900px){.host-photo{position:static;max-width:460px;margin:8px auto 0;order:-1}}
   .live .wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}
   .live p{font-size:clamp(1rem,1.15vw,1.3rem)}
 
@@ -222,6 +232,7 @@
   .pdt-foot{background:var(--ink);color:#E4E2D9;padding:clamp(32px,4vw,64px) 0;font-size:clamp(.85rem,.95vw,1.05rem)}
   .pdt-grid{display:grid;grid-template-columns:1fr auto;gap:32px;align-items:center}
   .pdt-right{text-align:right}
+  .pdt-grid .pdt-right{grid-column:1/-1;justify-self:end}.pdt-grid .pdt-legal{grid-column:1/-1;order:2;margin:0}
   .pdt-right nav a,.sot-phone a{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;text-decoration:none;
     font-size:clamp(1rem,1.25vw,1.5rem);color:#E4E2D9;margin-left:20px}
   .sot-phone a{color:var(--optic)}
@@ -229,16 +240,15 @@
   .pdt-logo{display:block;width:220px;max-width:100%;height:auto;margin:16px 0 0 auto}
   @media (max-width:900px){.pdt-logo{margin-left:0}}
 
+  @media (max-width:760px){.menu{display:none}.topnav{justify-content:space-between}}
   @media (max-width:900px){
     .two,.notes,.comforts,.live .wrap,.pdt-grid{grid-template-columns:1fr}
-    .menu{display:none}
-    .topnav{justify-content:space-between}
     .hero{padding:8px 12px 20px}.hero-frame{border-radius:32px;min-height:auto}
     .stats{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}
     .vig-band{display:none}
     .paddles{position:static;margin-left:auto;width:138px}
     .facts div{grid-template-columns:1fr}.facts dt{border-right:0;padding-bottom:0}
-    .pdt-right{text-align:left}.pdt-right nav a{margin:0 16px 0 0}
+    .pdt-right{text-align:left}.pdt-grid .pdt-right{justify-self:start}.pdt-right nav a{margin:0 16px 0 0}
     .dir-toggle button{padding:12px 18px}
   }
 
@@ -256,7 +266,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <nav class="topnav" aria-label="Main">
   <a class="brand" href="/" aria-label="Route 66 Pickleball Tour home"><img src="/assets/route66-pickleball-tour-logo.png" alt="" width="76" height="80"></a>
   <div class="menu">
-    <a href="#route">The Road</a><a href="#tournament">The Pickleball</a><a href="#comfort">The Experience</a>
+    <a href="#route">The Road</a><a href="#tournament">The Pickleball</a><a href="#comfort">The Experience</a><a href="#hosts">Your Hosts</a>
   </div>
   <a class="pill red" href="#book">Book Now</a>
 </nav>
@@ -362,6 +372,35 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       <article class="c-card"><img src="/assets/kimp/comfort-coach.webp" alt="" loading="lazy"><h3>The motorcoach</h3><p>A luxury motorcoach that rides like a flying carpet but with lots more room to spread out. Onboard restroom, wifi, and 100v charging at every seat for your devices. And for your entertainment &mdash; huge windows to watch the American landscape speed by.</p></article>
       <article class="c-card"><img src="/assets/kimp/comfort-table.webp" alt="" loading="lazy"><h3>The table</h3><p>A world-class hotel breakfast and a healthy-as-you-like lunch is included every day. Evenings are yours to explore neighborhoods rich in nightlife and dining options. And of course we&rsquo;ll begin and end each tour with an evening event to celebrate our journey together.</p></article>
     </div>
+  </div>
+</section>
+
+<section class="hosts" id="hosts">
+  <div class="wrap two">
+    <div>
+      <span class="script">Meet your hosts</span>
+      <h2>Hello! We&rsquo;re Trina and Mike.</h2>
+      <p class="body-lg">We&rsquo;re Trina and Mike Nichols, tour professionals and avid pickleballers from St. Louis, Missouri. Last summer, we decided to celebrate the 100th anniversary of Route 66 with a drive along the whole route, which plenty of folks have done before us. But we also brought our pickleball paddles, and the more we looked for it, the more we realized what wonderful pickleball clubs and communities exist all the way down the Mother Road.</p>
+      <p class="body-lg">We&rsquo;ve traveled all over, but somewhere along the way pickleball took over our calendar. Pickle Dot Tours is what happened when we stopped trying to choose between the two and decided to make something special for all our fellow pickleballers.</p>
+      <p class="body-lg">Every Pickle Dot Tours departure is built around a few promises:</p>
+      <ul class="host-promises">
+      <li>State-of-the-art, comfortable motorcoaches in 2-3 hour doses between stops.</li>
+      <li>Leisurely itineraries stopping at curated sites - the ones we think are most worth seeing.</li>
+      <li>Iconic luxury hotels with their own place in history.</li>
+      <li>Evenings to yourself to enjoy the hotel or try local foodie and nightlife culture.</li>
+      <li>A civilized breakfast each day - served your way. Room service, anyone?</li>
+      <li>Organized play on dedicated courts in modern pickleball facilities - rain or shine.</li>
+      <li>Pro clinics with something for everyone - maybe just the tip that levels you up.</li>
+      <li>Just enough players to keep every day fresh and provide competition for everyone.</li>
+      <li>Curated lunches each day before returning to the road.</li>
+      <li>A posh resort or two for some time away from the motorcoach.</li>
+      </ul>
+      <p class="body-lg">We&rsquo;ll be your hosts for each tour during our 2027 inaugural season. Bring a paddle, a partner, and maybe just a tiny bit of wanderlust. We&rsquo;ll take care of the rest.</p>
+      <p class="host-sig">Trina &amp; Mike Nichols</p>
+    </div>
+    <figure class="host-photo">
+      <img src="/assets/hosts-mike-trina-circle.webp" alt="Trina and Mike Nichols, founders of Pickle Dot Tours" width="800" height="800" loading="lazy" decoding="async">
+    </figure>
   </div>
 </section>
 
@@ -570,5 +609,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <script src="https://pickle.tours/webinars/widget.js" defer></script>
 
+<script src="https://pickle.tours/attrib.js" defer></script>
 </body>
 </html>

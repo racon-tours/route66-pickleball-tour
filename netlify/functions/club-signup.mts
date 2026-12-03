@@ -35,6 +35,7 @@ const registrationOpen = (ctx: Context) =>
 
 const ML = "https://connect.mailerlite.com/api";
 const ML_GROUP = "Pickle Dot Tours — Club Affiliates";
+const ML_FORM = "https://assets.mailerlite.com/jsonp/2737371/forms/203232587911529667/subscribe"; // Club & Pro Partners form (double opt-in)
 const TRELLO_ACTIVE_LIST = "6adae72f79e9a73bc71cd928"; // Club Affiliates → Active
 const PICKLE_THANKS = "https://pickle.tours/clubs-thanks"; // the pickle.tours/clubs form posts here with from=pickle.tours
 const redirect = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
@@ -58,7 +59,7 @@ async function mlGroupId(): Promise<string> {
 }
 
 async function ensureField() {
-  const fields = await ml(`/fields?filter[keyword]=referral_club&limit=100`);
+  const fields = await ml(`/fields?limit=100`); // keyword filter matches field names, not keys, so list them all
   if (!fields.data?.some((f: any) => f.key === "referral_club")) {
     await ml(`/fields`, { method: "POST", body: JSON.stringify({ name: "Referral Club", type: "text" }) });
   }
@@ -91,14 +92,14 @@ async function submit(req: Request, ctx: Context) {
   const fail = (msg: string) => html(registerPage(v, true, msg), 422);
 
   if (!v.club_name) return fail("Please add your club's name.");
-  if (!STATES[v.state]) return fail("Please choose your club's state.");
-  if (BLOCKED_STATES.has(v.state)) {
+  // No state on the form (Mike, 30 Nov 2026): a club's state says nothing about where its members live.
+  if (v.state && BLOCKED_STATES.has(v.state)) {
     await alertMike(ctx, `Club registration from ${STATES[v.state]} needs you: ${v.club_name || "(no name)"}`,
-      `${v.club_name} (${v.city}, ${v.state}) tried to register for the club referral program. Registration is closed in ${STATES[v.state]}, so nothing was saved and they were told we'll be in touch.\n\n` +
-      `Contact: ${v.contact_name}, ${v.contact_title}\nEmail: ${v.email}\nPhone: ${v.phone}\nAddress: ${v.address_1}, ${v.city}, ${v.state} ${v.zip}\nWebsite: ${v.website}\nShort name asked for: ${v.short}`, v.email);
+      `${v.club_name} (${v.state}) tried to register for the club referral program. Registration is closed in ${STATES[v.state]}, so nothing was saved and they were told we'll be in touch.\n\n` +
+      `Contact: ${v.contact_name}, ${v.contact_title}\nEmail: ${v.email}\nPhone: ${v.phone}\nState: ${v.state}\nWebsite: ${v.website}\nShort name asked for: ${v.short}`, v.email);
     return html(registerPage(v, true, undefined, true), 200);
   }
-  const held = HELD_STATES.has(v.state);
+  const held = !!v.state && HELD_STATES.has(v.state);
   const pre = normCodePrefix(v.short);
   const slug = pre.toLowerCase();
   const code = pre + CODE_SUFFIX;
@@ -107,7 +108,7 @@ async function submit(req: Request, ctx: Context) {
   if (!v.contact_name || !v.contact_title) return fail("Please add your name and title.");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) return fail("Please add a valid email.");
   if (v.phone.replace(/\D/g, "").length < 10) return fail("Please add a phone number with area code.");
-  if (!v.address_1 || !v.city || !/^\d{5}(-\d{4})?$/.test(v.zip)) return fail("Please add the club's street address, city and ZIP.");
+  if (!/^(https?:\/\/)?[^\s.]+\.[^\s]+$/i.test(v.website)) return fail("Please add your club's website.");
   if (s("agree") !== "yes") return fail("Please agree to the Club Referral Agreement.");
   if (!(await isFree(ctx, "slug", slug)) || !(await isFree(ctx, "code", code))) {
     return fail(`${pre} is already taken by another club. Try another short name.`);
@@ -132,14 +133,18 @@ async function submit(req: Request, ctx: Context) {
   await st.set(`slug/${slug}`, token);
   await st.set(`code/${code}`, token);
 
-  // MailerLite: they joined the list in step A; tag them with the code (re-adds to the group if they came another way).
+  // MailerLite: submit through the "Club & Pro Partners" form, not the API, so the club gets that form's own
+  // confirmation email (club wording; the API one is shared with guests and advisors). Mike, 30 Nov 2026.
+  // The remaining fields are written by club-ml-hook once the club confirms.
   try {
-    await ensureField();
-    await ml(`/subscribers`, { method: "POST", body: JSON.stringify({
-      email: v.email, groups: [await mlGroupId()],
-      fields: { name: v.contact_name, company: v.club_name, phone: v.phone, referral_club: code,
-                club_name: v.club_name, club_code: code, club_link: `${SITE}/${slug}` },
-    }) });
+    const fd = new URLSearchParams({
+      "fields[email]": v.email, "fields[name]": v.contact_name, "fields[club_name]": v.club_name,
+      "fields[club_code]": code, "fields[club_link]": `${SITE}/${slug}`, "fields[signup_source]": "pickle.tours/clubs",
+      "ml-submit": "1", "anticsrf": "true",
+    });
+    const r = await fetch(ML_FORM, { method: "POST", body: fd });
+    const j: any = await r.json().catch(() => ({}));
+    if (!r.ok || !j.success) throw new Error(`form ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
     rec.registration!.mailerlite_ok = true;
   } catch (e) {
     console.error("club-signup: MailerLite", e);
@@ -149,7 +154,7 @@ async function submit(req: Request, ctx: Context) {
   // Trello card on Club Affiliates → Active. Everything Tour Amigo needs is on it.
   const tk = Netlify.env.get("TRELLO_KEY"), tt = Netlify.env.get("TRELLO_TOKEN");
   const desc = [
-    `**${v.club_name}** · ${v.city}, ${v.state} · self-signup ${now.slice(0, 10)}`,
+    `**${v.club_name}** · self-signup ${now.slice(0, 10)}`,
     ``,
     `**Link:** route66pickleballtour.com/${slug}`,
     `**Code to create in Tour Amigo:** ${code} ($500 off per person)`,
@@ -157,16 +162,17 @@ async function submit(req: Request, ctx: Context) {
     `**Contact:** ${v.contact_name}, ${v.contact_title}`,
     `**Email:** ${v.email}`,
     `**Phone:** ${v.phone}`,
-    `**Address:** ${v.address_1}, ${v.city}, ${v.state} ${v.zip}`,
+    `**Address:** take from the club's website`,
     `**Website:** ${website || "(none given)"}`,
     ``,
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,
     `MailerLite tag: ${rec.registration!.mailerlite_ok ? "done" : "FAILED — check"}`,
-    `Promo kit: being made from the Canva templates (flyer + email graphic). Links are posted here as a comment when ready; nothing goes to the club until this card is moved to Onboarded.`,
+    `**Email confirmed:** not yet. A comment appears on this card when they click the confirm link; the kit email only reaches them after that.`,
+    `Promo kit: the flyer + email graphic are made automatically and go to the club by MailerLite once they confirm their email. Moving this card does not send anything.`,
     ``,
     held
-      ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac, add the partner and create ${code} in Tour Amigo, and move this card to Onboarded.`
-      : `**Next:** add the partner and create ${code} in Tour Amigo, then move this card to Onboarded — the kit email goes out from there.`,
+      ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac.`
+      : `**Next:** nothing. The nightly Tour Amigo task creates ${code} ($500 off per person) within 24 hours.`,
   ].join("\n");
   if (tk && tt && isProduction(ctx)) {
     try {
@@ -205,8 +211,8 @@ async function alertMike(ctx: Context, subject: string, text: string, replyTo: s
 export default async (req: Request, ctx: Context) => {
   const url = new URL(req.url);
   if (url.pathname === "/api/club-signup") return req.method === "POST" ? submit(req, ctx) : html(notFound(), 405);
-  // The form page lives at pickle.tours/clubs/register (proxied to /api/clubs/register-form here). Old links forward.
-  if (url.pathname === "/clubs/register" && isProduction(ctx)) return new Response(null, { status: 301, headers: { Location: `${PICKLE}/clubs/register${url.search}` } });
+  // Clubs register at pickle.tours/clubs (Mike, 2 Dec 2026: the separate /clubs/register form is retired). Old links forward there.
+  if (url.pathname === "/clubs/register" && isProduction(ctx)) return new Response(null, { status: 301, headers: { Location: `${PICKLE}/clubs${url.search}` } });
   const email = (url.searchParams.get("email") ?? "").trim().slice(0, 200);
   const short = normCodePrefix(url.searchParams.get("short") ?? "").slice(0, 14);
   return html(registerPage(blank(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "", short), registrationOpen(ctx)), 200,

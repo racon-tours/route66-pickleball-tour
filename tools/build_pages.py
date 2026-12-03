@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the city guides (/cities/<slug>), /westbound, /eastbound and /faq from tools/pages_data.py.
+"""Build the city guides (/cities/<slug>), /itinerary (westbound + eastbound tabs) and /faq from tools/pages_data.py.
 
 The look comes from index.html: its <style> block, nav, footer and analytics tag are reused, so
 the new pages always match the home page. Run from the repo root:
@@ -18,82 +18,111 @@ SITE = "https://route66pickleballtour.com"
 INDEX = (ROOT / "index.html").read_text(encoding="utf-8")
 BASE_CSS = re.search(r"<style>(.*?)</style>", INDEX, re.S).group(1)
 GTM_HEAD = re.search(r"<!-- Google Tag Manager -->.*?<!-- End Google Tag Manager -->", INDEX, re.S).group(0)
-GTM_BODY = re.search(r"<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->", INDEX, re.S).group(0)
+_m = re.search(r"<!-- Google Tag Manager \(noscript\) -->.*?<!-- End Google Tag Manager \(noscript\) -->", INDEX, re.S)
+GTM_BODY = _m.group(0) if _m else """<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-M5XQRL26"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->"""
 FOOTER = re.search(r'<footer class="pdt-foot">.*?</footer>', INDEX, re.S).group(0)
 ORG = {"@type": "Organization", "@id": "https://pickle.tours/#org", "name": "Pickle Dot Tours", "url": "https://pickle.tours"}
-SHARE_IMG = SITE + "/assets/route66-pickleball-tour-2027-badge.png"
+SHARE_IMG = SITE + "/assets/route66-pickleball-tour-share.png"
 BY_SLUG = {c["slug"]: c for c in D.CITIES}
 
 e = lambda s: html.escape(s, quote=True)
 
+# City-guide hero photos: assets/cities/<slug>.webp, made by tools/build_city_heroes.py
+CITY_HERO_ALT = {
+    "chicago": "The Route 66 BEGIN sign on Adams Street with the Willis Tower behind it",
+    "st-louis": "The Gateway Arch at sunset from the Mississippi riverfront",
+    "grand-lake": "Waterfalls in the woods near Shangri-La Resort on Grand Lake",
+    "amarillo": "The spray-painted cars of Cadillac Ranch outside Amarillo",
+    "albuquerque": "Hot-air balloons over Hotel Parq Central in Albuquerque",
+    "flagstaff": "Ponderosa pines and red rock at sunset in the high country near Flagstaff",
+    "la-quinta": "The pool at La Quinta Resort & Club with the Santa Rosa Mountains behind",
+    "santa-monica": "Santa Monica Pier and the Ferris wheel at sunset",
+}
+
 EXTRA_CSS = """
-  .sub-hero{background:var(--green);color:var(--chalk);padding:4rem 0 3.6rem;position:relative}
-  .sub-hero .label{color:var(--chalk)}
-  .sub-hero h1{color:var(--optic);font-weight:400;margin-bottom:.6rem}
-  .sub-hero .state{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.16em;font-size:1.1rem;margin-bottom:1.4rem;display:block}
-  .sub-hero .lede{max-width:44rem;color:var(--chalk)}
+  /* Inner pages in the home page's Route 66 design (Mike, 2 Dec 2026) */
+  .sub-hero{padding:16px 32px 8px;max-width:1920px;margin:0 auto}
+  .sub-hero > .wrap{position:relative;background:var(--blue);color:var(--cream);border-radius:48px;border:2px solid var(--tan);
+    box-shadow:0 0 0 14px rgba(240,180,120,.25);padding:clamp(40px,5vw,80px) clamp(24px,5vw,80px);max-width:1728px}
+  .sub-hero .label{display:inline-block;font-family:'Yesteryear',cursive;font-size:clamp(1.3rem,1.6vw,1.9rem);color:#000;background:#fff;
+    padding:.05em .55em .1em;border-radius:40% 55% 45% 60%/60% 40% 55% 45%;line-height:1.2;margin-bottom:.6rem}
+  .sub-hero h1{color:#fff;font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:.6rem}
+  .sub-hero .state{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(1rem,1.2vw,1.4rem);margin-bottom:1.2rem;display:block;color:var(--tan)}
+  .sub-hero .lede{max-width:46rem;color:var(--cream);font-size:clamp(1rem,1.2vw,1.35rem)}
   .crumbs{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.12em;font-size:.95rem;margin-bottom:1.2rem}
-  .crumbs a{color:var(--chalk)}
-  .guide{padding:3.5rem 0}
-  .guide .wrap{max-width:880px}
+  .crumbs a{color:var(--cream)}
+  .guide{padding:clamp(40px,4vw,72px) 0}
+  .guide .wrap{max-width:960px}
+  .guide h2{font-size:clamp(2rem,3.4vw,3.4rem)}
   .stay{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem;margin-bottom:1rem}
-  .card{background:#FFFFFF;border:3px solid var(--green);padding:1.3rem 1.4rem}
-  .card h3{font-size:1.2rem;color:var(--green);margin-bottom:.35rem}
-  .card .where{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--clay);display:block;margin-bottom:.4rem}
-  .card p{font-size:16px;line-height:1.6;margin:0}
-  .when dl div{display:grid;grid-template-columns:7.5rem 1fr;gap:.6rem;padding:.35rem 0;border-top:1px solid var(--rule)}
-  .when dl div:first-child{border-top:none}
-  .when dt{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--clay)}
-  .when dd{font-size:15.5px;line-height:1.55}
-  @media(max-width:720px){.stay{grid-template-columns:1fr}}
-  .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:0 0 3rem}
-  .ph-slot{aspect-ratio:4/3;border:2px dashed var(--muted);display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--muted);background:#FFFFFF}
-  @media(max-width:720px){.photos{grid-template-columns:1fr}}
-  .picks{margin-bottom:2.6rem}
-  .picks h2{font-size:clamp(1.5rem,3vw,1.9rem);border-top:3px solid var(--green);padding-top:1rem;margin-bottom:1rem}
-  .pick{padding:.9rem 0;border-bottom:1px solid var(--rule)}
-  .pick h3{font-size:1.15rem;color:var(--ink);margin-bottom:.15rem;font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
-  .pick .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.92rem;color:var(--clay);display:block;margin-bottom:.25rem}
-  .pick p{font-size:16.5px;line-height:1.65;margin:0}
-  .tips{background:#FFFFFF;border-left:6px solid var(--optic);padding:1.2rem 1.4rem;margin:2rem 0}
-  .tips h2{font-size:1.3rem;margin-bottom:.6rem}
-  .tips li{margin:.3rem 0 .3rem 1.1rem;font-size:16.5px}
-  .checked{font-size:15px;color:var(--muted);font-style:italic}
-  .pager{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:3px solid var(--green);padding-top:1.2rem;margin-top:2.6rem}
-  .pager a{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;text-decoration:none;color:var(--green)}
-  .pager a:hover{color:var(--clay)}
-  .cta-band{background:var(--green);color:var(--chalk);padding:3rem 0;text-align:center}
-  .cta-band h2{color:var(--chalk)}
-  .cta-band p{max-width:36rem;margin:0 auto 1.6rem}
-  .cta-band .btn{margin:.3rem}
-  .days{list-style:none}
-  .day{display:grid;grid-template-columns:8.5rem 1fr;gap:1.4rem;padding:1.6rem 0;border-top:1px solid var(--rule)}
-  .day:first-child{border-top:3px solid var(--green)}
-  .day .marker{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:var(--green);color:var(--chalk);padding:.2rem .6rem;display:inline-block}
-  .day .wd{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--muted);margin-top:.4rem}
-  .day .city{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:1rem}
-  .day .landmark{font-family:'Yesteryear',cursive;font-size:30px;line-height:1.15;color:var(--green);display:block;margin:.1rem 0 .4rem}
-  .day p{font-size:16.5px;line-height:1.65;margin:0 0 .5rem}
-  .day .play{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.1em;font-size:.9rem;color:var(--clay)}
-  .day ul{margin:.5rem 0 0 1.1rem;font-size:15.5px;color:var(--ink)}
-  .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;color:var(--green)}
+  .card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;padding:1.3rem 1.5rem;box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .card h3{font-size:clamp(1.4rem,1.7vw,1.9rem);color:var(--red);margin-bottom:.35rem}
+  .card .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue);display:block;margin-bottom:.4rem}
+  .when dl div{display:grid;grid-template-columns:7.5rem 1fr;gap:.6rem;padding:.35rem 0;border-top:1px dashed rgba(150,100,50,.35)}
+  .when dl div:first-child{border-top:0}
+  .when dt{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue)}
+  .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.6rem 0}
+  .ph-slot{aspect-ratio:4/3;border:2px dashed var(--tan);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--ink);background:rgba(255,240,210,.7)}
+  .picks{margin-top:2.4rem}
+  .picks h2{font-size:clamp(1.8rem,3vw,2.8rem);border-top:2px dashed rgba(150,100,50,.45);padding-top:1.2rem;margin-bottom:.8rem}
+  .pick{padding:.9rem 0;border-bottom:1px dashed rgba(150,100,50,.35)}
+  .pick h3{font-size:1.2rem;color:var(--ink);margin-bottom:.15rem;font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;font-weight:700}
+  .pick .where{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1rem;color:var(--blue);display:block;margin-bottom:.25rem}
+  .tips{background:rgba(255,240,210,.85);border-left:8px solid var(--red);border-radius:12px;padding:1.2rem 1.5rem;margin:2rem 0}
+  .tips h2,.tips h3{color:var(--red)}
+  .checked{font-size:15px;color:var(--ink);opacity:.8;font-style:italic}
+  .pager{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;border-top:2px dashed rgba(150,100,50,.45);padding-top:1.2rem;margin-top:2.6rem}
+  .pager a{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem;text-decoration:none;color:var(--blue)}
+  .pager a:hover{color:var(--red)}
+  .cta-band{padding:clamp(48px,5vw,96px) 0;text-align:center}
+  .cta-band h2{color:var(--red)}
+  .btn.clay{background:var(--red);color:#fff;border-radius:64px;padding:.55em 1.6em}
+  .btn.small{font-size:1rem}
+  .days{margin-top:.5rem}
+  .day{display:grid;grid-template-columns:9rem 1fr;gap:1.4rem;padding:1.4rem 1.5rem;margin-bottom:1.2rem;background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .day .marker{font-family:'Barlow Condensed',sans-serif;font-weight:500;text-transform:uppercase;background:var(--red);color:var(--cream);border-radius:20px;padding:2px 12px;display:inline-block;font-size:1.05rem}
+  .day .wd{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:.95rem;color:var(--ink);opacity:.8;margin-top:.4rem}
+  .day .city{font-family:'Barlow Condensed',sans-serif;font-weight:500;text-transform:uppercase;color:var(--blue);font-size:clamp(1.05rem,1.2vw,1.4rem);display:block}
+  .day .landmark{font-family:'Passion One','Arial Black',sans-serif;font-size:clamp(1.5rem,1.8vw,2.1rem);line-height:1.1;color:var(--red);display:block;margin:.2rem 0 .5rem}
+  .day .play{display:inline-block;margin-top:.6rem;font-family:'Yesteryear',cursive;font-size:1.2rem;background:#fff;color:#000;padding:0 10px;border-radius:12px}
+  .day ul{margin:.5rem 0 0 1.1rem;font-size:16px;color:var(--ink)}
+  .day .guide-link{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem;color:var(--blue)}
+  .faq .wrap{max-width:1100px}
+  /* One itinerary page, two tabs (Mike, 2 Dec 2026) */
+  .dir-tabs{display:flex;gap:.8rem;flex-wrap:wrap;margin:0 0 1.6rem}
+  .dir-tab{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(1.05rem,1.3vw,1.35rem);
+    border:2px solid var(--blue);background:transparent;color:var(--blue);border-radius:64px;padding:.45em 1.4em;cursor:pointer}
+  .dir-tab small{display:block;font-weight:600;letter-spacing:.06em;font-size:.8em;opacity:.85;text-transform:none}
+  .dir-tab[aria-selected="true"]{background:var(--blue);color:var(--cream)}
+  .dir-panel h2{margin-bottom:.4rem}
+  /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
+  .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+  .hero-photo{margin:0}
+  .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:28px;border:4px solid var(--cream);box-shadow:0 10px 24px rgba(0,0,0,.3)}
+  @media(max-width:900px){.sub-hero > .wrap.with-photo{grid-template-columns:1fr}.hero-photo img{border-radius:20px}}
+  @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
+  /* /info-session (Mike, 2 Dec 2026) */
+  .past{padding:clamp(40px,4vw,72px) 0}
+  .past .wrap{max-width:960px}
+  .past h2{font-size:clamp(2rem,3.4vw,3.4rem)}
+  .rec-list{list-style:none;padding:0;margin:1.4rem 0 0;display:grid;gap:.8rem}
+  .rec-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.3rem;border:2px solid var(--tan);border-radius:20px}
+  .rec-list .when{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem}
+  .rec-list .len{display:block;font-size:.95rem;opacity:.75}
 """
 
 
 def nav():
-    return """<nav>
-  <div class="nav-inner">
-    <a class="wordmark" href="/">
-      <img class="pdt-head" src="/assets/pdt-wordmark-green.png" alt="Pickle Dot Tours" width="640" height="163">
-    </a>
-    <div class="nav-links">
-      <a href="/#route">The Road</a>
-      <a href="/#tournament">The Pickleball</a>
-      <a href="/#comfort">The Experience</a>
-      <a class="btn small clay" href="/#book">Book Now</a>
-    </div>
+    return """<nav class="topnav" aria-label="Main">
+  <a class="brand" href="/" aria-label="Route 66 Pickleball Tour home"><img src="/assets/route66-pickleball-tour-logo.png" alt="" width="76" height="80"></a>
+  <div class="menu">
+    <a href="/#route">The Road</a><a href="/#tournament">The Pickleball</a><a href="/#comfort">The Experience</a><a href="/#hosts">Your Hosts</a>
   </div>
+  <a class="pill red" href="/#book">Book Now</a>
 </nav>"""
 
 
@@ -133,6 +162,7 @@ def page(path, title, desc, body, jsonld, fonts=""):
 {nav()}
 {body}
 {FOOTER}
+<script src="https://pickle.tours/attrib.js" defer></script>
 </body>
 </html>
 """
@@ -149,7 +179,7 @@ def cta():
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
     <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/#info-session">Join a Tuesday info session</a>
+    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
   </div>
 </section>"""
 
@@ -171,15 +201,18 @@ def city_page(c, i):
     prev_c = D.CITIES[i - 1] if i > 0 else None
     next_c = D.CITIES[i + 1] if i + 1 < len(D.CITIES) else None
     pager = '<div class="pager">'
-    pager += f'<a href="/cities/{prev_c["slug"]}">&larr; {e(prev_c["name"])}</a>' if prev_c else '<a href="/westbound">&larr; Westbound day by day</a>'
-    pager += f'<a href="/cities/{next_c["slug"]}">{e(next_c["name"])} &rarr;</a>' if next_c else '<a href="/eastbound">Eastbound day by day &rarr;</a>'
+    pager += f'<a href="/cities/{prev_c["slug"]}">&larr; {e(prev_c["name"])}</a>' if prev_c else '<a href="/itinerary#westbound">&larr; Westbound day by day</a>'
+    pager += f'<a href="/cities/{next_c["slug"]}">{e(next_c["name"])} &rarr;</a>' if next_c else '<a href="/itinerary#eastbound">Eastbound day by day &rarr;</a>'
     pager += "</div>"
     body = f"""<header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap with-photo">
+    <div class="hero-text">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; City guides</p>
     <h1 style="font-family:'{c['font']}',cursive">{e(c['name'])}</h1>
     <span class="state">{e(c['state'])}</span>
     <p class="lede">{e(c['intro'])}</p>
+    </div>
+    <figure class="hero-photo"><img src="/assets/cities/{c['slug']}.webp" alt="{e(CITY_HERO_ALT[c['slug']])}" width="1200" height="900" fetchpriority="high"></figure>
   </div>
 </header>
 <section class="guide">
@@ -203,12 +236,7 @@ def city_page(c, i):
     return path, page(path, c["title"], c["desc"], body, ld, fonts=fam)
 
 
-def direction_page(key, days, other):
-    nice = "Westbound" if key == "westbound" else "Eastbound"
-    route = "Chicago to Santa Monica" if key == "westbound" else "Santa Monica to Chicago"
-    path = f"/{key}"
-    title = f"{nice} Route 66 Pickleball Tour: {route} day by day"
-    desc = f"The 11-day {nice.lower()} Route 66 Pickleball Tour, {route}, day by day: where we sleep, where we play and the Route 66 landmarks along the way."
+def day_items(days):
     items = ""
     for day, wd, slug, landmark, what, play, along in days:
         if slug:
@@ -220,35 +248,74 @@ def direction_page(key, days, other):
         al = ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in along) + "</ul>") if along else ""
         items += f"""<li class="day"><div><span class="marker">{e(day)}</span><span class="wd">{e(wd)}</span></div>
   <div>{city}<span class="landmark">{e(landmark)}</span><p>{e(what)}</p><span class="play">{e(play)}</span>{al}<p style="margin-top:.6rem">{link}</p></div></li>\n"""
+    return items
+
+
+def itinerary_page():
+    """One page, two tabs. /westbound and /eastbound redirect here (netlify.toml)."""
+    path = "/itinerary"
+    title = "Route 66 Pickleball Tour Itinerary: Chicago to Santa Monica, or back"
+    desc = ("The 11-day Route 66 Pickleball Tour day by day, westbound or eastbound: "
+            "where we sleep, where we play and the Route 66 landmarks along the way.")
+    dirs = [("westbound", "Westbound", "Chicago to Santa Monica", "Starts on Sundays", D.WESTBOUND),
+            ("eastbound", "Eastbound", "Santa Monica to Chicago", "Starts on Tuesdays", D.EASTBOUND)]
+    tabs = "".join(
+        f'<button class="dir-tab" role="tab" id="tab-{k}" aria-controls="{k}" aria-selected="{"true" if i == 0 else "false"}" '
+        f'data-dir="{k}">{n}<small>{r}</small></button>' for i, (k, n, r, _, _d) in enumerate(dirs))
+    panels = "".join(f"""<div class="dir-panel" role="tabpanel" id="{k}" aria-labelledby="tab-{k}">
+      <h2>{n}: {r}</h2>
+      <span class="state" style="color:var(--blue)">{w} &middot; 11 days, 10 nights</span>
+      <ol class="days">
+{day_items(d)}      </ol>
+    </div>
+""" for k, n, r, w, d in dirs)
     body = f"""<header class="sub-hero">
   <div class="wrap">
-    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; {nice}</p>
-    <h1>{nice}</h1>
-    <span class="state">{route} &middot; 11 days, 10 nights</span>
-    <p class="lede">The same tour as the {other} run, in the other direction: same resorts, same landmarks, ten morning sessions. Here's how the days fall.</p>
+    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Itinerary</p>
+    <h1>The itinerary</h1>
+    <span class="state">11 days, 10 nights &middot; Chicago to Santa Monica, or back</span>
+    <p class="lede">One tour, run both ways: same resorts, same landmarks, ten morning pickleball sessions. Pick your direction to see how the days fall.</p>
   </div>
 </header>
 <section class="guide">
   <div class="wrap">
-    <ol class="days">
-{items}    </ol>
-    <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
+    <div class="dir-tabs" role="tablist" aria-label="Direction">{tabs}</div>
+{panels}    <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
     <p class="checked">Exact stops and times are in the route book every guest receives before departure. Landmarks along the way can change with road conditions.</p>
-    <div class="pager"><a href="/">&larr; The tour</a><a href="/{other}">{other.capitalize()} day by day &rarr;</a></div>
+    <div class="pager"><a href="/">&larr; The tour</a><a href="/faq">Questions? The FAQ &rarr;</a></div>
   </div>
 </section>
+<script>
+(function(){{
+  var tabs=[].slice.call(document.querySelectorAll('.dir-tab'));
+  function show(k,push){{
+    tabs.forEach(function(t){{
+      var on=t.getAttribute('data-dir')===k;
+      t.setAttribute('aria-selected',on?'true':'false');
+      document.getElementById(t.getAttribute('aria-controls')).hidden=!on;
+    }});
+    if(push&&history.replaceState) history.replaceState(null,'','#'+k);
+  }}
+  tabs.forEach(function(t){{ t.addEventListener('click',function(){{ show(t.getAttribute('data-dir'),true); }}); }});
+  function fromHash(){{ show(location.hash==='#eastbound'?'eastbound':'westbound',false); }}
+  window.addEventListener('hashchange',fromHash);
+  fromHash();
+}})();
+</script>
 {cta()}"""
-    ld = [crumbs([("Route 66 Pickleball Tour", "/"), (nice, path)]),
-          {"@context": "https://schema.org", "@type": "TouristTrip", "name": title, "url": SITE + path, "provider": ORG,
-           "itinerary": {"@type": "ItemList", "itemListElement": [
-               {"@type": "ListItem", "position": n + 1, "item": {"@type": "City", "name": f'{BY_SLUG[d[2]]["name"]}, {BY_SLUG[d[2]]["state"]}'}}
-               for n, d in enumerate([x for x in days if x[2]])]}}]
+    def trip(n, r, d):
+        return {"@context": "https://schema.org", "@type": "TouristTrip", "name": f"Route 66 Pickleball Tour, {n.lower()}: {r}",
+                "url": SITE + path + "#" + n.lower(), "provider": ORG,
+                "itinerary": {"@type": "ItemList", "itemListElement": [
+                    {"@type": "ListItem", "position": i + 1, "item": {"@type": "City", "name": f'{BY_SLUG[x[2]]["name"]}, {BY_SLUG[x[2]]["state"]}'}}
+                    for i, x in enumerate([y for y in d if y[2]])]}}
+    ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Itinerary", path)])] + [trip(n, r, d) for _, n, r, _, d in dirs]
     return path, page(path, title, desc, body, ld)
 
 
 def faq_page():
     path = "/faq"
-    title = "Route 66 Pickleball Tour FAQ: levels, what's included, booking and travel"
+    title = "Route 66 Pickleball Tour FAQ: levels, booking and travel"
     desc = "Answers to common questions about the Route 66 Pickleball Tour: skill level, partners, what's included, hotels, deposits, airports and luggage."
     groups, qa = "", []
     for g, items in D.FAQ:
@@ -274,6 +341,61 @@ def faq_page():
     return path, page(path, title, desc, body, ld)
 
 
+def info_session_page():
+    path = "/info-session"
+    title = "Free Route 66 Pickleball Tour info session | Every Tuesday on Zoom"
+    desc = "Join a free 45-minute info session on Zoom with your tour directors, or watch a past session. We walk the route day by day and answer your questions."
+    body = """<header class="sub-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Info session</p>
+    <span class="label">Every Tuesday, live</span>
+    <h1>Ask us anything.</h1>
+    <p class="lede">Join us for a free 45-minute info session on Zoom. We walk the route day by day, cover what's included, pricing and how to reserve, and answer every question you bring. Bring a friend.</p>
+  </div>
+</header>
+<section class="live" id="register">
+  <div class="wrap">
+    <div>
+      <span class="script">Save your seat</span>
+      <h2>Pick a Tuesday.</h2>
+      <p>Choose a date and register. Zoom emails you the link to join.</p>
+    </div>
+    <div class="widget-slot" data-pdt-webinar="info-session" data-pdt-open>
+      <noscript><p><a class="btn" href="https://us06web.zoom.us/meeting/register/nJAW2r6mQCalLkIpCCsKOA">Register on Zoom</a></p></noscript>
+    </div>
+  </div>
+</section>
+<section class="past" id="watch">
+  <div class="wrap">
+    <span class="script">Can't make a Tuesday?</span>
+    <h2>Watch a past session.</h2>
+    <div id="rec-slot"><p>Recordings of past sessions are posted here. The first one goes up after our next session, so in the meantime, register above and we'll see you Tuesday.</p></div>
+  </div>
+</section>
+<script>
+(function(){
+  var slot=document.getElementById('rec-slot');
+  fetch('/api/webinar?kind=info-session&past=1').then(function(r){return r.json()}).then(function(j){
+    if(!j.ok||!j.recordings||!j.recordings.length) return;
+    var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    var ul=document.createElement('ul'); ul.className='rec-list';
+    j.recordings.forEach(function(x){
+      var li=document.createElement('li'), d=document.createElement('div'), w=document.createElement('span'), a=document.createElement('a');
+      w.className='when'; w.textContent=f.format(new Date(x.start)); d.appendChild(w);
+      if(x.minutes){var l=document.createElement('span'); l.className='len'; l.textContent=x.minutes+' minutes'; d.appendChild(l);}
+      a.className='btn'; a.href=x.url; a.target='_blank'; a.rel='noopener'; a.textContent='Watch';
+      li.appendChild(d); li.appendChild(a); ul.appendChild(li);
+    });
+    slot.innerHTML=''; slot.appendChild(ul);
+  }).catch(function(){});
+})();
+</script>
+<script src="https://pickle.tours/webinars/widget.js" defer></script>
+""" + cta()
+    ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Info session", path)])]
+    return path, page(path, title, desc, body, ld)
+
+
 def write(path, content):
     f = ROOT / (path.lstrip("/") + ".html")
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -284,7 +406,7 @@ def write(path, content):
 def sitemap(paths):
     home = re.search(r"<url><loc>https://route66pickleballtour.com/</loc>.*?</url>",
                      (ROOT / "sitemap.xml").read_text(encoding="utf-8"), re.S).group(0)
-    urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p in ('/westbound', '/eastbound') else '0.7'}</priority></url>" for p in paths)
+    urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p == '/itinerary' else '0.7'}</priority></url>" for p in paths)
     (ROOT / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   {home}
@@ -294,9 +416,7 @@ def sitemap(paths):
 
 
 if __name__ == "__main__":
-    built = [write(*direction_page("westbound", D.WESTBOUND, "eastbound")),
-             write(*direction_page("eastbound", D.EASTBOUND, "westbound")),
-             write(*faq_page())]
+    built = [write(*itinerary_page()), write(*faq_page()), write(*info_session_page())]
     built += [write(*city_page(c, i)) for i, c in enumerate(D.CITIES)]
     sitemap(built)
     print("built", len(built), "pages:", ", ".join(built))
