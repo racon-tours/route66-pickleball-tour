@@ -105,6 +105,14 @@ EXTRA_CSS = """
   @media(max-width:900px){.sub-hero > .wrap.with-photo{grid-template-columns:1fr}.hero-photo img{border-radius:20px}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
   @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
+  /* /info-session (Mike, 2 Dec 2026) */
+  .past{padding:clamp(40px,4vw,72px) 0}
+  .past .wrap{max-width:960px}
+  .past h2{font-size:clamp(2rem,3.4vw,3.4rem)}
+  .rec-list{list-style:none;padding:0;margin:1.4rem 0 0;display:grid;gap:.8rem}
+  .rec-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.3rem;border:2px solid var(--tan);border-radius:20px}
+  .rec-list .when{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem}
+  .rec-list .len{display:block;font-size:.95rem;opacity:.75}
 """
 
 
@@ -171,7 +179,7 @@ def cta():
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
     <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/#info-session">Join a Tuesday info session</a>
+    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
   </div>
 </section>"""
 
@@ -333,6 +341,61 @@ def faq_page():
     return path, page(path, title, desc, body, ld)
 
 
+def info_session_page():
+    path = "/info-session"
+    title = "Free Route 66 Pickleball Tour info session | Every Tuesday on Zoom"
+    desc = "Join a free 45-minute info session on Zoom with your tour directors, or watch a past session. We walk the route day by day and answer your questions."
+    body = """<header class="sub-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Info session</p>
+    <span class="label">Every Tuesday, live</span>
+    <h1>Ask us anything.</h1>
+    <p class="lede">Join us for a free 45-minute info session on Zoom. We walk the route day by day, cover what's included, pricing and how to reserve, and answer every question you bring. Bring a friend.</p>
+  </div>
+</header>
+<section class="live" id="register">
+  <div class="wrap">
+    <div>
+      <span class="script">Save your seat</span>
+      <h2>Pick a Tuesday.</h2>
+      <p>Choose a date and register. Zoom emails you the link to join.</p>
+    </div>
+    <div class="widget-slot" data-pdt-webinar="info-session" data-pdt-open>
+      <noscript><p><a class="btn" href="https://us06web.zoom.us/meeting/register/nJAW2r6mQCalLkIpCCsKOA">Register on Zoom</a></p></noscript>
+    </div>
+  </div>
+</section>
+<section class="past" id="watch">
+  <div class="wrap">
+    <span class="script">Can't make a Tuesday?</span>
+    <h2>Watch a past session.</h2>
+    <div id="rec-slot"><p>Recordings of past sessions are posted here. The first one goes up after our next session, so in the meantime, register above and we'll see you Tuesday.</p></div>
+  </div>
+</section>
+<script>
+(function(){
+  var slot=document.getElementById('rec-slot');
+  fetch('/api/webinar?kind=info-session&past=1').then(function(r){return r.json()}).then(function(j){
+    if(!j.ok||!j.recordings||!j.recordings.length) return;
+    var f=new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',weekday:'long',month:'long',day:'numeric',year:'numeric'});
+    var ul=document.createElement('ul'); ul.className='rec-list';
+    j.recordings.forEach(function(x){
+      var li=document.createElement('li'), d=document.createElement('div'), w=document.createElement('span'), a=document.createElement('a');
+      w.className='when'; w.textContent=f.format(new Date(x.start)); d.appendChild(w);
+      if(x.minutes){var l=document.createElement('span'); l.className='len'; l.textContent=x.minutes+' minutes'; d.appendChild(l);}
+      a.className='btn'; a.href=x.url; a.target='_blank'; a.rel='noopener'; a.textContent='Watch';
+      li.appendChild(d); li.appendChild(a); ul.appendChild(li);
+    });
+    slot.innerHTML=''; slot.appendChild(ul);
+  }).catch(function(){});
+})();
+</script>
+<script src="https://pickle.tours/webinars/widget.js" defer></script>
+""" + cta()
+    ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Info session", path)])]
+    return path, page(path, title, desc, body, ld)
+
+
 def write(path, content):
     f = ROOT / (path.lstrip("/") + ".html")
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -353,7 +416,7 @@ def sitemap(paths):
 
 
 if __name__ == "__main__":
-    built = [write(*itinerary_page()), write(*faq_page())]
+    built = [write(*itinerary_page()), write(*faq_page()), write(*info_session_page())]
     built += [write(*city_page(c, i)) for i, c in enumerate(D.CITIES)]
     sitemap(built)
     print("built", len(built), "pages:", ", ".join(built))

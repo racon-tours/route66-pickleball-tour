@@ -67,3 +67,11 @@ Code: `netlify/lib/` (data + page templates), `netlify/functions/club-*.mts`.
 Env vars: `CLUB_ADMIN_KEY_SHA256` (comma-separated fingerprints of the keys in `~/.config/racon/club-admin.secret` on each Mac),
 `CLUB_REGISTRATION_OPEN=true` to open sign-up in production (leave unset until the agreement is final),
 optional `CLUB_DISCOUNT_TEXT` (default "$500 per player").
+
+## Info session page (`/info-session`)
+Built by `tools/build_pages.py` (`info_session_page()`). Top half: the Tuesday registration widget from
+pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past sessions from
+`GET /api/webinar?kind=info-session&past=1`, which lists the series' Zoom cloud recordings from the last six months.
+**A recording appears only once its sharing is set to public in Zoom** (Recordings → Share), so nothing is published
+without that switch. The Zoom app needs the `cloud_recording:read` scope; a session re-hosted elsewhere (e.g. YouTube)
+can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.

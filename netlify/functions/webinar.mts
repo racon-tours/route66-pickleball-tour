@@ -114,6 +114,47 @@ async function questions(kind: string): Promise<Questions> {
   return q;
 }
 
+/**
+ * Past sessions (info-session page, Mike 2 Dec 2026). GET /api/webinar?kind=info-session&past=1 lists the series'
+ * Zoom cloud recordings from the last six months, newest first. A recording is listed ONLY when its sharing is set
+ * to "publicly" in Zoom (Recordings -> Share), so nothing reaches the site until someone turns sharing on for it.
+ * Needs the Zoom app scope cloud_recording:read (recording list + recording settings); without it the list is empty
+ * and the failure is logged. YOUTUBE below is for any session re-hosted elsewhere: { title, start, url }.
+ */
+type Recording = { title: string; start: string; minutes: number; url: string };
+const YOUTUBE: Record<string, Recording[]> = { "info-session": [] };
+const rCache: Record<string, { until: number; list: Recording[]; error: boolean }> = {};
+const ymd = (d: Date) => d.toISOString().slice(0, 10);
+const uuidPath = (u: string) => (u.startsWith("/") || u.includes("//") ? encodeURIComponent(encodeURIComponent(u)) : encodeURIComponent(u));
+
+async function recordings(kind: string): Promise<{ list: Recording[]; error: boolean }> {
+  const c = rCache[kind];
+  if (c && c.until > Date.now()) return c;
+  let error = false;
+  const found: Recording[] = [];
+  for (let m = 0; m < 6; m++) {
+    const to = new Date(Date.now() - m * 30 * 86400000 + 86400000), from = new Date(to.getTime() - 30 * 86400000);
+    const r = await zoom(`/users/me/recordings?page_size=300&from=${ymd(from)}&to=${ymd(to)}`);
+    if (!r.ok) { error = true; console.error("zoom recordings", r.status, JSON.stringify(r.body).slice(0, 200)); break; }
+    for (const mt of r.body.meetings ?? []) {
+      if (!SERIES[kind].match.test(mt.topic ?? "") || !mt.share_url) continue;
+      if (!(mt.recording_files ?? []).some((f: any) => f.file_type === "MP4" && f.status === "completed")) continue;
+      const st = await zoom(`/meetings/${uuidPath(mt.uuid)}/recordings/settings`);
+      if (!st.ok) { error = true; console.error("zoom recording settings", st.status); continue; }
+      if (st.body.share_recording !== "publicly") continue;
+      let url = mt.share_url;
+      if (mt.recording_play_passcode && !/[?&]pwd=/.test(url)) url += (url.includes("?") ? "&" : "?") + "pwd=" + encodeURIComponent(mt.recording_play_passcode);
+      found.push({ title: mt.topic, start: mt.start_time, minutes: mt.duration ?? 0, url });
+    }
+  }
+  const seen = new Set<string>();
+  const list = [...found, ...(YOUTUBE[kind] ?? [])]
+    .filter((x) => !seen.has(x.start) && seen.add(x.start))
+    .sort((a, b) => Date.parse(b.start) - Date.parse(a.start)).slice(0, 12);
+  rCache[kind] = { until: Date.now() + 10 * 60000, list, error };
+  return rCache[kind];
+}
+
 const STD_FIELDS = ["first_name", "last_name", "email", "city", "state", "phone", "country", "zip", "address", "industry", "org", "job_title", "comments"];
 const clip = (v: unknown, n = 200) => String(v ?? "").trim().slice(0, n);
 
@@ -127,6 +168,10 @@ export default async (req: Request) => {
     if (req.method === "GET") {
       const kind = url.searchParams.get("kind") ?? "";
       if (!SERIES[kind]) return json({ ok: false, message: "Unknown webinar." }, 404);
+      if (url.searchParams.get("past")) {
+        const r = await recordings(kind);
+        return json({ ok: true, recordings: r.list, partial: r.error });
+      }
       return json({ ok: true, ...(await questions(kind)), sessions: await sessions(kind) });
     }
     if (req.method !== "POST") return json({ ok: false, message: "Method not allowed." }, 405);
