@@ -82,6 +82,7 @@ const FOOT = `<footer class="pdt-foot">
       <nav aria-label="Footer"><a href="mailto:hello@pickle.tours">hello@pickle.tours</a> <a href="https://pickle.tours/terms">Terms</a> <a href="https://pickle.tours/privacy">Privacy</a></nav>
       <p class="sot-phone"><a href="tel:+18887743465">Call or text 1-888-774-DINK</a></p>
       <img class="pdt-logo" src="${SITE}/assets/pdt-wordmark-green.png" alt="Pickle Dot Tours" width="640" height="164">
+      <p class="pdt-tag" style="margin:8px 0 0;font-weight:700">Great American Pickleball Adventures</p>
     </div>
   </div>
 </footer>`;
