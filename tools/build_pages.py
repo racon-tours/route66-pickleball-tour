@@ -43,6 +43,8 @@ CITY_HERO_ALT = {
 }
 
 EXTRA_CSS = """
+  /* On the Road block on built pages: the home page's 'country' spacing is sized for a full chapter break */
+  .otr-band{padding-top:clamp(48px,6vw,96px)}
   /* Inner pages in the home page's Route 66 design (Mike, 2 Dec 2026) */
   .sub-hero{padding:16px 32px 8px;max-width:1920px;margin:0 auto}
   .sub-hero > .wrap{position:relative;background:var(--blue);color:var(--cream);border-radius:48px;border:2px solid var(--tan);
@@ -126,6 +128,9 @@ def nav():
 </nav>"""
 
 
+WIDGET_JS = '<script src="https://pickle.tours/webinars/widget.js" defer></script>'
+
+
 def page(path, title, desc, body, jsonld, fonts=""):
     url = SITE + path
     font_link = f'<link href="https://fonts.googleapis.com/css2?family={fonts}&display=swap" rel="stylesheet">\n' if fonts else ""
@@ -162,6 +167,8 @@ def page(path, title, desc, body, jsonld, fonts=""):
 {nav()}
 {body}
 {FOOTER}
+{CLUB_JS}
+{WIDGET_JS if ('data-pdt-webinar' in body and 'webinars/widget.js' not in body) else ""}
 <script src="https://pickle.tours/attrib.js" defer></script>
 </body>
 </html>
@@ -171,6 +178,22 @@ def page(path, title, desc, body, jsonld, fonts=""):
 def crumbs(items):
     return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": i + 1, "name": n, "item": SITE + p} for i, (n, p) in enumerate(items)]}
+
+
+# On the Road + Tuesday info-session sign-ups on every built page (Mike, 3 Dec 2026). Both blocks are lifted
+# from index.html at build time so their copy always matches the home page; edit them there, then rebuild.
+_OTR = re.search(r'<div class="wrap otr-split" id="on-the-road">.*?</form>\s*</div>\s*</div>\s*</div>', INDEX, re.S).group(0)
+OTR_SECTION = '<section class="country otr-band">\n  ' + _OTR + '\n</section>'
+LIVE_SECTION = re.search(r'<section class="live" id="info-session">.*?</section>', INDEX, re.S).group(0)
+CLUB_JS = """<script>
+  /* Credit an On the Road signup to the club whose short link brought the visitor (code kept by the home page). */
+  (function(){try{var c=sessionStorage.getItem('club_code')||'';if(!c)return;
+    document.querySelectorAll('form[name=on-the-road] input[name=club]').forEach(function(i){i.value=c})}catch(e){}})();
+</script>"""
+
+
+def signups(webinar=True):
+    return OTR_SECTION + "\n" + (LIVE_SECTION + "\n" if webinar else "")
 
 
 def cta():
@@ -229,7 +252,7 @@ def city_page(c, i):
     {pager}
   </div>
 </section>
-{cta()}"""
+{signups()}{cta()}"""
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), (c["name"], path)]),
           {"@context": "https://schema.org", "@type": "WebPage", "url": SITE + path, "name": c["title"],
            "about": {"@type": "City", "name": f"{c['name']}, {c['state']}"}, "publisher": ORG}]
@@ -302,7 +325,7 @@ def itinerary_page():
   fromHash();
 }})();
 </script>
-{cta()}"""
+{signups()}{cta()}"""
     def trip(n, r, d):
         return {"@context": "https://schema.org", "@type": "TouristTrip", "name": f"Route 66 Pickleball Tour, {n.lower()}: {r}",
                 "url": SITE + path + "#" + n.lower(), "provider": ORG,
@@ -335,7 +358,7 @@ def faq_page():
   <div class="wrap">
 {groups}  </div>
 </section>
-{cta()}"""
+{signups()}{cta()}"""
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("FAQ", path)]),
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}]
     return path, page(path, title, desc, body, ld)
@@ -391,7 +414,7 @@ def info_session_page():
 })();
 </script>
 <script src="https://pickle.tours/webinars/widget.js" defer></script>
-""" + cta()
+""" + signups(webinar=False) + cta()
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Info session", path)])]
     return path, page(path, title, desc, body, ld)
 

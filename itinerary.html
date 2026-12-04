@@ -252,6 +252,8 @@
   }
 
 
+  /* On the Road block on built pages: the home page's 'country' spacing is sized for a full chapter break */
+  .otr-band{padding-top:clamp(48px,6vw,96px)}
   /* Inner pages in the home page's Route 66 design (Mike, 2 Dec 2026) */
   .sub-hero{padding:16px 32px 8px;max-width:1920px;margin:0 auto}
   .sub-hero > .wrap{position:relative;background:var(--blue);color:var(--cream);border-radius:48px;border:2px solid var(--tan);
@@ -424,6 +426,46 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   fromHash();
 })();
 </script>
+<section class="country otr-band">
+  <div class="wrap otr-split" id="on-the-road">
+    <img class="otr-photo" src="/assets/kimp/blue-hole.webp" width="897" height="865" alt="Two swimmers leaping into the Blue Hole in Santa Rosa, New Mexico" loading="lazy">
+    <div class="otr-copy">
+    <span class="script">On the Road</span>
+    <h2>Not Quite Ready to Jump In?</h2>
+    <p class="route-sub">Experience the Route 66 Pickleball Tour by Email</p>
+    <p class="body-lg otr-lede">12 daily emails detailing each day of the Route 66 Pickleball Tour. The hotels, the landmarks, the roadside wonders and posh resorts &mdash; you&rsquo;ll get the day-by-day account of a uniquely stress-free adventure you&rsquo;ll never forget.</p>
+    <div class="form-card">
+    <form name="on-the-road" method="POST" action="/api/waitlist" data-lead="on-the-road">
+      <input type="hidden" name="kind" value="ontheroad">
+      <p style="display:none"><label>Don't fill this out: <input name="bot-field"></label></p>
+      <input type="hidden" name="club" value="">
+      <div class="field">
+        <label for="otr-email">Your email</label>
+        <input id="otr-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <button class="btn" type="submit">Show Me the Tour</button>
+      <p class="fine">Unsubscribe anytime.</p>
+    </form>
+    </div>
+    </div>
+  </div>
+</section>
+<section class="live" id="info-session">
+  <div class="wrap">
+
+    <div>
+      <span class="script">Every Tuesday, live</span>
+      <h2>Ask us anything.</h2>
+      <p>Join us for a free 45-minute info session on Zoom. We walk
+        the route day by day, cover what's included, pricing and how to reserve, and answer every
+        question you bring. Bring a friend.</p>
+    </div>
+    <div class="widget-slot" data-pdt-webinar="info-session">
+      <noscript><p><a class="btn" href="https://us06web.zoom.us/meeting/register/nJAW2r6mQCalLkIpCCsKOA">Register on Zoom</a></p></noscript>
+    </div>
+  
+  </div>
+</section>
 <section class="cta-band">
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
@@ -442,6 +484,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 </footer>
+<script>
+  /* Credit an On the Road signup to the club whose short link brought the visitor (code kept by the home page). */
+  (function(){try{var c=sessionStorage.getItem('club_code')||'';if(!c)return;
+    document.querySelectorAll('form[name=on-the-road] input[name=club]').forEach(function(i){i.value=c})}catch(e){}})();
+</script>
+<script src="https://pickle.tours/webinars/widget.js" defer></script>
 <script src="https://pickle.tours/attrib.js" defer></script>
 </body>
 </html>
