@@ -106,7 +106,15 @@ EXTRA_CSS = """
   .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:28px;border:4px solid var(--cream);box-shadow:0 10px 24px rgba(0,0,0,.3)}
   @media(max-width:900px){.sub-hero > .wrap.with-photo{grid-template-columns:1fr}.hero-photo img{border-radius:20px}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
-  @media(max-width:620px){.day{grid-template-columns:1fr;gap:.6rem}}
+  /* Itinerary photos: one per day card plus a header collage (Mike, 5 Dec 2026) */
+  .day.has-pic{grid-template-columns:9rem minmax(0,1fr) clamp(200px,24vw,320px)}
+  .day-pic{margin:0;align-self:start}
+  .day-pic img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px;border:3px solid var(--cream);box-shadow:0 6px 14px rgba(0,0,0,.22)}
+  .day-pic.cutout img{object-fit:contain;border:0;box-shadow:none;border-radius:0}
+  .hero-collage{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hero-collage img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:3px solid var(--cream);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+  @media(max-width:900px){.day.has-pic{grid-template-columns:9rem minmax(0,1fr)}.day-pic{grid-column:2;max-width:440px}}
+  @media(max-width:620px){.day,.day.has-pic{grid-template-columns:1fr;gap:.6rem}.day-pic{grid-column:auto}}
   /* /info-session (Mike, 2 Dec 2026) */
   .past{padding:clamp(40px,4vw,72px) 0}
   .past .wrap{max-width:960px}
@@ -259,9 +267,21 @@ def city_page(c, i):
     return path, page(path, c["title"], c["desc"], body, ld, fonts=fam)
 
 
-def day_items(days):
+HOME_PIC = {  # Day 11 (fly home) has no city guide, so it gets its own picture
+    "westbound": ("/assets/kimp/pier-sunset.webp", "Painting of Santa Monica Pier and the Pacific at sunset", 1100, 825, True),
+    "eastbound": ("/assets/kimp/chicago-park.webp", "Painting of Chicago's lakefront park and Lake Michigan", 1100, 825, False),
+}
+
+
+def day_items(days, direction):
     items = ""
     for day, wd, slug, landmark, what, play, along in days:
+        if slug:
+            src, alt, w, h, cut = f"/assets/cities/{slug}.webp", CITY_HERO_ALT[slug], 1200, 900, False
+        else:
+            src, alt, w, h, cut = HOME_PIC[direction]
+        pic = (f'<figure class="day-pic{" cutout" if cut else ""}"><img src="{src}" alt="{e(alt)}" '
+               f'width="{w}" height="{h}" loading="lazy" decoding="async"></figure>')
         if slug:
             c = BY_SLUG[slug]
             city = f'<span class="city">{e(c["name"])}, {e(c["state"])}</span>'
@@ -269,8 +289,8 @@ def day_items(days):
         else:
             city, link = '<span class="city">Fly home</span>', ""
         al = ("<ul>" + "".join(f"<li>{e(a)}</li>" for a in along) + "</ul>") if along else ""
-        items += f"""<li class="day"><div><span class="marker">{e(day)}</span><span class="wd">{e(wd)}</span></div>
-  <div>{city}<span class="landmark">{e(landmark)}</span><p>{e(what)}</p><span class="play">{e(play)}</span>{al}<p style="margin-top:.6rem">{link}</p></div></li>\n"""
+        items += f"""<li class="day has-pic"><div><span class="marker">{e(day)}</span><span class="wd">{e(wd)}</span></div>
+  <div>{city}<span class="landmark">{e(landmark)}</span><p>{e(what)}</p><span class="play">{e(play)}</span>{al}<p style="margin-top:.6rem">{link}</p></div>{pic}</li>\n"""
     return items
 
 
@@ -289,15 +309,21 @@ def itinerary_page():
       <h2>{n}: {r}</h2>
       <span class="state" style="color:var(--blue)">{w} &middot; 11 days, 10 nights</span>
       <ol class="days">
-{day_items(d)}      </ol>
+{day_items(d, k)}      </ol>
     </div>
 """ for k, n, r, w, d in dirs)
+    hi = ' fetchpriority="high"'
+    collage = '<figure class="hero-collage">' + "".join(
+        f'<img src="/assets/cities/{s_}.webp" alt="{e(CITY_HERO_ALT[s_])}" width="1200" height="900"{hi if i == 0 else ""}>'
+        for i, s_ in enumerate(("chicago", "amarillo", "la-quinta", "santa-monica"))) + "</figure>"
     body = f"""<header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap with-photo"><div>
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Itinerary</p>
     <h1>The itinerary</h1>
     <span class="state">11 days, 10 nights &middot; Chicago to Santa Monica, or back</span>
     <p class="lede">One tour, run both ways: same resorts, same landmarks, ten morning pickleball sessions. Pick your direction to see how the days fall.</p>
+  </div>
+  {collage}
   </div>
 </header>
 <section class="guide">
