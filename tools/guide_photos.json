@@ -1,0 +1,122 @@
+{
+ "chicago-hotel": {
+  "alt": "The lobby of the Chicago Athletic Association hotel",
+  "credit": "Photo courtesy of Chicago Athletic Association",
+  "link": null
+ },
+ "st-louis-hotel": {
+  "alt": "The Chase Park Plaza hotel tower above Forest Park",
+  "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
+  "link": null
+ },
+ "grand-lake-hotel": {
+  "alt": "Shangri-La Resort at dusk on Grand Lake",
+  "credit": "Photo courtesy of Shangri-La Resort",
+  "link": null
+ },
+ "amarillo-hotel": {
+  "alt": "The Barfield hotel lit up at night in downtown Amarillo",
+  "credit": "Photo courtesy of The Barfield",
+  "link": null
+ },
+ "albuquerque-hotel": {
+  "alt": "The rooftop Apothecary Lounge at Hotel Parq Central with the Albuquerque skyline at dusk",
+  "credit": "Photo courtesy of Hotel Parq Central",
+  "link": null
+ },
+ "flagstaff-hotel": {
+  "alt": "Little America Flagstaff at dusk among the ponderosa pines",
+  "credit": "Photo courtesy of Little America Flagstaff",
+  "link": null
+ },
+ "la-quinta-hotel": {
+  "alt": "Spanish-style casitas around a pool at La Quinta Resort & Club",
+  "credit": "Photo courtesy of La Quinta Resort & Club",
+  "link": null
+ },
+ "santa-monica-hotel": {
+  "alt": "The striped awnings and turquoise facade of The Georgian on Ocean Avenue",
+  "credit": "Photo courtesy of The Georgian",
+  "link": null
+ },
+ "chicago-neighborhood": {
+  "alt": "Millennium Park across Michigan Avenue from the hotel",
+  "credit": "Photo: Ken Lund from Reno, Nevada, USA / CC BY-SA 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Millennium_Park,_Chicago,_Illinois_(9181711234).jpg"
+ },
+ "st-louis-neighborhood": {
+  "alt": "The Saint Louis Art Museum in Forest Park, across the street",
+  "credit": "Photo: Perpigfr / CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Saint_Louis_Art_Museum_(SLAM).jpg"
+ },
+ "amarillo-neighborhood": {
+  "alt": "Downtown towers along Polk Street, Amarillo",
+  "credit": "Photo: Paul Sableman / CC BY 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:High-rises_on_Polk_Street,_Amarillo,_TX.jpg"
+ },
+ "albuquerque-neighborhood": {
+  "alt": "Vintage neon motel sign on Central Avenue, Route 66 in Albuquerque",
+  "credit": "Photo: Kenneth C. Zirkel / CC BY 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:NO_VACANCY_at_the_21_Motel,_ABQ.jpg"
+ },
+ "flagstaff-neighborhood": {
+  "alt": "Historic downtown Flagstaff at dusk",
+  "credit": "Photo: Luca Galuzzi (Lucag) / CC BY-SA 2.5",
+  "link": "https://commons.wikimedia.org/wiki/File:USA_09800_Flagstaff_Luca_Galuzzi_2007.jpg"
+ },
+ "la-quinta-neighborhood": {
+  "alt": "Palms and arcades in Old Town La Quinta",
+  "credit": "Photo: Mrsam678 / CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Old_town_la_quinta.jpg"
+ },
+ "santa-monica-neighborhood": {
+  "alt": "Palisades Park on the bluff above the beach, Ocean Avenue",
+  "credit": "Photo: Ken Lund from Reno, Nevada, USA / CC BY-SA 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Palisades_Park,_Santa_Monica,_California_(3124894297).jpg"
+ },
+ "chicago-landmark": {
+  "alt": "Lou Mitchell's, the Route 66 breakfast stop near the start of the road",
+  "credit": "Photo: David Brossard / CC BY-SA 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Lou_Mitchells_-_Chicago_02_(3224339897).jpg"
+ },
+ "st-louis-landmark": {
+  "alt": "The Chain of Rocks Bridge, Route 66 over the Mississippi",
+  "credit": "Photo: Carol M. Highsmith (public domain)",
+  "link": "https://commons.wikimedia.org/wiki/File:Chain_of_Rocks_bridge,_Route_66,_St._Louis,_Missouri_LCCN2010630132.tif"
+ },
+ "grand-lake-landmark": {
+  "alt": "The Blue Whale of Catoosa, Oklahoma",
+  "credit": "Photo: G. Edward Johnson / CC BY 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Catoosa_OK_Blue_Whale_2026-05-25_08-17-59.jpg"
+ },
+ "amarillo-landmark": {
+  "alt": "Route 66's Sixth Street Historic District, Amarillo",
+  "credit": "Photo: BriceWi999 / CC BY-SA 3.0",
+  "link": "https://commons.wikimedia.org/wiki/File:US_Route_66-Sixth_Street_Historic_District_View_20140916.jpg"
+ },
+ "albuquerque-landmark": {
+  "alt": "The KiMo Theatre on Central Avenue, Route 66",
+  "credit": "Photo: Daniel Schwen / CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:KiMo_Albuquerque.jpg"
+ },
+ "flagstaff-landmark": {
+  "alt": "Standin' on the Corner Park, Winslow, Arizona",
+  "credit": "Photo: TimothyMN / CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Arizona_US_66_Standing_on_the_Corner_Park_Winslow_Arizona.jpg"
+ },
+ "la-quinta-landmark": {
+  "alt": "Route 66 storefronts in Seligman, Arizona",
+  "credit": "Photo: Mike McBey / CC BY 2.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Seligman,_Arizona_on_Route_66_(48443618706).jpg"
+ },
+ "santa-monica-landmark": {
+  "alt": "The End of the Trail sign on Santa Monica Pier",
+  "credit": "Photo: John Salatas / CC BY-SA 4.0",
+  "link": "https://commons.wikimedia.org/wiki/File:Route_66_End_of_Trail.jpg"
+ },
+ "grand-lake-neighborhood": {
+  "alt": "A boat wake across Grand Lake at sunset",
+  "credit": "Photo courtesy of Shangri-La Resort",
+  "link": null
+ }
+}
