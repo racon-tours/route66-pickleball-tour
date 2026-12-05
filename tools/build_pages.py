@@ -27,6 +27,7 @@ FOOTER = re.search(r'<footer class="pdt-foot">.*?</footer>', INDEX, re.S).group(
 ORG = {"@type": "Organization", "@id": "https://pickle.tours/#org", "name": "Pickle Dot Tours", "url": "https://pickle.tours"}
 SHARE_IMG = SITE + "/assets/route66-pickleball-tour-share.png"
 BY_SLUG = {c["slug"]: c for c in D.CITIES}
+GUIDE_PHOTOS = json.loads((ROOT / "tools" / "guide_photos.json").read_text(encoding="utf-8"))
 
 e = lambda s: html.escape(s, quote=True)
 
@@ -66,6 +67,10 @@ EXTRA_CSS = """
   .when dl div{display:grid;grid-template-columns:7.5rem 1fr;gap:.6rem;padding:.35rem 0;border-top:1px dashed rgba(150,100,50,.35)}
   .when dl div:first-child{border-top:0}
   .when dt{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.08em;font-size:1.05rem;color:var(--blue)}
+  .g-photo{margin:0}
+  .g-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:16px;border:3px solid var(--cream);box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .g-photo figcaption{font-size:.72rem;line-height:1.3;opacity:.7;margin-top:.35rem}
+  .g-photo figcaption a{color:inherit}
   .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.6rem 0}
   .ph-slot{aspect-ratio:4/3;border:2px dashed var(--tan);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--ink);background:rgba(255,240,210,.7)}
   .picks{margin-top:2.4rem}
@@ -227,8 +232,16 @@ def city_page(c, i):
                         for n, w, why in picks)
         sections += f'<div class="picks"><h2>{e(head)}</h2>{items}</div>\n'
     tips = "".join(f"<li>{e(t)}</li>" for t in c["tips"])
-    slots = "".join(f'<div class="ph-slot" data-photo="{c["slug"]}-{k}">Photo to choose: {lbl}</div>'
-                    for k, lbl in (("hotel", "the hotel"), ("neighborhood", "the neighborhood"), ("landmark", "a Route 66 landmark")))
+    slots = ""
+    for k in ("hotel", "neighborhood", "landmark"):  # Photo boxes filled 5 Dec 2026 (Mike); data in tools/guide_photos.json
+        ph = GUIDE_PHOTOS.get(f"{c['slug']}-{k}")
+        if not ph:
+            continue
+        credit = e(ph["credit"])
+        if ph.get("link"):
+            credit = f'<a href="{e(ph["link"])}" rel="nofollow noopener" target="_blank">{credit}</a>'
+        slots += (f'<figure class="g-photo"><img src="/assets/cities/guide/{c["slug"]}-{k}.webp" alt="{e(ph["alt"])}" '
+                  f'width="1200" height="900" loading="lazy" decoding="async"><figcaption>{credit}</figcaption></figure>')
     prev_c = D.CITIES[i - 1] if i > 0 else None
     next_c = D.CITIES[i + 1] if i + 1 < len(D.CITIES) else None
     pager = '<div class="pager">'
