@@ -34,16 +34,30 @@ e = lambda s: html.escape(s, quote=True)
 # City-guide hero photos: assets/cities/<slug>.webp, made by tools/build_city_heroes.py
 CITY_HERO_ALT = {
     "chicago": "The Route 66 BEGIN sign on Adams Street with the Willis Tower behind it",
-    "st-louis": "The Gateway Arch at sunset from the Mississippi riverfront",
+    "st-louis": "The Gateway Arch and downtown St. Louis lit up at night across the Mississippi",
     "grand-lake": "Waterfalls in the woods near Shangri-La Resort on Grand Lake",
     "amarillo": "The spray-painted cars of Cadillac Ranch outside Amarillo",
     "albuquerque": "Hot-air balloons over Hotel Parq Central in Albuquerque",
-    "flagstaff": "Ponderosa pines and red rock at sunset in the high country near Flagstaff",
+    "flagstaff": "The San Francisco Peaks above the pines outside Flagstaff",
     "la-quinta": "The pool at La Quinta Resort & Club with the Santa Rosa Mountains behind",
     "santa-monica": "Santa Monica Pier and the Ferris wheel at sunset",
 }
 
+# Real photos replacing AI skylines (Mike, 5 Dec 2026); licence needs a credit wherever they appear
+CITY_HERO_CREDIT = {
+    "st-louis": ("Photo: Daniel Schwen / CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:St_Louis_night_expblend.jpg"),
+    "flagstaff": ("Photo: inkknife_2000 / CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:San_Francisco_Peaks,_Flagstaff,_AZ_7-2013_(11501533853).jpg"),
+}
+
+
+def hero_credit(slug):
+    cr = CITY_HERO_CREDIT.get(slug)
+    return f'<figcaption><a href="{cr[1]}" rel="nofollow noopener" target="_blank">{e(cr[0])}</a></figcaption>' if cr else ""
+
+
 EXTRA_CSS = """
+  .hero-photo figcaption,.day-pic figcaption{font-size:.72rem;line-height:1.3;opacity:.75;margin-top:.35rem}
+  .hero-photo figcaption a,.day-pic figcaption a{color:inherit}
   /* On the Road block on built pages: the home page's 'country' spacing is sized for a full chapter break */
   .otr-band{padding-top:clamp(48px,6vw,96px)}
   /* Inner pages in the home page's Route 66 design (Mike, 2 Dec 2026) */
@@ -258,7 +272,7 @@ def city_page(c, i):
     <span class="state">{e(c['state'])}</span>
     <p class="lede">{e(c['intro'])}</p>
     </div>
-    <figure class="hero-photo"><img src="/assets/cities/{c['slug']}.webp" alt="{e(CITY_HERO_ALT[c['slug']])}" width="1200" height="900" fetchpriority="high"></figure>
+    <figure class="hero-photo"><img src="/assets/cities/{c['slug']}.webp" alt="{e(CITY_HERO_ALT[c['slug']])}" width="1200" height="900" fetchpriority="high">{hero_credit(c['slug'])}</figure>
   </div>
 </header>
 <section class="guide">
@@ -291,12 +305,13 @@ HOME_PIC = {  # Day 11 (fly home) has no city guide, so it gets its own picture
 def day_items(days, direction):
     items = ""
     for day, wd, slug, landmark, what, play, along in days:
+        cap = hero_credit(slug) if slug else ""
         if slug:
             src, alt, w, h, cut = f"/assets/cities/{slug}.webp", CITY_HERO_ALT[slug], 1200, 900, False
         else:
             src, alt, w, h, cut = HOME_PIC[direction]
         pic = (f'<figure class="day-pic{" cutout" if cut else ""}"><img src="{src}" alt="{e(alt)}" '
-               f'width="{w}" height="{h}" loading="lazy" decoding="async"></figure>')
+               f'width="{w}" height="{h}" loading="lazy" decoding="async">{cap}</figure>')
         if slug:
             c = BY_SLUG[slug]
             city = f'<span class="city">{e(c["name"])}, {e(c["state"])}</span>'
