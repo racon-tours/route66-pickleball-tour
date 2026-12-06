@@ -38,7 +38,7 @@ CITY_HERO_ALT = {
     "grand-lake": "Waterfalls in the woods near Shangri-La Resort on Grand Lake",
     "amarillo": "The spray-painted cars of Cadillac Ranch outside Amarillo",
     "albuquerque": "Hot-air balloons over Hotel Parq Central in Albuquerque",
-    "flagstaff": "The San Francisco Peaks above the pines outside Flagstaff",
+    "flagstaff": "Looking up through towering ponderosa pines against a bright sky",
     "la-quinta": "The pool at La Quinta Resort & Club with the Santa Rosa Mountains behind",
     "santa-monica": "Santa Monica Pier and the Ferris wheel at sunset",
 }
@@ -46,7 +46,6 @@ CITY_HERO_ALT = {
 # Real photos replacing AI skylines (Mike, 5 Dec 2026); licence needs a credit wherever they appear
 CITY_HERO_CREDIT = {
     "st-louis": ("Photo: Daniel Schwen / CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:St_Louis_night_expblend.jpg"),
-    "flagstaff": ("Photo: inkknife_2000 / CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:San_Francisco_Peaks,_Flagstaff,_AZ_7-2013_(11501533853).jpg"),
 }
 
 
