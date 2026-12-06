@@ -108,6 +108,8 @@ EXTRA_CSS = """
   /* City guides: photo on the right of the blue hero, below it on phones (Mike, 2 Dec 2026) */
   .sub-hero > .wrap.with-photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
   .hero-photo{margin:0}
+  .hosts-photo{max-width:420px;justify-self:center;width:100%}
+  .hosts-photo img{aspect-ratio:4/5;object-position:center top}
   .hero-photo img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:28px;border:4px solid var(--cream);box-shadow:0 10px 24px rgba(0,0,0,.3)}
   @media(max-width:900px){.sub-hero > .wrap.with-photo{grid-template-columns:1fr}.hero-photo img{border-radius:20px}}
   @media(max-width:760px){.stay{grid-template-columns:1fr}.sub-hero{padding:8px 12px}.sub-hero > .wrap{border-radius:28px}}
@@ -408,11 +410,13 @@ def info_session_page():
     title = "Free Route 66 Pickleball Tour info session | Every Tuesday on Zoom"
     desc = "Join a free 45-minute info session on Zoom with your tour directors, or watch a past session. We walk the route day by day and answer your questions."
     body = """<header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap with-photo"><div>
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Info session</p>
     <span class="label">Every Tuesday, live</span>
     <h1>Ask us anything.</h1>
     <p class="lede">Join us for a free 45-minute info session on Zoom. We walk the route day by day, cover what's included, pricing and how to reserve, and answer every question you bring. Bring a friend.</p>
+  </div>
+  <figure class="hero-photo hosts-photo"><img src="/assets/hosts-mike-trina.webp" alt="Trina and Mike Nichols, founders of Pickle Dot Tours and your info session hosts" width="960" height="1200" fetchpriority="high"></figure>
   </div>
 </header>
 <section class="live" id="register">
