@@ -4,14 +4,14 @@ the city skyline or key attribute on the right, or below on mobile").
 
 Crops each source to 4:3 (trimming an edge margin so illustrated sources lose their ragged
 borders) and writes assets/cities/<slug>.webp at 1200x900. Sources live in Drive under
-Pickle Dot Tours/Marketing/Photos, or are Kimp assets already on the site. Re-run after
+the PDT Media shared drive (Photos), or are Kimp assets already on the site. Re-run after
 changing a source; then run tools/build_pages.py.
 """
 import pathlib
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-PHOTOS = pathlib.Path.home() / "Library/CloudStorage/GoogleDrive-tourcwe@gmail.com/My Drive/Nichols & Company/Pickle Dot Tours/Marketing/Photos/Route 66 Waypoints"
+PHOTOS = pathlib.Path.home() / "Library/CloudStorage/GoogleDrive-tourcwe@gmail.com/Shared drives/PDT Media/Photos/Route 66 Waypoints"
 KIMP = ROOT / "assets/kimp"
 
 # slug: (source, trim fraction per edge, vertical focus 0=top .5=centre 1=bottom)
