@@ -39,7 +39,7 @@ p.write_text(s)
 p = root / 'thanks.html'; s = p.read_text()
 s = sub(s, '<p class="body">Every 2027 departure is on sale now. Ready to pick a date, or want to talk it through first?</p>',
         '<p class="body">Want to talk it through first? Join us for a free info session, live every Tuesday.</p>')
-s = sub(s, '<a class="btn" href="https://pickledottours.touramigo.com/">Book now</a> ', '')
+s = sub(s, '<a class="btn" href="https://pickletours.touramigo.com/">Book now</a> ', '')
 s = sub(s, '<p class="body" id="t-news" hidden>',
         '<p class="body" id="t-waitlist" hidden>You&rsquo;re on the list. We&rsquo;ll email you before 2027 departures go on sale.</p>\n    <p class="body" id="t-news" hidden>')
 s = sub(s, "if(w==='news'){",
