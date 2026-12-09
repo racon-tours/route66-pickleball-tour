@@ -41,6 +41,14 @@ appends a never-overwritten entry at `acceptance/<email>/<time>` in the same sto
 MailerLite field `advisor_terms` show the version and time. When the agreement text changes, change the
 version on the page and in the form's hidden field together.
 
+## Tour-director applications
+`netlify/functions/director-apply.mts` serves `POST /api/director-apply`, the target of the form at
+https://pickle.tours/workwithus (married/partnered couples applying to be tour directors). It saves each
+application to Netlify Blobs (store `directors`, key `director/<email>`), and in production opens a card on
+Trello board "Hiring Pipeline" (list Applied) and emails mike@pickle.tours via Resend — same `TRELLO_KEY`,
+`TRELLO_TOKEN`, `RESEND_API_KEY` as the advisor sign-up (optional `TRELLO_DIRECTOR_LIST_ID`, `DIRECTOR_ALERT_TO`).
+Applicants are not added to MailerLite. Then redirects to https://pickle.tours/workwithus-thanks.
+
 ## Club affiliate links
 Pickleball clubs refer members with a code (`<CLUB>500`, e.g. `ABQE500`; never "MEMBER", never "FAM", which travel advisors read as a familiarization trip).
 Clubs do **not** get a web page (dropped 3 Nov 2026). Each club gets a short link, `/<slug>`, that forwards (302) to the
@@ -50,7 +58,7 @@ tags that subscriber with `referral_club`.
 
 | Path | What |
 |---|---|
-| `/clubs/register` | **Self-serve sign-up** (from the MailerLite welcome email, `?email=` prefills): one short name → link + code, club address/contact, agreement. Hawaii (`CLUB_BLOCKED_STATES`) is turned away and Mike is emailed to follow up; States in `CLUB_HELD_STATES` (none now — Florida cleared 19 Nov 2026) register but stay on hold — link off, no kit — until `clubs.py release <STATE>` on the Mac. Opens a Trello card in Club Affiliates → Active and emails Mike. |
+| `/clubs/register` | **Self-serve sign-up** (from the MailerLite welcome email, `?email=` prefills): one short name → link + code, club address/contact, agreement. Hawaii (`CLUB_BLOCKED_STATES`) is turned away and Mike is emailed to follow up; Florida (`CLUB_HELD_STATES`) registers but stays on hold — link off, no kit — until `clubs.py release FL` on the Mac. Opens a Trello card in Club Affiliates → Active and emails Mike. |
 | `/join/<token>` | Outreach sign-up (clubs Mike emailed first): A club link, B code, C agreement, D MailerLite opt-in |
 | `/club-preview/<token>` | Forwards to `/join/<token>` (older outreach emails link here) |
 | `/<slug>` | Club short link (clubs that finished sign-up, plus `MANUAL_LINKS` in `netlify/lib/clubs.mts` for clubs set up by hand) |
@@ -67,11 +75,3 @@ Code: `netlify/lib/` (data + page templates), `netlify/functions/club-*.mts`.
 Env vars: `CLUB_ADMIN_KEY_SHA256` (comma-separated fingerprints of the keys in `~/.config/racon/club-admin.secret` on each Mac),
 `CLUB_REGISTRATION_OPEN=true` to open sign-up in production (leave unset until the agreement is final),
 optional `CLUB_DISCOUNT_TEXT` (default "$500 per player").
-
-## Info session page (`/info-session`)
-Built by `tools/build_pages.py` (`info_session_page()`). Top half: the Tuesday registration widget from
-pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past sessions from
-`GET /api/webinar?kind=info-session&past=1`, which lists the series' Zoom cloud recordings from the last six months.
-**A recording appears only once its sharing is set to public in Zoom** (Recordings → Share), so nothing is published
-without that switch. The Zoom app needs the `cloud_recording:read` scope; a session re-hosted elsewhere (e.g. YouTube)
-can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.
