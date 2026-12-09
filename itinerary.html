@@ -33,7 +33,7 @@
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink);font-size:18px;line-height:1.65;
-    background:#F5DFA9 url(/assets/kimp/parchment.webp) center top/100% auto repeat-y;-webkit-font-smoothing:antialiased}
+    background:#F5DFA9 url(/assets/kimp/parchment-tile.webp) center top/100% auto repeat-y;-webkit-font-smoothing:antialiased}
   img{display:block;max-width:100%}
   a{color:inherit}
   .skip{position:absolute;left:-9999px}.skip:focus{left:12px;top:12px;background:#fff;padding:8px 12px;z-index:99}
@@ -55,6 +55,9 @@
   .btn.optic{background:var(--optic);color:var(--green)}
   .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
   .btn:hover,.pill:hover{filter:brightness(1.08)}
+  /* Stacked headline: a short rule between each line so it does not read as one run-on sentence (Mike, 9 Dec 2026) */
+  h2.stacked span{display:block}
+  h2.stacked span+span::before{content:"";display:block;width:1.6em;height:.09em;min-height:4px;background:var(--blue);border-radius:4px;margin:.28em 0 .32em}
   /* Small CTA strips between home-page sections (Mike, 9 Dec 2026) */
   .mini-cta{padding:clamp(8px,1.5vw,24px) 0}
   .mini-cta .wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 18px}
