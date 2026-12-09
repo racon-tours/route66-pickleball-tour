@@ -55,6 +55,9 @@ def hero_credit(slug):
 
 
 EXTRA_CSS = """
+.from-blog{border-top:3px solid currentColor;margin:2.5rem 0 1rem;padding-top:1.2rem}
+.from-blog ul{padding-left:1.2rem;margin:.6rem 0}
+.from-blog li{margin:.35rem 0;font-weight:700}
   .hero-photo figcaption,.day-pic figcaption{font-size:.72rem;line-height:1.3;opacity:.75;margin-top:.35rem}
   .hero-photo figcaption a,.day-pic figcaption a{color:inherit}
   /* On the Road block on built pages: the home page's 'country' spacing is sized for a full chapter break */
@@ -247,6 +250,10 @@ def city_page(c, i):
                         for n, w, why in picks)
         sections += f'<div class="picks"><h2>{e(head)}</h2>{items}</div>\n'
     tips = "".join(f"<li>{e(t)}</li>" for t in c["tips"])
+    keys = (D.BLOG_LINKS.get(c["slug"], []) + D.BLOG_GENERAL)[:2]
+    blog = "".join(f'<li><a href="{e(D.BLOG_POSTS[k][1])}?utm_source=route66pickleballtour.com&amp;utm_medium=city_guide&amp;utm_campaign=blog_link" '
+                   f'data-ad="blog-{c["slug"]}">{e(D.BLOG_POSTS[k][0])}</a></li>' for k in keys)
+    blog = f'<div class="from-blog"><h2>From the blog</h2><ul>{blog}</ul><p><a href="https://pickle.tours/blog/">More Postcards from the Kitchen</a></p></div>' if blog else ""
     slots = ""
     for k in ("hotel", "neighborhood", "landmark"):  # Photo boxes filled 5 Dec 2026 (Mike); data in tools/guide_photos.json
         ph = GUIDE_PHOTOS.get(f"{c['slug']}-{k}")
@@ -284,6 +291,7 @@ def city_page(c, i):
     <div class="photos">{slots}</div>
 {sections}
     <div class="tips"><h2>Good to know</h2><ul>{tips}</ul></div>
+    {blog}
     <p class="checked">Picks checked {D.CHECKED}. Hours change, so call ahead or ask the front desk. Dinner and drinks are on you; breakfast and lunch are on the tour.</p>
     {pager}
   </div>

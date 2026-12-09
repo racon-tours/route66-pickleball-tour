@@ -323,3 +323,18 @@ FAQ = [
     ("How much luggage can I bring?", "A normal suitcase plus your paddle bag. The motorcoach has full-size luggage bays, and baggage handling at every hotel is covered."),
   ]),
 ]
+
+
+# "From the blog" box on the city guides (SEO pass, 9 Dec 2026). Only posts already live on pickle.tours/blog.
+# City-specific posts first, then the general ones, two per page at most. Updated in the weekly blog loop.
+BLOG = "https://pickle.tours/blog/"
+BLOG_POSTS = {
+    "hotels": ("Nice hotels vs. great hotels: why every night of our tour has a story", BLOG + "nice-hotels-vs-great-hotels"),
+    "breakfast": ("A big day starts with a civilized breakfast", BLOG + "a-big-day-starts-with-a-civilized-breakfast"),
+    "social": ("The social pull of pickleball", BLOG + "the-social-pull-of-pickleball"),
+}
+BLOG_LINKS = {
+    "st-louis": ["hotels"], "albuquerque": ["hotels"], "amarillo": ["hotels"],
+    "la-quinta": ["hotels"], "santa-monica": ["hotels"],
+}
+BLOG_GENERAL = ["breakfast", "social"]
