@@ -55,6 +55,13 @@
   .btn.optic{background:var(--optic);color:var(--green)}
   .btn.ghost{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
   .btn:hover,.pill:hover{filter:brightness(1.08)}
+  /* Small CTA strips between home-page sections (Mike, 9 Dec 2026) */
+  .mini-cta{padding:clamp(8px,1.5vw,24px) 0}
+  .mini-cta .wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 18px}
+  .mini-cta .wrap::before,.mini-cta .wrap::after{content:"";flex:1 1 40px;max-width:220px;border-top:3px dashed rgba(46,41,37,.35)}
+  .btn.mc-go{background:var(--red);color:#fff}
+  .btn.mc-alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  @media(max-width:600px){.mini-cta .wrap::before,.mini-cta .wrap::after{display:none}}
 
   /* nav */
   .topnav{display:flex;align-items:center;gap:32px;padding:clamp(16px,3vw,56px) var(--pad) 24px;max-width:1920px;margin:0 auto}
@@ -469,7 +476,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p class="fine">Unsubscribe anytime.</p>
     </form>
     </div>
-    <p class="otr-follow">Follow along: <a href="https://www.facebook.com/1523107170876357" target="_blank" rel="noopener" data-social="facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span>Facebook</span></a> <a href="https://www.instagram.com/pickle.dot.tours/" target="_blank" rel="noopener" data-social="instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.21 3.21 0 1 1 0-6.42 3.21 3.21 0 0 1 0 6.42zm5.14-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg><span>Instagram</span></a></p>
+    <p class="otr-follow">Follow along: <a href="https://www.facebook.com/pickle.tours/" target="_blank" rel="noopener" data-social="facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span>Facebook</span></a> <a href="https://www.instagram.com/pickle.dot.tours/" target="_blank" rel="noopener" data-social="instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.21 3.21 0 1 1 0-6.42 3.21 3.21 0 0 1 0 6.42zm5.14-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg><span>Instagram</span></a></p>
     </div>
   </div>
 </section>
