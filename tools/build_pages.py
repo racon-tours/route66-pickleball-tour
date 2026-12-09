@@ -210,7 +210,7 @@ def crumbs(items):
 
 # On the Road + Tuesday info-session sign-ups on every built page (Mike, 3 Dec 2026). Both blocks are lifted
 # from index.html at build time so their copy always matches the home page; edit them there, then rebuild.
-_OTR = re.search(r'<div class="wrap otr-split" id="on-the-road">.*?</form>\s*</div>\s*</div>\s*</div>', INDEX, re.S).group(0)
+_OTR = re.search(r'<div class="wrap otr-split" id="on-the-road">.*?</form>\s*</div>\s*<p class="otr-follow">.*?</p>\s*</div>\s*</div>', INDEX, re.S).group(0)
 OTR_SECTION = '<section class="country otr-band">\n  ' + _OTR + '\n</section>'
 LIVE_SECTION = re.search(r'<section class="live" id="info-session">.*?</section>', INDEX, re.S).group(0)
 CLUB_JS = """<script>
