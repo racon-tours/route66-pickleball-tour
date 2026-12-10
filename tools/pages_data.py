@@ -394,16 +394,18 @@ SEO = {
   },
   "amarillo": {
     "title": "Amarillo on Route 66: Cadillac Ranch, The Barfield & Dinner",
-    "desc": "Cadillac Ranch at golden hour, then our Amarillo night at The Barfield on Polk Street: patios, a speakeasy and dinner a short walk from the hotel.",
-    "intro": "Amarillo is Cadillac Ranch and Route 66's Sixth Street, and you'll arrive with spray paint on your hands. Polk Street, downtown's dining strip, starts at the hotel's front door, and on a calm evening its patios are the best seats in the Panhandle.",
+    "desc": "Cadillac Ranch at golden hour, dinner together at The Big Texan, then our Amarillo night at The Barfield on Polk Street, with patios and a speakeasy.",
+    "intro": "Amarillo is Cadillac Ranch and Route 66's Sixth Street, and you'll arrive with spray paint on your hands. Dinner tonight is together at The Big Texan, the steakhouse the old road made famous. Back at the hotel, Polk Street, downtown's dining strip, starts at the front door, and on a calm evening its patios are the best seats in the Panhandle for a nightcap.",
     "route66": [
       ("Cadillac Ranch", "West of town on I-40 — on the drive", "Ten Cadillacs nose-down in a wheat field since 1974. Bring nothing; we'll hand you the spray paint."),
+      ("The Big Texan Steak Ranch", "7701 I-40 East — across town from the hotel", "Our group dinner in Amarillo (dinner's on you, like every dinner on the tour). Home of the 72-ounce steak challenge since it opened on Route 66 in 1960."),
     ],
     "route66_from": "Route 66's Sixth Street",
     "pickleball": "Both directions play a morning session in Amarillo before getting back on the road: westbound on the way to New Mexico, eastbound on the way to Oklahoma and Grand Lake.",
     "faq": [
       ("Where is Cadillac Ranch?", "On the west side of Amarillo along I-40. The tour stops there on the drive into town, and spray-painting the cars is encouraged."),
       ("Where does the Route 66 Pickleball Tour stay in Amarillo?", "The Barfield, a restored 1920s downtown tower on Polk Street with a steakhouse and a speakeasy inside."),
+      ("Is dinner included in Amarillo?", "We go to The Big Texan together as a group, but like every dinner on the tour, it's on you. Breakfast and lunch are on us."),
       ("Is Route 66 in Amarillo?", "Yes. The old road ran through town along Sixth Street, now the Route 66–Sixth Street Historic District, about 10 minutes from the hotel by car."),
     ],
   },
