@@ -26,20 +26,11 @@ Local check: `netlify dev` (needs the env vars above in `.env` or `netlify env:i
 ## Phase 2 (booking)
 Replace the waitlist section CTA with the Bokun booking widget embed; everything else stays.
 
-## Travel advisor sign-up
-`netlify/functions/advisor-signup.mts` serves `POST /api/advisor-signup`, the target of the form at
-https://pickle.tours/advisors. It saves each advisor to Netlify Blobs (store `advisors`, key
-`advisor/<email>`) and adds them to MailerLite group "Pickle Dot Tours — Travel Advisors", then
-redirects to https://pickle.tours/advisors-thanks. Interim until advisors can self-register in Tour Amigo.
-In production it also opens a card on Trello board "Travel Advisors" (list Registered) when
-`TRELLO_KEY` + `TRELLO_TOKEN` are set, and emails mike@pickle.tours via Resend when `RESEND_API_KEY`
-is set (optional `TRELLO_ADVISOR_LIST_ID`, `ADVISOR_ALERT_TO`).
-
-The form carries a required acceptance box for the Travel Advisor Agreement (https://pickle.tours/advisor-terms)
-and a hidden `terms_version`. The function stores the version, time, IP and browser on the advisor record and
-appends a never-overwritten entry at `acceptance/<email>/<time>` in the same store; the Trello card and
-MailerLite field `advisor_terms` show the version and time. When the agreement text changes, change the
-version on the page and in the form's hidden field together.
+## Travel advisor contact
+Advisor registration was retired on 10 Dec 2026 (Mike): https://pickle.tours/advisors is now a plain contact form.
+It posts to `/api/contact` (`netlify/functions/contact.mts`) with `form=advisor`; the note is emailed to
+hello@pickle.tours with the advisor's agency and phone if given. Nothing else runs: no MailerLite, Trello card,
+saved record or portal login. `netlify/functions/advisor-signup.mts` is no longer used by any page.
 
 ## Club affiliate links
 Pickleball clubs refer members with a code (`<CLUB>500`, e.g. `ABQE500`; never "MEMBER", never "FAM", which travel advisors read as a familiarization trip).
