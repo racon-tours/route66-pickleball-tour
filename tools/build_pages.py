@@ -55,6 +55,10 @@ def hero_credit(slug):
 
 
 EXTRA_CSS = """
+.play-note{background:rgba(231,251,32,.35);border-left:6px solid currentColor;padding:1rem 1.3rem;margin:1.5rem 0;border-radius:6px}
+.play-note h2{margin:0 0 .4rem}.play-note p{margin:0}
+.city-faq{margin:2rem 0}.city-faq details{border-bottom:1px solid rgba(4,66,29,.25);padding:.8rem 0}
+.city-faq summary{font-weight:700;cursor:pointer}.city-faq p{margin:.5rem 0 0}
 .from-blog{border-top:3px solid currentColor;margin:2.5rem 0 1rem;padding-top:1.2rem}
 .from-blog ul{padding-left:1.2rem;margin:.6rem 0}
 .from-blog li{margin:.35rem 0;font-weight:700}
@@ -240,6 +244,21 @@ def cta():
 
 def city_page(c, i):
     path = f"/cities/{c['slug']}"
+    seo = D.SEO.get(c["slug"], {})
+    c = dict(c, title=seo.get("title", c["title"]), desc=seo.get("desc", c["desc"]), intro=seo.get("intro", c["intro"]))
+    secs, r66 = [], list(seo.get("route66", []))
+    for head, picks in c["sections"]:
+        if head == seo.get("route66_from"):
+            r66 += picks
+            continue
+        if head == seo.get("drop_section"):
+            continue
+        picks = [p for p in picks if p[0] not in seo.get("drop", [])]
+        if picks:
+            secs.append((head, picks))
+    if r66:
+        secs.insert(0, (seo.get("route66_head", "Route 66 here"), r66))
+    c["sections"] = secs
     fam = c["font"].replace(" ", "+")
     when = "".join(f"<div><dt>{e(d)}</dt><dd>{e(t)}</dd></div>" for d, t in c["when"])
     hotels = "".join(f"""<div class="card"><span class="where">Your hotel</span><h3>{e(n)}</h3>
@@ -253,6 +272,10 @@ def city_page(c, i):
     keys = (D.BLOG_LINKS.get(c["slug"], []) + D.BLOG_GENERAL)[:2]
     blog = "".join(f'<li><a href="{e(D.BLOG_POSTS[k][1])}?utm_source=route66pickleballtour.com&amp;utm_medium=city_guide&amp;utm_campaign=blog_link" '
                    f'data-ad="blog-{c["slug"]}">{e(D.BLOG_POSTS[k][0])}</a></li>' for k in keys)
+    play = f'<div class="play-note"><h2>Pickleball on this stop</h2><p>{e(seo["pickleball"])}</p></div>' if seo.get("pickleball") else ""
+    faqs = seo.get("faq", [])
+    faq_html = ("<div class=\"city-faq\"><h2>Questions</h2>" + "".join(
+        f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faqs) + "</div>") if faqs else ""
     blog = f'<div class="from-blog"><h2>From the blog</h2><ul>{blog}</ul><p><a href="https://pickle.tours/blog/">More Postcards from the Kitchen</a></p></div>' if blog else ""
     slots = ""
     for k in ("hotel", "neighborhood", "landmark"):  # Photo boxes filled 5 Dec 2026 (Mike); data in tools/guide_photos.json
@@ -289,8 +312,10 @@ def city_page(c, i):
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
     <div class="photos">{slots}</div>
+    {play}
 {sections}
     <div class="tips"><h2>Good to know</h2><ul>{tips}</ul></div>
+    {faq_html}
     {blog}
     <p class="checked">Picks checked {D.CHECKED}. Hours change, so call ahead or ask the front desk. Dinner and drinks are on you; breakfast and lunch are on the tour.</p>
     {pager}
@@ -300,6 +325,9 @@ def city_page(c, i):
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), (c["name"], path)]),
           {"@context": "https://schema.org", "@type": "WebPage", "url": SITE + path, "name": c["title"],
            "about": {"@type": "City", "name": f"{c['name']}, {c['state']}"}, "publisher": ORG}]
+    if faqs:
+        ld.append({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]})
     return path, page(path, c["title"], c["desc"], body, ld, fonts=fam)
 
 

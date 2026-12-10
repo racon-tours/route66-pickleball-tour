@@ -293,7 +293,7 @@ FAQ = [
     ("What level do I need to be?", "Beginner to 4.0+. There's no rating gate and no minimum. We ask for your DUPR (or your best guess) when you book, but it doesn't set your seed: the directors seed the bracket from watching everyone play at the Day 2 session."),
     ("Do I need to bring a partner?", "No. Come alone and the draw deals you in. Come as a pair and the doubles bracket is yours together, start to finish. Blind doubles mixes everyone up either way."),
     ("Do I have to play every session?", "Never. Play is always optional, and you decide when to sit one out. Every session is a morning session, so afternoons belong to the road either way."),
-    ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions with local pros along the way, and three sessions at each of the two resorts. See the <a href=\"/westbound\">westbound</a> and <a href=\"/eastbound\">eastbound</a> day-by-day pages."),
+    ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions with local pros along the way, and three sessions at each of the two resorts. See the <a href=\"/itinerary#westbound\">westbound</a> and <a href=\"/itinerary#eastbound\">eastbound</a> day-by-day pages."),
     ("What about altitude?", "We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop, not a court stop. Albuquerque sits at about 5,300 feet, so that session is a shorter 90-minute block."),
     ("What happens if I'm knocked out of the bracket?", "You keep playing. Every session has clinics with local pros and rec play, and nobody's tour ends in elimination."),
   ]),
@@ -338,3 +338,135 @@ BLOG_LINKS = {
     "la-quinta": ["hotels"], "santa-monica": ["hotels"],
 }
 BLOG_GENERAL = ["breakfast", "social"]
+
+
+# SEO pass (Mike approved titles, descriptions and the Chicago pattern, 9 Dec 2026).
+# Per city: Google title, description, new opening line, a "Route 66 here" section (picks moved out of other
+# sections are listed in "drop"), a pickleball note, and three questions rendered with FAQ markup.
+SEO = {
+  "chicago": {
+    "title": "Route 66 in Chicago: The BEGIN Sign & Where to Stay",
+    "desc": "Route 66 starts on Adams Street in Chicago. Where the tour stays, the BEGIN sign three minutes away, and where to eat near Millennium Park.",
+    "intro": "Route 66 starts here, three minutes' walk from your hotel. The Chicago Athletic Association faces Millennium Park across Michigan Avenue, with Cloud Gate right outside your front door and the Art Institute next door to it. Everything below is walkable, and the hotel itself could fill your whole evening.",
+    "route66": [
+      ("The BEGIN sign", "Adams St. at Michigan Ave. — 3 minutes on foot", "Where the whole road starts. We take the group photo here together."),
+      ("The END sign", "Jackson Blvd. at Michigan Ave. — 4 minutes on foot", "The old road ends one block south, because the two directions ran on one-way streets. Eastbound guests finish the tour here."),
+      ("Lou Mitchell's", "565 W. Jackson Blvd. — about 20 minutes on foot", "The diner calls itself the first stop on Route 66 and has served breakfast since 1923. Worth a morning if you fly in early."),
+    ],
+    "drop": ["The Route 66 BEGIN sign"],
+    "pickleball": "There are no courts in Chicago itself. Westbound, the first session is on indoor courts on the way out of town the next morning: an easy, social two hours where everyone plays everyone, and where the tour directors watch and set the brackets. Eastbound, Chicago is the finish line: the Farewell Happy Hour, the awards and one last night in the city.",
+    "faq": [
+      ("Where does Route 66 start in Chicago?", "At Adams Street and Michigan Avenue, across from the Art Institute, where the BEGIN sign stands. The old road's end point is one block south on Jackson Boulevard."),
+      ("Does the Route 66 Pickleball Tour start in Chicago?", "Westbound departures start in Chicago with the Kickoff Reception at the Chicago Athletic Association. Eastbound departures finish here with the Farewell Happy Hour."),
+      ("Which airport should I fly into?", "O'Hare or Midway. Both connect to the Loop by the L train, though a cab or rideshare is easier with luggage."),
+    ],
+  },
+  "st-louis": {
+    "title": "St. Louis on Route 66: Central West End & Chase Park Plaza",
+    "desc": "Our St. Louis night on Route 66: the Chase Park Plaza in the Central West End, with dinner, drinks and Forest Park a short stroll away.",
+    "intro": "Route 66 crossed the Mississippi at St. Louis, and our night here is in the Central West End, the city's most walkable dining district. It's also our home neighborhood: Mike and Trina live a few blocks away, and Forest Park, one of the largest city parks in the country, is across the street.",
+    "route66": [
+      ("Ted Drewes Frozen Custard", "6726 Chippewa St. — about 15 minutes by car", "A Route 66 institution since 1941. Order a concrete, so thick they hand it to you upside down."),
+      ("Chain of Rocks Bridge", "North of the city — about 25 minutes by car", "Route 66's old Mississippi crossing, with a famous 22-degree bend midstream. It's a walking and cycling bridge now."),
+    ],
+    "drop_section": "A Route 66 detour",
+    "pickleball": "Both directions play a morning session in the St. Louis area before the road: westbound on the morning you leave for Missouri and the Ozarks, eastbound on the last morning before Chicago.",
+    "faq": [
+      ("Where does the Route 66 Pickleball Tour stay in St. Louis?", "The Royal Sonesta Chase Park Plaza, a 1920s landmark on Kingshighway in the Central West End, across the street from Forest Park."),
+      ("Is the Central West End walkable at night?", "Yes. It's the city's most walkable dining neighborhood, and the restaurants on this page are all a few minutes on foot from the hotel."),
+      ("Did Route 66 go through St. Louis?", "Yes. Route 66 crossed the Mississippi into St. Louis and ran through the city on its way southwest. Ted Drewes on Chippewa Street sits on one of its old alignments."),
+    ],
+  },
+  "grand-lake": {
+    "title": "Shangri-La Resort, Grand Lake: Pickleball Near Route 66",
+    "desc": "Two nights at Shangri-La Resort on Grand Lake, Oklahoma, just off Route 66: dedicated pickleball courts, lakeside bars, the spa and dinner.",
+    "intro": "Shangri-La Resort sits on Grand Lake in northeast Oklahoma, a short drive off Route 66. It's the first of the tour's two resort stays and the place to unpack properly. Everything is on the property, so there's nowhere you need to be after the morning session except the pool, the lake or the bar.",
+    "route66": [
+      ("The Blue Whale of Catoosa", "Catoosa, Oklahoma — on the drive", "A smiling 80-foot whale built in the early 1970s, and one of the road's most photographed stops."),
+      ("Gary's Gay Parita", "Ash Grove, Missouri — on the drive", "A restored 1930s Sinclair station on the Missouri stretch of the old road."),
+    ],
+    "pickleball": "Three sessions over two nights on the resort's own courts. Westbound, this is where the bracket opens. Eastbound, it's where the finals are played, and the morning you leave is Challenge Day: one last game against whoever you choose.",
+    "faq": [
+      ("Is Shangri-La Resort on Route 66?", "Just off it. The resort is on Monkey Island on Grand Lake, near Afton, Oklahoma, a short drive from the old road."),
+      ("Does Shangri-La Resort have pickleball courts?", "Yes. The resort's Anchor Activity Park has dedicated courts, and the tour plays three sessions there on each departure."),
+      ("How long does the tour stay at Grand Lake?", "Two nights in each direction: westbound Days 3–4 and eastbound Days 7–8."),
+    ],
+  },
+  "amarillo": {
+    "title": "Amarillo on Route 66: Cadillac Ranch, The Barfield & Dinner",
+    "desc": "Cadillac Ranch at golden hour, then our Amarillo night at The Barfield on Polk Street: patios, a speakeasy and dinner a short walk from the hotel.",
+    "intro": "Amarillo is Cadillac Ranch and Route 66's Sixth Street, and you'll arrive with spray paint on your hands. Polk Street, downtown's dining strip, starts at the hotel's front door, and on a calm evening its patios are the best seats in the Panhandle.",
+    "route66": [
+      ("Cadillac Ranch", "West of town on I-40 — on the drive", "Ten Cadillacs nose-down in a wheat field since 1974. Bring nothing; we'll hand you the spray paint."),
+    ],
+    "route66_from": "Route 66's Sixth Street",
+    "pickleball": "Both directions play a morning session in Amarillo before getting back on the road: westbound on the way to New Mexico, eastbound on the way to Oklahoma and Grand Lake.",
+    "faq": [
+      ("Where is Cadillac Ranch?", "On the west side of Amarillo along I-40. The tour stops there on the drive into town, and spray-painting the cars is encouraged."),
+      ("Where does the Route 66 Pickleball Tour stay in Amarillo?", "The Barfield, a restored 1920s downtown tower on Polk Street with a steakhouse and a speakeasy inside."),
+      ("Is Route 66 in Amarillo?", "Yes. The old road ran through town along Sixth Street, now the Route 66–Sixth Street Historic District, about 10 minutes from the hotel by car."),
+    ],
+  },
+  "albuquerque": {
+    "title": "Albuquerque on Route 66: Central Avenue & Hotel Parq Central",
+    "desc": "Route 66 runs right through Albuquerque on Central Avenue. Our night at Hotel Parq Central, plus green chile, EDo dining and Old Town.",
+    "intro": "In Albuquerque, Route 66 is Central Avenue, and it runs right past the hotel's front door. You're on the edge of EDo, East Downtown, a neighborhood of brick Victorians and good restaurants. Tonight's one question is the state question: red or green? (Say \"Christmas\" and you get both.)",
+    "route66": [
+      ("Central Avenue", "Out the front door", "The city's stretch of Route 66, still lined with old motor-court neon in places."),
+      ("Nob Hill", "Central Ave. east of the university — about 5 minutes by car", "Shops, bars and restored neon along the 66 strip, best after dark."),
+    ],
+    "pickleball": "Both directions play a morning session in Albuquerque. At about 5,300 feet it's a shorter 90-minute block, and we keep water and electrolytes on hand.",
+    "faq": [
+      ("Is Hotel Parq Central on Route 66?", "Yes. It's at 806 Central Avenue SE, and Central Avenue is Albuquerque's stretch of Route 66."),
+      ("What is Hotel Parq Central?", "A 1926 railway hospital restored as a boutique hotel, with a rooftop bar, the Apothecary Lounge, looking toward the Sandia Mountains."),
+      ("Does the altitude in Albuquerque affect pickleball?", "A little. The city sits at about 5,300 feet, so the Albuquerque session is a 90-minute block instead of two hours."),
+    ],
+  },
+  "flagstaff": {
+    "title": "Flagstaff on Route 66: Downtown, Breweries & Little America",
+    "desc": "Flagstaff on Route 66: our night at Little America, downtown breweries along the old road, and Lowell Observatory's dark skies.",
+    "intro": "Route 66 runs right through downtown Flagstaff, beside the railroad tracks. At 7,000 feet it's the highest town on the old road and our one night off the courts. Downtown is a short ride away: old brick, a dozen breweries and the Mother Road in the middle of it all.",
+    "route66": [
+      ("Route 66 downtown", "Along the railroad tracks — about 10 minutes by car", "The old road runs right through the historic district, between the brick storefronts and the trains."),
+      ("The Flagstaff Visitor Center", "1 E. Route 66, in the old train depot", "In the 1926 Santa Fe depot, right on Route 66, with maps and Route 66 history."),
+    ],
+    "pickleball": "None, on purpose. We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop: the pines, the breweries and the stars.",
+    "faq": [
+      ("Does the Route 66 Pickleball Tour play pickleball in Flagstaff?", "No. At 7,000 feet it's too high for us to schedule play, so Flagstaff is our one night off the courts."),
+      ("Where does the tour stay in Flagstaff?", "Little America Flagstaff, a hotel on its own forested grounds a short drive from downtown."),
+      ("Is Flagstaff on Route 66?", "Yes. The old road runs through downtown Flagstaff alongside the railroad, and the visitor center is in the 1926 train depot right on it."),
+    ],
+  },
+  "la-quinta": {
+    "title": "La Quinta Resort & Club: Pickleball in the Coachella Valley",
+    "desc": "Two nights at La Quinta Resort & Club: pickleball under the lights, more than 40 pools, the spa and Old Town La Quinta in the Coachella Valley.",
+    "intro": "La Quinta Resort & Club, in the Coachella Valley near Palm Springs, is the tour's second resort stay and the one people talk about afterwards. Casitas among the palms, a pool around every corner and, for the finals, pickleball under the lights against the mountains.",
+    "route66": [
+      ("Arizona Route 66 Museum", "Kingman, Arizona — on the drive", "The old road's history in Arizona, in Kingman's 1907 powerhouse."),
+      ("Angel Delgadillo's barbershop", "Seligman, Arizona — on the drive", "The barber who started the movement to save Route 66, and the gift shop that keeps the story going."),
+    ],
+    "route66_head": "Route 66 on the way",
+    "pickleball": "Three sessions over two nights on the resort's courts. Eastbound, this is where the bracket opens. Westbound, it's where the finals are played, at golden hour and under the lights.",
+    "faq": [
+      ("Does La Quinta Resort & Club have pickleball courts?", "Yes, including lit courts. The tour plays three sessions there on each departure, and the westbound finals are played under the lights."),
+      ("Is La Quinta on Route 66?", "No. It's in the Coachella Valley, south of the old road, and it's one of the tour's two resort stays. The Route 66 towns of Kingman and Seligman are on the drive."),
+      ("How long does the tour stay at La Quinta?", "Two nights in each direction: westbound Days 8–9 and eastbound Days 2–3. The April eastbound departure stays at Omni Rancho Las Palmas nearby."),
+    ],
+  },
+  "santa-monica": {
+    "title": "Santa Monica: Route 66's End of the Trail & Where to Stay",
+    "desc": "Route 66 ends at the Santa Monica Pier. Our nights at The Georgian and The Eden, the End of the Trail sign, and where to eat by the beach.",
+    "intro": "Route 66 ends at the Santa Monica Pier, a short walk from both hotels. The Georgian and The Eden sit a block apart on Ocean Avenue, above the beach. Everything here is on foot.",
+    "route66": [
+      ("The End of the Trail sign", "On the Santa Monica Pier — a short walk", "Route 66's sign at the edge of the Pacific, and the tour's bookend photo."),
+      ("Lincoln Blvd. at Olympic Blvd.", "About 15 minutes on foot", "Where the highway officially ended from 1936. Nothing to see but the corner itself, which is the point."),
+    ],
+    "drop": ["The End of the Trail sign"],
+    "pickleball": "Westbound, the last session is the farewell session before the drive to the coast. Eastbound, the first session is the next morning in Los Angeles on the way to the desert, where the tour directors watch everyone play and set the brackets.",
+    "faq": [
+      ("Where does Route 66 end?", "At the Santa Monica Pier, where the End of the Trail sign stands. The highway's official end, from 1936, was a few blocks inland at Lincoln and Olympic Boulevards."),
+      ("Where does the Route 66 Pickleball Tour stay in Santa Monica?", "Westbound guests spend their last night at The Georgian; eastbound guests start at The Eden. Both are on Ocean Avenue, a short walk from the pier."),
+      ("Which airport should I use?", "LAX, about 30 minutes away by car and more at rush hour."),
+    ],
+  },
+}
