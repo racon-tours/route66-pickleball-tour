@@ -1,8 +1,7 @@
 import type { Config } from "@netlify/functions";
 
 /**
- * Footer contact form on pickle.tours, and the travel advisor contact form on pickle.tours/advisors
- * (form=advisor, optional agency + phone). Served there at /api/contact by a 200 rewrite.
+ * Footer contact form on pickle.tours (served there at /api/contact by a 200 rewrite).
  * Checks Cloudflare Turnstile, then emails the note to hello@pickle.tours via Resend,
  * with Reply-To set to the sender. hello@ also feeds the Customer Support Trello board.
  *
@@ -58,9 +57,6 @@ export default async (req: Request) => {
     return reply(req, false, "The form is down for a moment. Please email hello@pickle.tours.");
   }
   const page = s("page", 200);
-  const advisor = s("form", 20) === "advisor";
-  const agency = s("agency", 200), phone = s("phone", 40);
-  const extra = [agency && `Agency: ${agency}`, phone && `Phone: ${phone}`].filter(Boolean).join("\n");
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },
@@ -68,8 +64,8 @@ export default async (req: Request) => {
       from: "Pickle Dot Tours website <noreply@pickle.tours>",
       to: [Netlify.env.get("CONTACT_TO") || "hello@pickle.tours"],
       reply_to: `${name} <${email}>`,
-      subject: advisor ? `Travel advisor note from ${name}${agency ? ` (${agency})` : ""}` : `Website note from ${name}`,
-      text: `${message}\n\n— ${name} <${email}>${extra ? `\n${extra}` : ""}\nSent from the ${advisor ? "travel advisor" : "footer"} form on pickle.tours${page}\n`,
+      subject: `Website note from ${name}`,
+      text: `${message}\n\n— ${name} <${email}>\nSent from the footer form on pickle.tours${page}\n`,
     }),
   }).catch(() => null);
   if (!r || !r.ok) {

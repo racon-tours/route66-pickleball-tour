@@ -26,11 +26,9 @@ Local check: `netlify dev` (needs the env vars above in `.env` or `netlify env:i
 ## Phase 2 (booking)
 Replace the waitlist section CTA with the Bokun booking widget embed; everything else stays.
 
-## Travel advisor contact
-Advisor registration was retired on 10 Dec 2026 (Mike): https://pickle.tours/advisors is now a plain contact form.
-It posts to `/api/contact` (`netlify/functions/contact.mts`) with `form=advisor`; the note is emailed to
-hello@pickle.tours with the advisor's agency and phone if given. Nothing else runs: no MailerLite, Trello card,
-saved record or portal login. `netlify/functions/advisor-signup.mts` is no longer used by any page.
+## Travel advisors
+The advisor page and registration were retired on 10 Dec 2026 (Mike). Advisors reach us by email;
+https://pickle.tours/advisors now redirects to https://pickle.tours/contact. The advisor-signup function was removed.
 
 ## Club affiliate links
 Pickleball clubs refer members with a code (`<CLUB>500`, e.g. `ABQE500`; never "MEMBER", never "FAM", which travel advisors read as a familiarization trip).
