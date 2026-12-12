@@ -157,7 +157,13 @@ EXTRA_CSS = """
     font-family:'Passion One','Arial Black',sans-serif;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
   .gsteps strong{color:var(--blue)}
   .gnote{font-size:.95rem;opacity:.85}
-  .sub-hero .fine{font-size:.95rem;color:var(--cream);opacity:.85;max-width:46rem}
+  .guide .wrap.glayout{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(28px,3.5vw,56px);align-items:start}
+  .gblock{position:sticky;top:24px;background:url(/assets/kimp/paper-plain.webp) center/cover;border:3px solid var(--blue);border-radius:24px;padding:22px 22px 16px;box-shadow:0 10px 24px rgba(120,70,20,.25)}
+  .gblock h2{font-size:clamp(1.5rem,1.9vw,1.9rem);margin:0 0 .4rem}
+  .gblock .gblock-lede{font-weight:700;color:var(--blue);margin:0 0 1rem}
+  .gblock .gform .field{margin-bottom:.7rem}
+  .gblock .gnote{font-size:.85rem;margin:.8rem 0 0}
+  @media(max-width:960px){.guide .wrap.glayout{grid-template-columns:1fr}.gblock{position:static}}
   .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
   .booked h2{color:var(--green);font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 .3rem}
   .gform-card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:24px;padding:clamp(22px,3vw,40px);box-shadow:0 10px 24px rgba(120,70,20,.25);margin:1.6rem 0 2.4rem}
@@ -567,13 +573,8 @@ GROUPS_JS = """<script>
       if(!f.checkValidity()){f.reportValidity();msg.textContent="Please fill in the fields marked as needed.";return;}
       var kind=f.getAttribute("data-kind"),lines;
       if(kind==="block"){
-        var deps=[].slice.call(f.querySelectorAll("input[name=dep]:checked")).map(function(c){return "  - "+c.value+": "+c.getAttribute("data-label");});
-        if(!deps.length){msg.textContent="Please pick at least one departure.";return;}
-        lines=["BLOCK QUOTE REQUEST","","Organization: "+v(f,"org"),"Phone: "+v(f,"phone"),
-          "Seats: "+v(f,"seats")+(v(f,"companions")?" (of which "+v(f,"companions")+" non-playing companions)":""),
-          "Departures:"].concat(deps).concat([
-          "Split across the departures picked: "+(f.elements["split"].checked?"yes":"no"),
-          "Notes: "+(v(f,"notes")||"none")]);
+        lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Seats: "+v(f,"seats"),
+          "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
         lines=["NEW GROUP LEADER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),
           "Friends expected: "+(v(f,"size")||"not sure yet"),"Who they'll invite: "+(v(f,"group")||"not given")];
@@ -587,7 +588,7 @@ GROUPS_JS = """<script>
       fetch(f.action,{method:"POST",body:fd,headers:{Accept:"application/json"}})
         .then(function(r){return r.json().catch(function(){return {ok:false};});})
         .then(function(d){
-          if(d.ok){f.reset();msg.textContent=kind==="block"?"Thanks, your request is in. We'll reply by email with your quote.":"Thanks, you're in. We'll email you your group page and share post.";
+          if(d.ok){f.reset();msg.textContent=kind==="block"?"Thanks, your note is in. We'll be in touch by email.":"Thanks, you're in. We'll email you your group page and share post.";
             try{(window.dataLayer=window.dataLayer||[]).push({event:"generate_lead",lead_source:kind==="block"?"group_block":"group_leader"});}catch(_){}}
           else{msg.textContent=d.error||"That didn't go through. Please email hello@pickle.tours instead.";}
           if(window.turnstile)try{turnstile.reset(f.querySelector(".cf-turnstile"));}catch(_){}
@@ -609,20 +610,18 @@ def groups_page():
     desc = "Bring your friends, club or community on the Route 66 Pickleball Tour. Group leaders ride for as little as $500, and clubs can ask for a block of seats on one or more 2027 departures."
     dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
-    col = lambda d: "".join(f'<label><input type="checkbox" name="dep" value="{c}" data-label="{a} to {b}, 2027 ({dir_name(c)})"> {a} to {b}</label>'
-                            for c, a, b in DEPARTURES if c.endswith(d))
     body = f"""<header class="sub-hero">
   <div class="wrap">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
     <h1>Lead a group on Route 66, and ride for as little as $500.</h1>
-    <p class="lede">Bring your friends, your club or your community. Your group books at the group price, and every friend who books takes $500 off your own balance.</p>
-    <p class="fine">$500 for each friend&rsquo;s booking that&rsquo;s still in place 75 days before departure, up to your full balance. Credits aren&rsquo;t paid out as cash.</p>
-    <p><a class="btn optic" href="#start">Start my group</a> <a class="btn clay" href="#block">Get a block quote</a></p>
+    <p class="lede">Bring your friends. Every friend who books takes $500 off your own balance.</p>
+    <p><a class="btn optic" href="#start">Start my group</a></p>
   </div>
 </header>
 <section class="guide">
-  <div class="wrap">
+  <div class="wrap glayout">
+  <div class="gmain">
     <span class="script">It&rsquo;s as easy as posting to your socials</span>
     <h2>How leading a group works.</h2>
     <ol class="gsteps">
@@ -661,42 +660,27 @@ def groups_page():
       </form>
     </div>
 
-    <h2 id="block">A block of seats for your club or community.</h2>
-    <p>Planning for a set number of people? We sell blocks of seats on one departure, or spread across several, for one bundled price: half when you accept the quote and half 60 days before departure. Each departure carries 32 players.</p>
-    <p class="gnote">Every block is priced on its own. Block pricing doesn&rsquo;t combine with <a href="https://pickle.tours/clubs">club member pricing</a>, the group program or any other offer. Block seats are for your own members and guests: they can&rsquo;t be advertised, promoted, or resold at a profit.</p>
-
-    <div class="gform-card" id="block-quote">
-      <h2>Get a block quote</h2>
-      <form class="gform" data-kind="block" method="POST" action="/api/contact" novalidate>
-        <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="grid">
-          <div class="field"><label for="b-nm">Your name</label><input id="b-nm" name="name" autocomplete="name" maxlength="120" required></div>
-          <div class="field"><label for="b-or">Club or organization</label><input id="b-or" name="org" autocomplete="organization" maxlength="160" required></div>
-        </div>
-        <div class="grid">
-          <div class="field"><label for="b-em">Email</label><input id="b-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
-          <div class="field"><label for="b-ph">Phone</label><input id="b-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
-        </div>
-        <div class="grid">
-          <div class="field"><label for="b-st">Seats in your block</label><input id="b-st" name="seats" type="number" min="2" max="200" inputmode="numeric" required></div>
-          <div class="field"><label for="b-cp">Non-playing companions <span class="opt">(of those seats)</span></label><input id="b-cp" name="companions" type="number" min="0" max="200" inputmode="numeric" placeholder="0"></div>
-        </div>
-        <fieldset>
-          <legend>Which departures? <span class="opt">(pick one or more)</span></legend>
-          <div class="depcols">
-            <div><h3>Westbound<span>Chicago to Santa Monica</span></h3>{col("W")}</div>
-            <div><h3>Eastbound<span>Santa Monica to Chicago</span></h3>{col("E")}</div>
-          </div>
-        </fieldset>
-        <label class="check"><input type="checkbox" name="split" value="yes"><span>We&rsquo;d split the block across the departures we picked.</span></label>
-        <div class="field"><label for="b-nt">Anything else <span class="opt">(optional)</span></label><textarea id="b-nt" name="notes" rows="3" maxlength="2000" placeholder="Rooming, timing, who's in the group"></textarea></div>
-        {TURNSTILE}
-        <button type="submit">Request a block quote</button>
-        <p role="status" aria-live="polite"></p>
-      </form>
-    </div>
-
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
+  </div>
+
+  <aside class="gblock" id="block">
+    <h2>Just want to purchase a block of seats for your group?</h2>
+    <p class="gblock-lede">Bundled prices available for groups of 8 or more, with every seat $1,000 off the full price.</p>
+    <form class="gform" data-kind="block" method="POST" action="/api/contact" novalidate>
+      <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><label for="b-nm">Your name</label><input id="b-nm" name="name" autocomplete="name" maxlength="120" required></div>
+      <div class="field"><label for="b-em">Email</label><input id="b-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      <div class="field"><label for="b-ph">Phone</label><input id="b-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+      <div class="field"><label for="b-st">Seats</label><input id="b-st" name="seats" type="number" min="8" max="200" inputmode="numeric" placeholder="8 or more" required></div>
+      <div class="field"><label for="b-dp">Departure</label>
+        <select id="b-dp" name="departure" required><option value="">Choose one</option><option value="several">More than one (tell us below)</option>{opts}</select></div>
+      <div class="field"><label for="b-nt">Anything else <span class="opt">(optional)</span></label><textarea id="b-nt" name="notes" rows="2" maxlength="2000"></textarea></div>
+      {TURNSTILE}
+      <button type="submit">Contact us about a block</button>
+      <p role="status" aria-live="polite"></p>
+    </form>
+    <p class="gnote">Paid half when you confirm your block and half 60 days before departure. Block pricing doesn&rsquo;t combine with club pricing or other offers, and block seats can&rsquo;t be advertised, promoted or resold at a profit.</p>
+  </aside>
   </div>
 </section>
 {GROUPS_JS}
