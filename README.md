@@ -57,6 +57,20 @@ Env vars: `CLUB_ADMIN_KEY_SHA256` (comma-separated fingerprints of the keys in `
 `CLUB_REGISTRATION_OPEN=true` to open sign-up in production (leave unset until the agreement is final),
 optional `CLUB_DISCOUNT_TEXT` (default "$500 per player").
 
+## Group Leader pages (`/group/<slug>`)
+One page per Group Leader's group (Dec 2026; first one is the test group `joe-test`). The page names the
+$500-per-person discount and the group's one departure, but **never shows the code**: visitors enter their
+email, `POST /api/group-code` adds them to MailerLite group "GL Recruits" with fields `gl_code`, `gl_group`,
+`gl_page`, `gl_departure`, and the "GL Recruits" 3-email automation sends the code. The Tour Amigo widget on
+the page is limited to the group's departure (month filter plus a trim to the one date).
+
+- Groups and their codes live **only** in the Netlify env var `GL_GROUPS` (JSON, see `netlify/lib/groups.mts`).
+  Never put a code in this repo — every file here is publicly served.
+- Each code is a Tour Commercial Rule in Tour Amigo limited to the group's tour **and** departure date, with
+  Pickle Dot Tours ticked under Partners. Use a random 8-character code (no 0/O/1/I/L).
+- To add a group: create the Tour Amigo rule, add the group to `GL_GROUPS`, and share `/group/<slug>`.
+- Someone already in "GL Recruits" who asks again is not sent the series a second time.
+
 ## Info session page (`/info-session`)
 Built by `tools/build_pages.py` (`info_session_page()`). Top half: the Tuesday registration widget from
 pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past sessions from
