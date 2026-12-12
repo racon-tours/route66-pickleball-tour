@@ -593,7 +593,7 @@ GROUPS_JS = """<script>
           "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
-        lines=["NEW GROUP LEADER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),
+        lines=["NEW GROUP LEADER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),"Own seat booked: "+v(f,"booked"),
           "Friends expected: "+(v(f,"size")||"not sure yet"),"Who they'll invite: "+(v(f,"group")||"not given")];
       }
       var fd=new FormData();
@@ -624,15 +624,15 @@ TURNSTILE = '<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" d
 def groups_page():
     path = "/groups"
     title = "Lead a group on the Route 66 Pickleball Tour"
-    desc = "Bring your friends, club or community on the Route 66 Pickleball Tour. Group leaders ride for as little as $500, and clubs can ask for a block of seats on one or more 2027 departures."
+    desc = "Bring your friends, club or community on the Route 66 Pickleball Tour. Group leaders travel free once 12 seats are booked through their group page, and clubs can ask for a block of seats on one or more 2027 departures."
     dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
   <div class="wrap">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
-    <h1>Lead a group on Route 66, and ride for as little as $500.</h1>
-    <p class="lede">Bring your friends. Every friend who books takes $500 off your own balance.</p>
+    <h1>Lead a group on Route 66, and your own seat could be free.</h1>
+    <p class="lede">Bring your friends. Once 12 seats are booked through your group page, your seat is on us.</p>
     <p><a class="btn optic" href="#start">Start my group</a></p>
   </div>
 </header>
@@ -642,16 +642,17 @@ def groups_page():
     <span class="script">It&rsquo;s as easy as posting to your socials</span>
     <h2>How leading a group works.</h2>
     <ol class="gsteps">
-      <li><strong>Book your own seat.</strong> A $500 deposit holds it, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
-      <li><strong>Tell us you&rsquo;re leading a group</strong> with the short form below. We set up your own group page for your departure.</li>
-      <li><strong>Share it.</strong> Your page has a one-tap post for Facebook, text and email. Friends book through your page at the group price, with no code to remember.</li>
-      <li><strong>Watch your balance shrink.</strong> Each friend who books on your departure takes $500 off what you owe. A friend&rsquo;s booking counts 75 days before departure, the same day your own balance is due. Bring enough friends and your deposit is all you pay.</li>
+      <li><strong>Pick your departure.</strong> Tell us which departure you&rsquo;ll lead with the short form below. You can start before you&rsquo;ve booked your own seat.</li>
+      <li><strong>Get your group page.</strong> We set up your own page for that departure, with a one-tap post for Facebook, text and email.</li>
+      <li><strong>Share it.</strong> Friends book through your page at the group price, with no code to remember.</li>
+      <li><strong>Book your own seat.</strong> To travel, you book like any other guest, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
+      <li><strong>Earn your free seat.</strong> Once 12 paid seats are booked through your page on your departure, your own seat is free.</li>
     </ol>
-    <p class="gnote">Credits come off your own balance, up to the full balance. If you&rsquo;ve already paid in full, we refund the credit to your card, never more than you paid less $500. Credits aren&rsquo;t paid out as cash. If a friend cancels after their booking counts and gets a full refund, we charge back that $500 credit. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
+    <p class="gnote">A seat counts once its booking is paid in full by the balance date, 75 days before departure, and a booking for two guests counts as two seats. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. If a booking that counted is refunded in full and fewer than 12 seats are left, your seat&rsquo;s price goes back on your balance. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
 
     <div class="booked" id="booked">
       <h2>Already booked?</h2>
-      <p>You&rsquo;re one step from leading a group. Tell us which departure you&rsquo;re on, and we&rsquo;ll send you your group page and your share post.</p>
+      <p>You can lead a group on the departure you&rsquo;re booked on. Tell us which one, and we&rsquo;ll send you your group page and your share post.</p>
       <p><a class="btn" href="#start">Start my group</a></p>
     </div>
 
@@ -666,10 +667,14 @@ def groups_page():
         <div class="grid">
           <div class="field"><label for="l-ph">Phone</label><input id="l-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
           <div class="field"><label for="l-sz">Friends you expect <span class="opt">(a guess is fine)</span></label>
-            <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 3</option><option>4 to 7</option><option>8 to 15</option><option>16 or more</option></select></div>
+            <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 20</option><option>More than 20</option></select></div>
         </div>
-        <div class="field"><label for="l-dp">Your departure</label>
-          <select id="l-dp" name="departure" required><option value="">Choose one</option><option value="not booked">I haven&rsquo;t booked yet</option>{opts}</select></div>
+        <div class="grid">
+          <div class="field"><label for="l-dp">Departure you&rsquo;ll lead</label>
+            <select id="l-dp" name="departure" required><option value="">Choose one</option>{opts}</select></div>
+          <div class="field"><label for="l-bk">Booked your own seat?</label>
+            <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
+        </div>
         <div class="field"><label for="l-gr">Who you&rsquo;ll invite <span class="opt">(optional)</span></label><input id="l-gr" name="group" maxlength="200" placeholder="e.g. my Tuesday night league, our 55+ community"></div>
         {TURNSTILE}
         <button type="submit">Start my group</button>
