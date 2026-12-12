@@ -377,6 +377,12 @@
   .gblock .gblock-lede{font-weight:700;color:var(--blue);margin:0 0 1rem}
   .gblock .gform .field{margin-bottom:.7rem}
   .gblock .gnote{font-size:.85rem;margin:.8rem 0 0}
+  .gblock .rooms{border:0;padding:0;margin:0 0 .7rem;min-width:0}
+  .gblock .rooms legend{font-weight:700;padding:0;margin-bottom:.35rem}
+  .gblock .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .gblock .rgrid .field{margin:0}
+  .gblock .rgrid label{font-size:.8rem;line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end}
+  .gblock .rtotal{font-size:.85rem;margin:.4rem 0 0}
   @media(max-width:960px){.guide .wrap.glayout{grid-template-columns:1fr}.gblock{position:static}}
   .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
   .booked h2{color:var(--green);font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 .3rem}
@@ -484,7 +490,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <div class="field"><label for="b-nm">Your name</label><input id="b-nm" name="name" autocomplete="name" maxlength="120" required></div>
       <div class="field"><label for="b-em">Email</label><input id="b-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
       <div class="field"><label for="b-ph">Phone</label><input id="b-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
-      <div class="field"><label for="b-st">Seats</label><input id="b-st" name="seats" type="number" min="8" max="200" inputmode="numeric" placeholder="8 or more" required></div>
+      <fieldset class="rooms"><legend>Rooms needed</legend>
+        <div class="rgrid">
+          <div class="field"><label for="b-r1">Single rooms</label><input id="b-r1" name="rooms_single" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r2">Shared, one bed</label><input id="b-r2" name="rooms_onebed" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r3">Shared, two beds</label><input id="b-r3" name="rooms_twobeds" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <p class="rtotal" aria-live="polite">A single room is one guest, a shared room is two. Blocks start at 8 guests.</p>
+      </fieldset>
       <div class="field"><label for="b-dp">Departure</label>
         <select id="b-dp" name="departure" required><option value="">Choose one</option><option value="several">More than one (tell us below)</option><option value="2701W">Westbound: Mar 14 to Mar 24, 2027</option><option value="2701E">Eastbound: Mar 23 to Apr 2, 2027</option><option value="2702W">Westbound: Apr 12 to Apr 22, 2027</option><option value="2702E">Eastbound: Apr 21 to May 1, 2027</option><option value="2703W">Westbound: May 9 to May 19, 2027</option><option value="2703E">Eastbound: May 18 to May 28, 2027</option><option value="2704W">Westbound: Jun 6 to Jun 16, 2027</option><option value="2704E">Eastbound: Jun 15 to Jun 25, 2027</option><option value="2705W">Westbound: Jul 11 to Jul 21, 2027</option><option value="2705E">Eastbound: Jul 20 to Jul 30, 2027</option><option value="2706W">Westbound: Aug 8 to Aug 18, 2027</option><option value="2706E">Eastbound: Aug 17 to Aug 27, 2027</option><option value="2707W">Westbound: Sep 12 to Sep 22, 2027</option><option value="2707E">Eastbound: Sep 21 to Oct 1, 2027</option><option value="2708W">Westbound: Oct 3 to Oct 13, 2027</option><option value="2708E">Eastbound: Oct 12 to Oct 22, 2027</option></select></div>
       <div class="field"><label for="b-nt">Anything else <span class="opt">(optional)</span></label><textarea id="b-nt" name="notes" rows="2" maxlength="2000"></textarea></div>
@@ -502,6 +515,14 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 (function(){
   function v(f,n){var e=f.elements[n];return e?String(e.value||"").trim():"";}
   function depLabel(f){var s=f.elements["departure"];return s&&s.selectedIndex>0?s.options[s.selectedIndex].text:"";}
+  function n(f,k){var x=parseInt(v(f,k),10);return isNaN(x)||x<0?0:x;}
+  function rooms(f){var a=n(f,"rooms_single"),b=n(f,"rooms_onebed"),c=n(f,"rooms_twobeds");return {s:a,o:b,t:c,guests:a+2*b+2*c};}
+  document.querySelectorAll("form.gform[data-kind=block]").forEach(function(f){
+    var out=f.querySelector(".rtotal"),base=out.textContent;
+    f.addEventListener("input",function(){var r=rooms(f);
+      out.textContent=r.s+r.o+r.t?("That's "+r.guests+" guest"+(r.guests===1?"":"s")+(r.guests<8?". Blocks start at 8.":".")):base;});
+    f.addEventListener("reset",function(){out.textContent=base;});
+  });
   window.pdtGroupCheckFailed=function(){document.querySelectorAll("form.gform [role=status]").forEach(function(m){
     m.textContent="The quick check didn't load. Please email hello@pickle.tours or call 1-888-774-DINK instead.";});};
   document.querySelectorAll("form.gform").forEach(function(f){
@@ -511,7 +532,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       if(!f.checkValidity()){f.reportValidity();msg.textContent="Please fill in the fields marked as needed.";return;}
       var kind=f.getAttribute("data-kind"),lines;
       if(kind==="block"){
-        lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Seats: "+v(f,"seats"),
+        var r=rooms(f);
+        if(r.guests<8){msg.textContent="Blocks start at 8 guests. Please add rooms so the total is 8 or more.";return;}
+        lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Single rooms: "+r.s,"Shared rooms, one bed: "+r.o,
+          "Shared rooms, two beds: "+r.t,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
         lines=["NEW GROUP LEADER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),
