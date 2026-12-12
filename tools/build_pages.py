@@ -167,7 +167,7 @@ EXTRA_CSS = """
   .gblock .rooms legend{font-weight:700;padding:0;margin-bottom:.35rem}
   .gblock .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
   .gblock .rgrid .field{margin:0}
-  .gblock .rgrid label{font-size:.8rem;line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end}
+  .gblock .rgrid label{font-size:.8rem;line-height:1.2;min-height:3.6em;display:flex;align-items:flex-end}
   .gblock .rtotal{font-size:.85rem;margin:.4rem 0 0}
   @media(max-width:960px){.guide .wrap.glayout{grid-template-columns:1fr}.gblock{position:static}}
   .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
@@ -571,11 +571,11 @@ GROUPS_JS = """<script>
   function v(f,n){var e=f.elements[n];return e?String(e.value||"").trim():"";}
   function depLabel(f){var s=f.elements["departure"];return s&&s.selectedIndex>0?s.options[s.selectedIndex].text:"";}
   function n(f,k){var x=parseInt(v(f,k),10);return isNaN(x)||x<0?0:x;}
-  function rooms(f){var a=n(f,"rooms_single"),b=n(f,"rooms_onebed"),c=n(f,"rooms_twobeds");return {s:a,o:b,t:c,guests:a+2*b+2*c};}
+  function rooms(f){var a=n(f,"rooms_two"),b=n(f,"rooms_one"),c=n(f,"rooms_companion");return {t:a,o:b,c:c,guests:2*a+b+2*c};}
   document.querySelectorAll("form.gform[data-kind=block]").forEach(function(f){
     var out=f.querySelector(".rtotal"),base=out.textContent;
     f.addEventListener("input",function(){var r=rooms(f);
-      out.textContent=r.s+r.o+r.t?("That's "+r.guests+" guest"+(r.guests===1?"":"s")+(r.guests<8?". Blocks start at 8.":".")):base;});
+      out.textContent=r.t+r.o+r.c?("That's "+r.guests+" guest"+(r.guests===1?"":"s")+(r.guests<8?". Blocks start at 8.":".")):base;});
     f.addEventListener("reset",function(){out.textContent=base;});
   });
   window.pdtGroupCheckFailed=function(){document.querySelectorAll("form.gform [role=status]").forEach(function(m){
@@ -589,8 +589,8 @@ GROUPS_JS = """<script>
       if(kind==="block"){
         var r=rooms(f);
         if(r.guests<8){msg.textContent="Blocks start at 8 guests. Please add rooms so the total is 8 or more.";return;}
-        lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Single rooms: "+r.s,"Shared rooms, one bed: "+r.o,
-          "Shared rooms, two beds: "+r.t,"Total guests: "+r.guests,
+        lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Rooms for two players: "+r.t,"Rooms for one player: "+r.o,
+          "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
         lines=["NEW GROUP LEADER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),
@@ -690,11 +690,11 @@ def groups_page():
       <div class="field"><label for="b-ph">Phone</label><input id="b-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
       <fieldset class="rooms"><legend>Rooms needed</legend>
         <div class="rgrid">
-          <div class="field"><label for="b-r1">Single rooms</label><input id="b-r1" name="rooms_single" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
-          <div class="field"><label for="b-r2">Shared, one bed</label><input id="b-r2" name="rooms_onebed" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
-          <div class="field"><label for="b-r3">Shared, two beds</label><input id="b-r3" name="rooms_twobeds" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r1">Two players</label><input id="b-r1" name="rooms_two" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r2">One player</label><input id="b-r2" name="rooms_one" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r3">One player plus companion</label><input id="b-r3" name="rooms_companion" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
         </div>
-        <p class="rtotal" aria-live="polite">A single room is one guest, a shared room is two. Blocks start at 8 guests.</p>
+        <p class="rtotal" aria-live="polite">Enter how many rooms of each type. Blocks start at 8 guests.</p>
       </fieldset>
       <div class="field"><label for="b-dp">Departure</label>
         <select id="b-dp" name="departure" required><option value="">Choose one</option><option value="several">More than one (tell us below)</option>{opts}</select></div>
