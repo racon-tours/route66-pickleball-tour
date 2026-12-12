@@ -150,7 +150,7 @@ EXTRA_CSS = """
   .rec-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.3rem;border:2px solid var(--tan);border-radius:20px}
   .rec-list .when{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem}
   .rec-list .len{display:block;font-size:.95rem;opacity:.75}
-  /* /groups: lead a group + block quotes (Mike, 12 Dec 2026) */
+  /* /groups: organize a group + block quotes (Mike, 12 Dec 2026) */
   .gsteps{counter-reset:s;list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:1rem}
   .gsteps li{counter-increment:s;position:relative;padding:1.2rem 1.4rem 1.2rem 4.6rem;background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;box-shadow:0 8px 18px rgba(120,70,20,.22)}
   .gsteps li::before{content:counter(s);position:absolute;left:1.2rem;top:1rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--red);color:var(--cream);
@@ -593,7 +593,7 @@ GROUPS_JS = """<script>
           "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
-        lines=["NEW GROUP LEADER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),"Own seat booked: "+v(f,"booked"),
+        lines=["NEW GROUP ORGANIZER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),"Own seat booked: "+v(f,"booked"),
           "Friends expected: "+(v(f,"size")||"not sure yet"),"Who they'll invite: "+(v(f,"group")||"not given")];
       }
       var fd=new FormData();
@@ -623,15 +623,15 @@ TURNSTILE = '<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" d
 
 def groups_page():
     path = "/groups"
-    title = "Lead a group on the Route 66 Pickleball Tour"
-    desc = "Bring your friends, club or community on the Route 66 Pickleball Tour. Group leaders travel free once 12 seats are booked through their group page, and clubs can ask for a block of seats on one or more 2027 departures."
+    title = "Organize a group on the Route 66 Pickleball Tour"
+    desc = "Bring your friends, club or community on the Route 66 Pickleball Tour. Group organizers travel free once 12 seats are booked through their group page, and clubs can ask for a block of seats on one or more 2027 departures."
     dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
   <div class="wrap">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
-    <h1>Lead a group on Route 66, and your own seat could be free.</h1>
+    <h1>Organize a group on Route 66, and your own seat could be free.</h1>
     <p class="lede">Bring your friends. Once 12 seats are booked through your group page, your seat is on us.</p>
     <p><a class="btn optic" href="#start">Start my group</a></p>
   </div>
@@ -640,9 +640,9 @@ def groups_page():
   <div class="wrap glayout">
   <div class="gmain">
     <span class="script">It&rsquo;s as easy as posting to your socials</span>
-    <h2>How leading a group works.</h2>
+    <h2>How organizing a group works.</h2>
     <ol class="gsteps">
-      <li><strong>Pick your departure.</strong> Tell us which departure you&rsquo;ll lead with the short form below. You can start before you&rsquo;ve booked your own seat.</li>
+      <li><strong>Pick your departure.</strong> Tell us which departure you&rsquo;re organizing for with the short form below. You can start before you&rsquo;ve booked your own seat.</li>
       <li><strong>Get your group page.</strong> We set up your own page for that departure, with a one-tap post for Facebook, text and email.</li>
       <li><strong>Share it.</strong> Friends book through your page at the group price, with no code to remember.</li>
       <li><strong>Book your own seat.</strong> To travel, you book like any other guest, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
@@ -652,7 +652,7 @@ def groups_page():
 
     <div class="booked" id="booked">
       <h2>Already booked?</h2>
-      <p>You can lead a group on the departure you&rsquo;re booked on. Tell us which one, and we&rsquo;ll send you your group page and your share post.</p>
+      <p>You can organize a group on the departure you&rsquo;re booked on. Tell us which one, and we&rsquo;ll send you your group page and your share post.</p>
       <p><a class="btn" href="#start">Start my group</a></p>
     </div>
 
@@ -670,7 +670,7 @@ def groups_page():
             <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 20</option><option>More than 20</option></select></div>
         </div>
         <div class="grid">
-          <div class="field"><label for="l-dp">Departure you&rsquo;ll lead</label>
+          <div class="field"><label for="l-dp">Your group&rsquo;s departure</label>
             <select id="l-dp" name="departure" required><option value="">Choose one</option>{opts}</select></div>
           <div class="field"><label for="l-bk">Booked your own seat?</label>
             <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
