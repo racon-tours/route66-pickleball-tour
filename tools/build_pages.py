@@ -157,6 +157,7 @@ EXTRA_CSS = """
     font-family:'Passion One','Arial Black',sans-serif;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
   .gsteps strong{color:var(--blue)}
   .gnote{font-size:.95rem;opacity:.85}
+  .sub-hero .fine{font-size:.95rem;color:var(--cream);opacity:.85;max-width:46rem}
   .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
   .booked h2{color:var(--green);font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 .3rem}
   .gform-card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:24px;padding:clamp(22px,3vw,40px);box-shadow:0 10px 24px rgba(120,70,20,.25);margin:1.6rem 0 2.4rem}
@@ -616,6 +617,7 @@ def groups_page():
     <span class="label">Bring your people</span>
     <h1>Lead a group on Route 66, and ride for as little as $500.</h1>
     <p class="lede">Bring your friends, your club or your community. Your group books at the group price, and every friend who books takes $500 off your own balance.</p>
+    <p class="fine">$500 for each friend&rsquo;s booking that&rsquo;s still in place 75 days before departure, up to your full balance. Credits aren&rsquo;t paid out as cash.</p>
     <p><a class="btn optic" href="#start">Start my group</a> <a class="btn clay" href="#block">Get a block quote</a></p>
   </div>
 </header>
@@ -627,9 +629,9 @@ def groups_page():
       <li><strong>Book your own seat.</strong> A $500 deposit holds it, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
       <li><strong>Tell us you&rsquo;re leading a group</strong> with the short form below. We set up your own group page for your departure.</li>
       <li><strong>Share it.</strong> Your page has a one-tap post for Facebook, text and email. Friends book through your page at the group price, with no code to remember.</li>
-      <li><strong>Watch your balance shrink.</strong> Each friend who books on your departure takes $500 off what you owe. Bring enough friends and your deposit is all you pay.</li>
+      <li><strong>Watch your balance shrink.</strong> Each friend who books on your departure takes $500 off what you owe. A friend&rsquo;s booking counts 75 days before departure, the same day your own balance is due. Bring enough friends and your deposit is all you pay.</li>
     </ol>
-    <p class="gnote">Credits come off your own balance, up to the full balance. They aren&rsquo;t paid out as cash. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
+    <p class="gnote">Credits come off your own balance, up to the full balance. They aren&rsquo;t paid out as cash. If a friend cancels after their booking counts and gets a full refund, we charge back that $500 credit. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
 
     <div class="booked" id="booked">
       <h2>Already booked?</h2>
@@ -660,7 +662,8 @@ def groups_page():
     </div>
 
     <h2 id="block">A block of seats for your club or community.</h2>
-    <p>Planning for a set number of people? We can hold a block of seats on one departure, or spread it across several, and quote your whole group at once. Each departure carries 32 players. Clubs in our <a href="https://pickle.tours/clubs">club program</a> can ask for a block too.</p>
+    <p>Planning for a set number of people? We sell blocks of seats on one departure, or spread across several, for one bundled price: half when you accept the quote and half 60 days before departure. Each departure carries 32 players.</p>
+    <p class="gnote">Every block is priced on its own. Block pricing doesn&rsquo;t combine with <a href="https://pickle.tours/clubs">club member pricing</a>, the group program or any other offer.</p>
 
     <div class="gform-card" id="block-quote">
       <h2>Get a block quote</h2>
