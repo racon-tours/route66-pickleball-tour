@@ -365,6 +365,36 @@
   .rec-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.3rem;border:2px solid var(--tan);border-radius:20px}
   .rec-list .when{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem}
   .rec-list .len{display:block;font-size:.95rem;opacity:.75}
+  /* /groups: lead a group + block quotes (Mike, 12 Dec 2026) */
+  .gsteps{counter-reset:s;list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:1rem}
+  .gsteps li{counter-increment:s;position:relative;padding:1.2rem 1.4rem 1.2rem 4.6rem;background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .gsteps li::before{content:counter(s);position:absolute;left:1.2rem;top:1rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--red);color:var(--cream);
+    font-family:'Passion One','Arial Black',sans-serif;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+  .gsteps strong{color:var(--blue)}
+  .gnote{font-size:.95rem;opacity:.85}
+  .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
+  .booked h2{color:var(--green);font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 .3rem}
+  .gform-card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:24px;padding:clamp(22px,3vw,40px);box-shadow:0 10px 24px rgba(120,70,20,.25);margin:1.6rem 0 2.4rem}
+  .gform-card h2{font-size:clamp(1.8rem,3vw,2.8rem);margin-top:0}
+  .gform .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+  .gform .field{margin-bottom:1rem}
+  .gform label,.gform legend{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);font-size:1.05rem;margin-bottom:.3rem}
+  .gform .opt{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);opacity:.7}
+  .gform input:not([type=checkbox]),.gform select,.gform textarea{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border:2px solid rgba(150,100,50,.35);border-radius:12px;background:#FFF6E3;color:var(--ink)}
+  .gform fieldset{border:2px dashed rgba(150,100,50,.45);border-radius:16px;padding:1rem 1.2rem;margin:0 0 1rem}
+  .gform .depcols{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1.6rem}
+  .gform .depcols h3{font-size:1.3rem;margin:.4rem 0 .4rem}
+  .gform .depcols h3 span{display:block;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-weight:400;font-size:.85rem;color:var(--ink)}
+  .gform .depcols label,.gform label.check{display:flex;gap:.6rem;align-items:center;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink);font-size:1rem;margin:.35rem 0}
+  .gform label.check{margin:0 0 1rem}
+  .gform input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--blue);flex:none}
+  .gform .hp{position:absolute;left:-9999px}
+  .gform .cf-turnstile{margin:.4rem 0 1rem}
+  .gform button{width:100%;background:var(--blue);color:#fff;border-radius:40px;padding:16px;border:0;cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1.05rem,1.25vw,1.4rem)}
+  .gform button:disabled{opacity:.6}
+  .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
+  @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
