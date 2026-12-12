@@ -703,7 +703,7 @@ def groups_page():
       <button type="submit">Contact us about a block</button>
       <p role="status" aria-live="polite"></p>
     </form>
-    <p class="gnote">Paid half when you confirm your block and half 60 days before departure. Block pricing doesn&rsquo;t combine with club pricing or other offers, and block seats can&rsquo;t be advertised, promoted or resold at a profit.</p>
+    <p class="gnote">Paid half when you confirm your block and half 75 days before departure, with the same cancellation terms as any booking. You&rsquo;ll get a booking code for each seat to hand your group, so everyone books their own place. Block pricing doesn&rsquo;t combine with club pricing or other offers, and block seats can&rsquo;t be advertised, promoted or resold at a profit.</p>
   </aside>
   </div>
 </section>
