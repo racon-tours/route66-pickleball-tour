@@ -200,7 +200,7 @@ def nav():
     return """<nav class="topnav" aria-label="Main">
   <a class="brand" href="/" aria-label="Route 66 Pickleball Tour home"><img src="/assets/route66-pickleball-tour-logo.png" alt="" width="76" height="80"></a>
   <div class="menu">
-    <a href="/#route">The Road</a><a href="/#tournament">The Pickleball</a><a href="/#comfort">The Experience</a><a href="/#hosts">Your Hosts</a>
+    <a href="/#route">The Road</a><a href="/#tournament">The Pickleball</a><a href="/#comfort">The Experience</a><a href="/#hosts">Your Hosts</a><a href="/groups">Groups</a>
   </div>
   <div class="nav-social"><a href="https://www.facebook.com/pickle.tours/" target="_blank" rel="noopener" aria-label="Pickle Dot Tours on Facebook" data-social="facebook" data-social-at="header"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg></a> <a href="https://www.instagram.com/pickle.dot.tours/" target="_blank" rel="noopener" aria-label="Pickle Dot Tours on Instagram" data-social="instagram" data-social-at="header"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.21 3.21 0 1 1 0-6.42 3.21 3.21 0 0 1 0 6.42zm5.14-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg></a> <a href="https://www.youtube.com/@pickle-dot-tours" target="_blank" rel="noopener" aria-label="Pickle Dot Tours on YouTube" data-social="youtube" data-social-at="header"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg></a></div>
   <a class="pill red" href="/#book">Book Now</a>
@@ -593,7 +593,7 @@ GROUPS_JS = """<script>
           "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
-        lines=["NEW GROUP ORGANIZER","","Phone: "+v(f,"phone"),"Departure: "+depLabel(f),"Own seat booked: "+v(f,"booked"),
+        lines=["NEW GROUP ORGANIZER","","Phone: "+v(f,"phone"),"Departure: "+(depLabel(f)||"let friends decide"),"Own seat booked: "+v(f,"booked"),
           "Friends expected: "+(v(f,"size")||"not sure yet"),"Who they'll invite: "+(v(f,"group")||"not given")];
       }
       var fd=new FormData();
@@ -605,7 +605,7 @@ GROUPS_JS = """<script>
       fetch(f.action,{method:"POST",body:fd,headers:{Accept:"application/json"}})
         .then(function(r){return r.json().catch(function(){return {ok:false};});})
         .then(function(d){
-          if(d.ok){f.reset();msg.textContent=kind==="block"?"Thanks, your note is in. We'll be in touch by email.":"Thanks, you're in. We'll email you your group page and share post.";
+          if(d.ok){f.reset();msg.textContent=kind==="block"?"Thanks, your note is in. We'll be in touch by email.":"Thanks, you're in. Your rally kit is on its way to your email.";
             try{(window.dataLayer=window.dataLayer||[]).push({event:"generate_lead",lead_source:kind==="block"?"group_block":"group_leader"});}catch(_){}}
           else{msg.textContent=d.error||"That didn't go through. Please email hello@pickle.tours instead.";}
           if(window.turnstile)try{turnstile.reset(f.querySelector(".cf-turnstile"));}catch(_){}
@@ -623,41 +623,41 @@ TURNSTILE = '<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" d
 
 def groups_page():
     path = "/groups"
-    title = "Organize a group on the Route 66 Pickleball Tour"
-    desc = "Bring your friends, club or community on the Route 66 Pickleball Tour. Group organizers travel free once 12 seats are booked through their group page, and clubs can ask for a block of seats on one or more 2027 departures."
+    title = "Rally a group on the Route 66 Pickleball Tour"
+    desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Fill in one short form to get your own rally page, share posts and a printable flyer. When your group reaches 12, your own seat is free."
     dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
   <div class="wrap">
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
-    <h1>Organize a group on Route 66, and your own seat could be free.</h1>
-    <p class="lede">Bring your friends. Once 12 seats are booked through your group page, your seat is on us.</p>
-    <p><a class="btn optic" href="#start">Start my group</a></p>
+    <h1>Rally your friends on Route 66, and your own seat could be free.</h1>
+    <p class="lede">Fill in one short form and get your own rally page, ready-made posts for your socials and a printable flyer, right away.</p>
+    <p><a class="btn optic" href="#start">Get my rally kit</a></p>
   </div>
 </header>
 <section class="guide">
   <div class="wrap glayout">
   <div class="gmain">
     <span class="script">It&rsquo;s as easy as posting to your socials</span>
-    <h2>How organizing a group works.</h2>
+    <h2>How rallying a group works.</h2>
     <ol class="gsteps">
-      <li><strong>Pick your departure.</strong> Tell us which departure you&rsquo;re organizing for with the short form below. You can start before you&rsquo;ve booked your own seat.</li>
-      <li><strong>Get your group page.</strong> We set up your own page for that departure, with a one-tap post for Facebook, text and email.</li>
-      <li><strong>Share it.</strong> Friends add their name and email on your page to get your group code by email, then book at the group price.</li>
-      <li><strong>Book your own seat.</strong> To travel, you book like any other guest, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
-      <li><strong>Earn your free seat.</strong> Once 12 paid seats are booked through your page on your departure, your own seat is free. At 24, you earn a second free seat.</li>
+      <li><strong>Fill in the form.</strong> Your name, email and phone. You don&rsquo;t need to pick a departure or pay anything to start.</li>
+      <li><strong>Get your rally kit right away.</strong> Your own rally page, share posts for Facebook, text and email, and a printable flyer for your club&rsquo;s bulletin board.</li>
+      <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make.</li>
+      <li><strong>Your group forms at 12.</strong> When 12 guests pick the same departure, your group is on. Everyone who picked it gets your group code and 10 business days to book with a refundable deposit.</li>
+      <li><strong>Ride free.</strong> At 12 deposits your group is confirmed and we book your free seat. At 24, you earn a second free seat.</li>
     </ol>
-    <p class="gnote">A seat counts once its booking is paid in full by the balance date, 75 days before departure, and a booking for two guests counts as two seats. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. If a booking that counted is refunded in full and your count drops below 12 (or 24 for a second seat), that seat&rsquo;s price goes back on your balance. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
+    <p class="gnote">Each departure has two free organizer seats, which go to the first groups to reach 12 deposits on it. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
 
     <div class="booked" id="booked">
       <h2>Already booked?</h2>
-      <p>You can organize a group on the departure you&rsquo;re booked on. Tell us which one, and we&rsquo;ll send you your group page and your share post.</p>
-      <p><a class="btn" href="#start">Start my group</a></p>
+      <p>You can still rally a group. Tell us your departure in the form, and your rally page will point friends to it.</p>
+      <p><a class="btn" href="#start">Get my rally kit</a></p>
     </div>
 
     <div class="gform-card" id="start">
-      <h2>Start my group</h2>
+      <h2>Get my rally kit</h2>
       <form class="gform" data-kind="leader" method="POST" action="/api/contact" novalidate>
         <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="grid">
@@ -670,14 +670,14 @@ def groups_page():
             <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 23</option><option>24 or more</option></select></div>
         </div>
         <div class="grid">
-          <div class="field"><label for="l-dp">Your group&rsquo;s departure</label>
-            <select id="l-dp" name="departure" required><option value="">Choose one</option>{opts}</select></div>
+          <div class="field"><label for="l-dp">Departure you&rsquo;re hoping for <span class="opt">(optional)</span></label>
+            <select id="l-dp" name="departure"><option value="">Let my friends decide</option>{opts}</select></div>
           <div class="field"><label for="l-bk">Booked your own seat?</label>
             <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
         </div>
         <div class="field"><label for="l-gr">Who you&rsquo;ll invite <span class="opt">(optional)</span></label><input id="l-gr" name="group" maxlength="200" placeholder="e.g. my Tuesday night league, our 55+ community"></div>
         {TURNSTILE}
-        <button type="submit">Start my group</button>
+        <button type="submit">Get my rally kit</button>
         <p role="status" aria-live="polite"></p>
       </form>
     </div>
