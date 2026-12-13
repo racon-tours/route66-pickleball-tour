@@ -35,7 +35,7 @@ e = lambda s: html.escape(s, quote=True)
 CITY_HERO_ALT = {
     "chicago": "The Route 66 BEGIN sign on Adams Street with the Willis Tower behind it",
     "st-louis": "The Gateway Arch and downtown St. Louis lit up at night across the Mississippi",
-    "grand-lake": "Waterfalls in the woods near Shangri-La Resort on Grand Lake",
+    "grand-lake": "Pickleball courts at Shangri-La Resort on Grand Lake at sunset",
     "amarillo": "The spray-painted cars of Cadillac Ranch outside Amarillo",
     "albuquerque": "Hot-air balloons over Hotel Parq Central in Albuquerque",
     "flagstaff": "Looking up through towering ponderosa pines against a bright sky",
