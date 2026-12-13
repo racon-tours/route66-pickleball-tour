@@ -646,9 +646,9 @@ def groups_page():
       <li><strong>Get your group page.</strong> We set up your own page for that departure, with a one-tap post for Facebook, text and email.</li>
       <li><strong>Share it.</strong> Friends add their name and email on your page to get your group code by email, then book at the group price.</li>
       <li><strong>Book your own seat.</strong> To travel, you book like any other guest, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
-      <li><strong>Earn your free seat.</strong> Once 12 paid seats are booked through your page on your departure, your own seat is free.</li>
+      <li><strong>Earn your free seat.</strong> Once 12 paid seats are booked through your page on your departure, your own seat is free. At 24, you earn a second free seat.</li>
     </ol>
-    <p class="gnote">A seat counts once its booking is paid in full by the balance date, 75 days before departure, and a booking for two guests counts as two seats. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. If a booking that counted is refunded in full and fewer than 12 seats are left, your seat&rsquo;s price goes back on your balance. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
+    <p class="gnote">A seat counts once its booking is paid in full by the balance date, 75 days before departure, and a booking for two guests counts as two seats. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. If a booking that counted is refunded in full and your count drops below 12 (or 24 for a second seat), that seat&rsquo;s price goes back on your balance. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
 
     <div class="booked" id="booked">
       <h2>Already booked?</h2>
@@ -667,7 +667,7 @@ def groups_page():
         <div class="grid">
           <div class="field"><label for="l-ph">Phone</label><input id="l-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
           <div class="field"><label for="l-sz">Friends you expect <span class="opt">(a guess is fine)</span></label>
-            <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 20</option><option>More than 20</option></select></div>
+            <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 23</option><option>24 or more</option></select></div>
         </div>
         <div class="grid">
           <div class="field"><label for="l-dp">Your group&rsquo;s departure</label>
