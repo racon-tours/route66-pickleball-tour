@@ -216,9 +216,16 @@ export const firstName = (n: string) => (n.trim().split(/\s+/)[0] || "Your frien
 /** Rally links use the live site in production and the test site's own address everywhere else, so a test
  *  deploy's emails point at pages that exist there. Every rally function calls useBase() first. */
 let BASE = SITE;
+let PROD = true;
 export function useBase(req: Request, ctx: any) {
-  BASE = isProduction(ctx) ? SITE : new URL(req.url).origin;
+  PROD = isProduction(ctx);
+  BASE = PROD ? SITE : new URL(req.url).origin;
 }
+/** False on a test copy (branch deploy or deploy preview). Test copies skip the spam check, send no real email
+ *  and keep every email in a test outbox at /rally-outbox instead. Set by useBase(). */
+export const isLive = () => PROD;
+/** Cloudflare's public always-pass test sitekey, used on test copies (the live key only works on the live domain). */
+export const TEST_SITEKEY = "1x00000000000000000000AA";
 export const base = () => BASE;
 export const rallyUrl = (o: Organizer) => `${BASE}/rally/${o.slug}`;
 export const orgPageUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/me?k=${o.token}`;
@@ -237,6 +244,7 @@ export function clientIp(req: Request): string {
 }
 
 export async function turnstileOk(req: Request, token: string): Promise<boolean> {
+  if (!PROD) return true; // test copy: no spam check
   const secret = Netlify.env.get("TURNSTILE_SECRET");
   if (!secret) { console.error("rally: TURNSTILE_SECRET not set"); return false; }
   const body = new FormData();
@@ -256,7 +264,22 @@ export const NOTIFY_TO = () => Netlify.env.get("RALLY_NOTIFY_TO") || "hello@pick
 export interface Mail { to: string; subject: string; html: string; text: string; reply_to?: string }
 
 /** Send through Resend. Outside production every subject starts with [TEST]. Returns true when Resend took it. */
+/** Test copies keep every email here instead of sending it. Newest first on /rally-outbox. */
+export interface OutboxMail { to: string; subject: string; html: string; text: string; at: string }
+async function toOutbox(ctx: any, m: Mail) {
+  const at = new Date().toISOString();
+  const o: OutboxMail = { to: m.to, subject: "[TEST] " + m.subject, html: m.html, text: m.text, at };
+  await store(ctx).setJSON(`outbox/${at}-${Math.random().toString(36).slice(2, 8)}`, o);
+}
+export async function listOutbox(ctx: any): Promise<OutboxMail[]> {
+  const { blobs } = await store(ctx).list({ prefix: "outbox/" });
+  const out: OutboxMail[] = [];
+  for (const b of blobs) { const v = await store(ctx).get(b.key, { type: "json" }); if (v) out.push(v as OutboxMail); }
+  return out.sort((a, b) => b.at.localeCompare(a.at));
+}
+
 export async function send(ctx: any, m: Mail): Promise<boolean> {
+  if (!isProduction(ctx)) { await toOutbox(ctx, m); return true; }
   const rk = Netlify.env.get("RESEND_API_KEY");
   if (!rk) { console.error("rally: RESEND_API_KEY not set"); return false; }
   const subject = (isProduction(ctx) ? "" : "[TEST] ") + m.subject;
@@ -278,6 +301,7 @@ export async function send(ctx: any, m: Mail): Promise<boolean> {
 /** Send up to 100 emails in one call (Resend batch). Returns how many Resend took. */
 export async function sendBatch(ctx: any, mails: Mail[]): Promise<number> {
   if (!mails.length) return 0;
+  if (!isProduction(ctx)) { for (const m of mails) await toOutbox(ctx, m); return mails.length; }
   const rk = Netlify.env.get("RESEND_API_KEY");
   if (!rk) { console.error("rally: RESEND_API_KEY not set"); return 0; }
   const pre = isProduction(ctx) ? "" : "[TEST] ";

@@ -565,6 +565,8 @@ DEPARTURES = [
 ]
 
 GROUPS_JS = """<script>
+/* Test copies (not the live domain) use Cloudflare's always-pass test key, since the live key works only on the live domain. */
+if(!/(^|\\.)route66pickleballtour\\.com$/.test(location.hostname)){Array.prototype.forEach.call(document.querySelectorAll(".cf-turnstile"),function(e){e.setAttribute("data-sitekey","1x00000000000000000000AA");});}
 /* The block form goes to /api/contact (Turnstile-checked, emailed to hello@pickle.tours, which feeds the Customer Support
    board), with the details written into one note. The organizer form goes to /api/rally/start (rally page + kit email). */
 (function(){

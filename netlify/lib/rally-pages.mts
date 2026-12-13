@@ -2,6 +2,7 @@
 import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, DEPARTURES } from "./site-shell.mts";
 import {
   Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
+  isLive, TEST_SITEKEY, OutboxMail,
 } from "./rally.mts";
 
 const SITEKEY = "0x4AAAAAAGbYUhyRvoy0v589";
@@ -55,8 +56,10 @@ export const RALLY_CSS = `
   @media(max-width:620px){.gform .depcols{grid-template-columns:1fr}}
 `;
 
+const TEST_BAR = `<div style="background:#2E2925;color:#FFF6E3;text-align:center;padding:.5rem 1rem;font-size:.9rem;position:relative;z-index:50">Test copy. Nothing here is live and no real emails go out. <a href="/rally-outbox" style="color:#FFD36B">See the test emails</a></div>`;
+
 export function page(title: string, desc: string, body: string, opts: { noindex?: boolean; tail?: string; url?: string; analytics?: boolean } = {}) {
-  const analytics = opts.analytics !== false;
+  const analytics = opts.analytics !== false && isLive();
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -81,7 +84,7 @@ ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ""}
 <style>${CSS}${RALLY_CSS}</style>
 ${analytics ? GTM_HEAD : ""}
 </head>
-<body>
+<body>${isLive() ? "" : TEST_BAR}
 ${analytics ? GTM_BODY : ""}
 ${NAV}
 ${body}
@@ -193,7 +196,7 @@ ${boxes("Eastbound")}
           </div>
         </div>
       </fieldset>
-      <div class="cf-turnstile" data-sitekey="${SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
+      <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
       <button class="cta cta-red" type="submit">Count me in</button>
       <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
       <p class="gnote">We&rsquo;ll email you when a departure you picked reaches ${GROUP_MIN}. Already signed up? Use the same email to change your dates.</p>
@@ -394,4 +397,24 @@ ${flash ? `<p class="lede" style="background:#E7FB20;color:#04421D;padding:.5rem
 </div></header>
 <section class="guide"><div class="wrap">${blocks || "<p>No organizers yet.</p>"}</div></section>`;
   return page("Rally admin", "Rally admin", body, { analytics: false });
+}
+
+// ---------- test outbox (test copies only) ----------
+
+/** Every email a test copy would have sent, newest first, each shown as it would arrive. */
+export function outboxPage(mails: OutboxMail[]) {
+  const when = (iso: string) => new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const items = mails.map((m, i) => `<details class="ob"${i === 0 ? " open" : ""}><summary><span class="obw">${esc(when(m.at))}</span> <strong>${esc(m.subject)}</strong><br><small>To ${esc(m.to)}</small></summary>
+<iframe sandbox="allow-popups allow-popups-to-escape-sandbox" srcdoc="${esc('<base target="_blank">' + m.html)}" loading="lazy" title="${esc(m.subject)}"></iframe></details>`).join("\n");
+  const body = `<header class="sub-hero"><div class="wrap">
+  <span class="label">Test copy only</span>
+  <h1>Test emails</h1>
+  <p class="lede">Every email this test copy would have sent, newest first. Links in them open the test copy. Nothing was sent to anyone.</p>
+</div></header>
+<section class="guide"><div class="wrap">
+<style>.ob{border:1px solid #e3dccf;border-radius:10px;margin:0 0 .75rem;background:#fff}.ob summary{cursor:pointer;padding:.75rem 1rem;line-height:1.4}.obw{color:#6b625b;font-size:.85rem}.ob iframe{display:block;width:100%;height:720px;border:0;border-top:1px solid #e3dccf}</style>
+${items || "<p>No test emails yet. Start a rally on the Groups page to see the first one.</p>"}
+<p><a class="btn" href="/rally-outbox">Refresh</a></p>
+</div></section>`;
+  return page("Test emails", "Test emails", body, { analytics: false });
 }
