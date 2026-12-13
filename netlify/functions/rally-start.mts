@@ -33,6 +33,7 @@ export default async (req: Request, ctx: Context) => {
   if (!name || !validEmail(email) || phone.replace(/\D/g, "").length < 7) {
     return reply(req, { ok: false, error: "Please add your name, a valid email and a phone number." }, 400);
   }
+  if (s("terms", 5) !== "yes") return reply(req, { ok: false, error: "Please tick the box to accept the Group Organizer Program Terms." }, 400);
   const dep = s("departure", 10).toUpperCase();
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) {
     return reply(req, { ok: false, error: "The spam check didn't pass. Please try again." }, 400);
@@ -64,7 +65,7 @@ export default async (req: Request, ctx: Context) => {
     message: cleanMessage(s("rally_message", 600)),
     departure_pref: isDep(dep) ? dep : undefined,
     booked: s("booked", 20), size: s("size", 30), ip: clientIp(req) || undefined,
-    groups: {}, created_at: now, updated_at: now,
+    groups: {}, terms_accepted_at: now, created_at: now, updated_at: now,
   };
   await putOrg(ctx, o);
   await st.set(`slug/${slug}`, o.token);

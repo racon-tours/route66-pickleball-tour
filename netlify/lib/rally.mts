@@ -52,6 +52,8 @@ export interface Organizer {
   booked?: string;
   size?: string;
   ip?: string;
+  /** When they ticked the box accepting the Group Organizer Program Terms (accepting online counts as their signature). */
+  terms_accepted_at?: string;
   groups: Record<string, GroupState>;
   created_at: string;
   updated_at: string;
