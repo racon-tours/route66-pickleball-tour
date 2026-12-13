@@ -687,7 +687,7 @@ def groups_page():
 
   <aside class="gblock" id="block">
     <h2>Just want to purchase a block of seats for your group?</h2>
-    <p class="gblock-lede">Bundled prices available for groups of 8 or more, starting around $1,000 off the full price per seat. Every block is priced individually.</p>
+    <p class="gblock-lede">Bundled prices available for groups of 8 or more.</p>
     <form class="gform" data-kind="block" method="POST" action="/api/contact" novalidate>
       <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field"><label for="b-nm">Your name</label><input id="b-nm" name="name" autocomplete="name" maxlength="120" required></div>
