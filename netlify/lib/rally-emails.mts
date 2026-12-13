@@ -206,7 +206,7 @@ export function teamNewOrgEmail(o: Organizer): Mail {
 
 /** To everyone who picked the departure, when the code goes out (and to anyone who picks it while it's open). */
 export function codeEmail(o: Organizer, j: Join, dep: string, code: string, bookBy: string): Mail {
-  const share = shareBlock(o, "Want more friends along? Share the rally page, not the code. Anyone who signs up there gets the code by email.", "code");
+  const share = shareBlock(o, "Want more friends along? They can still sign up from your group’s rally page as long as tickets for the departure last!", "code");
   const road = otr("Before you book, see the whole tour day by day.");
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>${GROUP_MIN} or more people picked ${esc(depText(dep))}, so ${esc(o.first)}&rsquo;s group is on.</p>
