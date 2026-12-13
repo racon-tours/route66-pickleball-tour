@@ -624,7 +624,7 @@ TURNSTILE = '<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" d
 def groups_page():
     path = "/groups"
     title = "Rally a group on the Route 66 Pickleball Tour"
-    desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Fill in one short form to get your own rally page, share posts and a printable flyer. When your group reaches 12, your own seat is free."
+    desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Find out if your friends are in, with no risk. Fill in one short form to get your own rally page, share posts and a printable flyer. When your group reaches 12, your own seat is free."
     dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
@@ -632,7 +632,7 @@ def groups_page():
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
     <h1>Rally your friends on Route 66, and your own seat could be free.</h1>
-    <p class="lede">Fill in one short form and get your own rally page, ready-made posts for your socials and a printable flyer, right away.</p>
+    <p class="lede">Find out if your friends are in, with no risk to anyone. Fill in one short form and get your own rally page, ready-made posts for your socials and a printable flyer, right away.</p>
     <p><a class="btn optic" href="#start">Get my rally kit</a></p>
   </div>
 </header>
@@ -644,7 +644,7 @@ def groups_page():
     <ol class="gsteps">
       <li><strong>Fill in the form.</strong> Your name, email and phone. You don&rsquo;t need to pick a departure or pay anything to start.</li>
       <li><strong>Get your rally kit right away.</strong> Your own rally page, share posts for Facebook, text and email, and a printable flyer for your club&rsquo;s bulletin board.</li>
-      <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make.</li>
+      <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make. Ticking a box isn&rsquo;t a booking: nobody pays or commits to anything until a departure reaches 12.</li>
       <li><strong>Your group forms at 12.</strong> When 12 guests pick the same departure, your group is on. Everyone who picked it gets your group code and 10 business days to book with a refundable deposit.</li>
       <li><strong>Ride free.</strong> At 12 deposits your group is confirmed and we book your free seat. At 24, you earn a second free seat.</li>
     </ol>
