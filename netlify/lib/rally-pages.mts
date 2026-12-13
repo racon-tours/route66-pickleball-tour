@@ -16,6 +16,9 @@ export const RALLY_CSS = `
   .gform fieldset{border:0;padding:0;margin:0 0 1rem}
   .gform .rm{margin:-.35rem 0 1rem;padding:.75rem .9rem;background:#f4efe6;border-radius:8px}
   .gform .rm .dep{margin:0}
+  .gform .optin{display:flex;gap:.55rem;align-items:flex-start;margin:.9rem 0;font-size:.92rem;line-height:1.4}
+  .gform .optin input{margin-top:.2rem;flex:none}
+  .sub-hero .freeseat{font-size:.95rem;opacity:.9;margin:.4rem 0 1rem}
   .gform .rm small{display:block;margin:.35rem 0 0 1.7rem;color:#6b625b;font-size:.85rem;line-height:1.4}
   .rmcount{margin:0 0 1rem;padding:.6rem .85rem;border-left:4px solid var(--blue);background:#eef4fa;font-size:.95rem;line-height:1.45}
   .gform legend{font-family:'Passion One','Arial Black',sans-serif;color:var(--red);font-size:1.35rem;margin-bottom:.4rem}
@@ -159,6 +162,7 @@ export function rallyPage(o: Organizer, solos = 0) {
     <h1>Let&rsquo;s rally up on Route 66!</h1>
     <p class="lede">${name} is getting a group together for the Route 66 Pickleball Tour in 2027. Tell us which departures you could make, and we&rsquo;ll find the one that works for the most of you.</p>
     ${note}${pref}
+    <p class="freeseat">${name} can earn a free seat on the tour when people join this group.</p>
     <p><a class="cta" href="#rally">Count me in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
     <div class="share-strip" data-share="hero"><span class="share-lead">Know someone who&rsquo;d come? Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
   </div>
@@ -207,6 +211,7 @@ ${boxes("Eastbound")}
           </div>
         </div>
       </fieldset>
+      <label class="dep optin"><input type="checkbox" name="optin" value="yes" required> I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick.</label>
       <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
       <button class="cta cta-red" type="submit">Count me in</button>
       <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
@@ -232,8 +237,10 @@ ${OTR_SECTION}`;
   window.pdtRallyCheckFailed=function(){msg.textContent="The quick check didn't load. Please email hello@pickle.tours or call 1-888-774-DINK instead.";};
   f.addEventListener('submit',function(e){
     e.preventDefault();msg.textContent='';
-    if(!f.checkValidity()){f.reportValidity();msg.textContent='Please fill in your name, email and who\\u2019s coming.';return;}
+    var ok=f.elements.optin.checked;f.elements.optin.required=false;var valid=f.checkValidity();f.elements.optin.required=true;
+    if(!valid){f.reportValidity();msg.textContent='Please fill in your name, email and who\\u2019s coming.';return;}
     if(!f.querySelector('input[name=departures]:checked')){msg.textContent='Please tick at least one departure you could make.';return;}
+    if(!ok){msg.textContent='Please tick the box agreeing that we may email you about the group.';return;}
     var fd=new FormData(f);
     if(!fd.get('cf-turnstile-response')){msg.textContent='One moment, please finish the quick check above the button.';return;}
     btn.disabled=true;msg.textContent='Sending\\u2026';

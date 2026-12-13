@@ -30,6 +30,7 @@ export default async (req: Request, ctx: Context) => {
   const deps = [...new Set(form.getAll("departures").map((d) => String(d).toUpperCase()).filter(isDep))];
   if (!name || !validEmail(email) || !party) return json({ ok: false, error: "Please add your name, a valid email and who's coming." }, 400);
   if (!deps.length) return json({ ok: false, error: "Please tick at least one departure you could make." }, 400);
+  if (s("optin", 5) !== "yes") return json({ ok: false, error: "Please tick the box agreeing that we may email you about the group." }, 400);
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) return json({ ok: false, error: "The spam check didn't pass. Please try again." }, 400);
 
   const key = `join/${o.token}/${await emailKey(email)}`;
@@ -38,6 +39,7 @@ export default async (req: Request, ctx: Context) => {
   const j: Join = {
     org: o.token, name, first: firstName(name), email, party: party as 1 | 2,
     roommate: party === 1 && s("roommate", 5) === "yes" ? true : undefined, departures: deps,
+    optin_at: now,
     via: prev?.via ?? (s("via", 40).replace(/[^a-z0-9-]/gi, "") || undefined),
     code_sent: prev?.code_sent ?? {}, created_at: prev?.created_at ?? now, updated_at: now,
   };

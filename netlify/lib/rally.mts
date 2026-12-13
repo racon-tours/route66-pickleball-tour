@@ -66,6 +66,8 @@ export interface Join {
   /** Coming on their own and open to seeing possible roommate matches. Only set when party is 1. */
   roommate?: boolean;
   departures: string[];
+  /** When they ticked the required box agreeing to emails about the group and to the organizer seeing their first name and dates. */
+  optin_at?: string;
   via?: string;
   code_sent?: Record<string, string>; // departure -> when its code email went out
   created_at: string;

@@ -108,7 +108,7 @@ export function friendEmail(o: Organizer, j: Join, already: string[]): Mail {
     ? `<p>${already.map((d) => esc(depText(d))).join("; ")} ${already.length === 1 ? "has" : "have"} already reached ${GROUP_MIN}. We&rsquo;re setting up the group code and will email it to you.</p>`
     : "";
   const html = layout(`<p>Hi ${esc(j.first)},</p>
-<p>Thanks for joining ${esc(o.first)}&rsquo;s rally for the Route 66 Pickleball Tour. You picked:</p>
+<p>Thanks for joining ${esc(o.first)}&rsquo;s rally for the Route 66 Pickleball Tour. ${esc(o.first)} can earn a free seat on the tour when people join the group. You picked:</p>
 <ul>${picks}</ul>
 <p><strong>Nothing to pay until your group reaches ${GROUP_MIN} or more, and we&rsquo;ll email you when that happens.</strong></p>
 ${pending}
@@ -118,7 +118,7 @@ ${share.html}
 ${road.html}`);
   const text = `Hi ${j.first},
 
-Thanks for joining ${o.first}'s rally for the Route 66 Pickleball Tour. You picked:
+Thanks for joining ${o.first}'s rally for the Route 66 Pickleball Tour. ${o.first} can earn a free seat on the tour when people join the group. You picked:
 ${j.departures.map((d) => "- " + depText(d)).join("\n")}
 
 Nothing to pay until your group reaches ${GROUP_MIN} or more, and we'll email you when that happens.
@@ -213,10 +213,11 @@ export function codeEmail(o: Organizer, j: Join, dep: string, code: string, book
   const road = otr("Before you book, see the whole tour day by day.");
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>${GROUP_MIN} or more people picked ${esc(depText(dep))}, so ${esc(o.first)}&rsquo;s group is on.</p>
-<p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Please keep it to yourself and don&rsquo;t post it.</p>
+<p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Please keep it to yourself and don&rsquo;t post it. Anyone who books with it must sign up on ${esc(o.first)}&rsquo;s rally page first.</p>
 <p><strong>Book by ${esc(niceDate(bookBy))}.</strong> Enter the code when you book to get the group price.</p>
 <p>${btn("Book with the group code", `${SITE}/#book`, "#D40000")}</p>
 <ul>
+<li>${esc(o.first)} can earn a free seat on the tour when people join the group.</li>
 <li>Your deposit stays refundable while the group fills.</li>
 <li>If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.</li>
 <li>Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our <a href="${BOOKING_TERMS}">booking terms</a>.</li>
@@ -228,10 +229,11 @@ ${road.html}`);
 ${GROUP_MIN} or more people picked ${depText(dep)}, so ${o.first}'s group is on.
 
 Your group code: ${code}
-Please keep it to yourself and don't post it.
+Please keep it to yourself and don't post it. Anyone who books with it must sign up on ${o.first}'s rally page first.
 
 Book by ${niceDate(bookBy)}. Enter the code when you book to get the group price: ${SITE}/#book
 
+- ${o.first} can earn a free seat on the tour when people join the group.
 - Your deposit stays refundable while the group fills.
 - If the group doesn't reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.
 - Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our booking terms: ${BOOKING_TERMS}
