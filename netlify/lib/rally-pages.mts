@@ -13,6 +13,10 @@ export const RALLY_CSS = `
   .gform .dep input{width:1.15rem;height:1.15rem;accent-color:var(--blue);flex:0 0 auto}
   .gform .depcols{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
   .gform fieldset{border:0;padding:0;margin:0 0 1rem}
+  .gform .rm{margin:-.35rem 0 1rem;padding:.75rem .9rem;background:#f4efe6;border-radius:8px}
+  .gform .rm .dep{margin:0}
+  .gform .rm small{display:block;margin:.35rem 0 0 1.7rem;color:#6b625b;font-size:.85rem;line-height:1.4}
+  .rmcount{margin:0 0 1rem;padding:.6rem .85rem;border-left:4px solid var(--blue);background:#eef4fa;font-size:.95rem;line-height:1.45}
   .gform legend{font-family:'Passion One','Arial Black',sans-serif;color:var(--red);font-size:1.35rem;margin-bottom:.4rem}
   .gform h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:1rem;color:var(--blue);margin:.2rem 0 .4rem}
   .share-strip{margin-top:1rem}.share-lead{font-weight:700;display:block;margin-bottom:.45rem}
@@ -129,7 +133,7 @@ function boxes(dir: string) {
 }
 
 /** The public rally page: route66pickleballtour.com/rally/<slug>. */
-export function rallyPage(o: Organizer) {
+export function rallyPage(o: Organizer, solos = 0) {
   const name = esc(o.first);
   const note = o.message && !o.message_hidden
     ? `<div class="orgnote"><p class="who">A note from ${name}</p><q>${esc(o.message)}</q></div>` : "";
@@ -163,6 +167,7 @@ export function rallyPage(o: Organizer) {
   </div>
   <div class="gform-card" id="rally">
     <h2>Count me in</h2>
+    ${solos > 0 ? `<p class="rmcount"><strong>${solos} ${solos === 1 ? "person" : "people"}</strong> coming on their own ${solos === 1 ? "is" : "are"} open to a roommate. Coming solo too? Say so below.</p>` : ""}
     <form class="gform" id="rallyform" method="POST" action="/api/rally/join" novalidate>
       <input type="hidden" name="slug" value="${esc(o.slug)}">
       <input type="hidden" name="via" value="">
@@ -173,6 +178,10 @@ export function rallyPage(o: Organizer) {
       </div>
       <div class="field"><label for="r-who">Who&rsquo;s coming</label>
         <select id="r-who" name="party" required><option value="">Choose one</option><option value="1">Just me</option><option value="2">Me and one more</option></select></div>
+      <div class="rm" id="r-rm" hidden>
+        <label class="dep"><input type="checkbox" name="roommate" value="yes"> I&rsquo;d like to see possible roommate matches for this tour</label>
+        <small>Rooming with another guest who&rsquo;s coming on their own. We&rsquo;ll check with you before we share your name with anyone.</small>
+      </div>
       <fieldset>
         <legend>Departures I could make</legend>
         <div class="depcols">
@@ -203,6 +212,9 @@ ${OTR_SECTION}`;
 (function(){
   var f=document.getElementById('rallyform'),msg=document.getElementById('rmsg'),btn=f.querySelector('button[type=submit]');
   try{var via=new URLSearchParams(location.search).get('via')||'';f.elements.via.value=via.slice(0,40);}catch(_){}
+  var who=document.getElementById('r-who'),rm=document.getElementById('r-rm');
+  function rmShow(){var solo=who.value==='1';rm.hidden=!solo;if(!solo)f.elements.roommate.checked=false;}
+  who.addEventListener('change',rmShow);rmShow();
   window.pdtRallyCheckFailed=function(){msg.textContent="The quick check didn't load. Please email hello@pickle.tours or call 1-888-774-DINK instead.";};
   f.addEventListener('submit',function(e){
     e.preventDefault();msg.textContent='';
@@ -365,7 +377,7 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
       } else if (g.status === "closed") act = "Closed.";
       return `<tr><td>${esc(depText(d.code))}<br><small>${d.code}</small></td><td><strong>${n}</strong></td><td>${esc(STATUS_TEXT[g.status])}</td><td>${act}</td></tr>`;
     }).join("");
-    const people = joins.map((j) => `<li>${esc(j.name)} &lt;${esc(j.email)}&gt;, party of ${j.party}: ${j.departures.join(", ")}${j.via ? ` <small>via ${esc(j.via)}</small>` : ""}</li>`).join("");
+    const people = joins.map((j) => `<li>${esc(j.name)} &lt;${esc(j.email)}&gt;, party of ${j.party}${j.roommate ? ", open to a roommate" : ""}: ${j.departures.join(", ")}${j.via ? ` <small>via ${esc(j.via)}</small>` : ""}</li>`).join("");
     const msgToggle = o.message ? `<form method="POST" action="/rally-admin/act" style="display:inline"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="action" value="${o.message_hidden ? "show_msg" : "hide_msg"}"><button type="submit" class="btn" style="padding:.3rem .8rem;font-size:.85rem">${o.message_hidden ? "Show note" : "Hide note"}</button></form>` : "";
     return `<article style="background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0">
 <h3 style="margin:0">${esc(o.name)} <small style="font-family:inherit;font-size:.9rem;color:#555">${esc(o.email)} &middot; ${esc(o.phone)} &middot; started ${esc(niceDate(o.created_at))}</small></h3>

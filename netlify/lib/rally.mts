@@ -63,6 +63,8 @@ export interface Join {
   first: string;
   email: string;
   party: 1 | 2;
+  /** Coming on their own and open to seeing possible roommate matches. Only set when party is 1. */
+  roommate?: boolean;
   departures: string[];
   via?: string;
   code_sent?: Record<string, string>; // departure -> when its code email went out
@@ -151,6 +153,11 @@ export function tally(joins: Join[]): Record<string, number> {
   const t: Record<string, number> = {};
   for (const j of joins) for (const d of j.departures) t[d] = (t[d] ?? 0) + j.party;
   return t;
+}
+
+/** How many people coming on their own said they're open to a roommate. */
+export function roommateCount(joins: Join[]): number {
+  return joins.filter((j) => j.party === 1 && j.roommate).length;
 }
 
 export function groupOf(o: Organizer, dep: string): GroupState {

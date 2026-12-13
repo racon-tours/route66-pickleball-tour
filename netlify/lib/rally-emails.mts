@@ -110,7 +110,7 @@ export function friendEmail(o: Organizer, j: Join, already: string[]): Mail {
 <p><strong>Nothing to pay until your group reaches ${GROUP_MIN} or more, and we&rsquo;ll email you when that happens.</strong></p>
 ${pending}
 <p>Then you&rsquo;ll get ${esc(o.first)}&rsquo;s group code and have 10 days to book at the group price with a refundable deposit. Once ${GROUP_MIN} have booked, the group is confirmed.</p>
-<p>Want to change your dates? Fill in the form on <a href="${esc(rallyUrl(o))}">the rally page</a> again with the same email, or just reply to this email.</p>
+${j.roommate ? `<p>You said you&rsquo;d like to see possible roommate matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}<p>Want to change your dates? Fill in the form on <a href="${esc(rallyUrl(o))}">the rally page</a> again with the same email, or just reply to this email.</p>
 ${share.html}
 ${road.html}`);
   const text = `Hi ${j.first},
@@ -121,7 +121,7 @@ ${j.departures.map((d) => "- " + depText(d)).join("\n")}
 Nothing to pay until your group reaches ${GROUP_MIN} or more, and we'll email you when that happens.
 ${already.length ? `\n${already.map(depText).join("; ")} already reached ${GROUP_MIN}. We're setting up the group code and will email it to you.\n` : ""}
 Then you'll get ${o.first}'s group code and have 10 days to book at the group price with a refundable deposit. Once ${GROUP_MIN} have booked, the group is confirmed.
-
+${j.roommate ? "\nYou said you'd like to see possible roommate matches. We'll check with you before we share your name with anyone.\n" : ""}
 Want to change your dates? Fill in the form on the rally page again with the same email, or just reply.
 
 ${plain(share.text)}
