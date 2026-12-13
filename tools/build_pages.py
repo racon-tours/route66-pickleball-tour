@@ -594,7 +594,7 @@ GROUPS_JS = """<script>
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
       } else {
         lines=["NEW GROUP ORGANIZER","","Phone: "+v(f,"phone"),"Departure: "+(depLabel(f)||"let friends decide"),"Own seat booked: "+v(f,"booked"),
-          "Friends expected: "+(v(f,"size")||"not sure yet"),"Who they'll invite: "+(v(f,"group")||"not given")];
+          "Friends expected: "+(v(f,"size")||"not sure yet"),"Rally page message: "+(v(f,"rally_message")||"not given")];
       }
       var fd=new FormData();
       fd.append("name",v(f,"name")); fd.append("email",v(f,"email")); fd.append("message",lines.join("\\n"));
@@ -675,7 +675,7 @@ def groups_page():
           <div class="field"><label for="l-bk">Booked your own seat?</label>
             <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
         </div>
-        <div class="field"><label for="l-gr">Who you&rsquo;ll invite <span class="opt">(optional)</span></label><input id="l-gr" name="group" maxlength="200" placeholder="e.g. my Tuesday night league, our 55+ community"></div>
+        <div class="field"><label for="l-gr">Message for your group&rsquo;s rally page <span class="opt">(optional)</span></label><textarea id="l-gr" name="rally_message" rows="3" maxlength="500" placeholder="e.g. Tuesday night league, who&rsquo;s up for Route 66? Tick the dates you could make."></textarea></div>
         {TURNSTILE}
         <button type="submit">Get my rally kit</button>
         <p role="status" aria-live="polite"></p>
