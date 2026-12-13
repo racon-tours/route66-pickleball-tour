@@ -645,7 +645,7 @@ def groups_page():
       <li><strong>Fill in the form.</strong> Your name, email and phone. You don&rsquo;t need to pick a departure or pay anything to start.</li>
       <li><strong>Get your rally kit right away.</strong> Your own rally page, share posts for Facebook, text and email, and a printable flyer for your club&rsquo;s bulletin board.</li>
       <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make. Ticking a box isn&rsquo;t a booking: nobody pays or commits to anything until a departure reaches 12.</li>
-      <li><strong>Your group forms at 12.</strong> When 12 guests pick the same departure, your group is on. Everyone who picked it gets your group code and 10 business days to book with a refundable deposit.</li>
+      <li><strong>Your group forms at 12.</strong> When 12 guests pick the same departure, your group is on. Everyone who picked it gets your group code and 10 days to book with a refundable deposit.</li>
       <li><strong>Ride free.</strong> At 12 deposits your group is confirmed and we book your free seat. At 24, you earn a second free seat.</li>
     </ol>
     <p class="gnote">Each departure has two free organizer seats, which go to the first groups to reach 12 deposits on it. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
