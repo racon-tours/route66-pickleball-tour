@@ -2,7 +2,7 @@
 import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, DEPARTURES } from "./site-shell.mts";
 import {
   Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
-  isLive, TEST_SITEKEY, OutboxMail,
+  isLive, TEST_SITEKEY, OutboxMail, base,
 } from "./rally.mts";
 
 const SITEKEY = "0x4AAAAAAGbYUhyRvoy0v589";
@@ -50,6 +50,11 @@ export const RALLY_CSS = `
   .tally{width:100%;border-collapse:collapse;margin:1rem 0}.tally th,.tally td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
   .tally th{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
   .bar{height:10px;border-radius:6px;background:rgba(1,53,164,.15);overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--blue)}
+  .simgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.1rem;margin:1rem 0}
+  .simg{background:#fff;border-radius:14px;padding:.8rem;box-shadow:0 2px 10px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:.6rem}
+  .simg img{width:100%;height:220px;object-fit:contain;background:#FFF4E0;border-radius:8px}
+  .simg h3{font-family:'Barlow Condensed',sans-serif;font-size:1.15rem;margin:0}.simg p{margin:0;font-size:.92rem}
+  .simg .rshare-btns{display:flex;flex-wrap:wrap;gap:.45rem}.shb-pin{background:#E60023}
   .postbox{background:#fff;border-left:6px solid var(--red);padding:.9rem 1.1rem;border-radius:10px;white-space:pre-wrap}
   .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
   @media(max-width:960px){.rally-layout{grid-template-columns:1fr}.rally-layout .gform-card{position:static}}
@@ -58,7 +63,7 @@ export const RALLY_CSS = `
 
 const TEST_BAR = `<div style="background:#2E2925;color:#FFF6E3;text-align:center;padding:.5rem 1rem;font-size:.9rem;position:relative;z-index:50">Test copy. Nothing here is live and no real emails go out. <a href="/rally-outbox" style="color:#FFD36B">See the test emails</a></div>`;
 
-export function page(title: string, desc: string, body: string, opts: { noindex?: boolean; tail?: string; url?: string; analytics?: boolean } = {}) {
+export function page(title: string, desc: string, body: string, opts: { noindex?: boolean; tail?: string; url?: string; analytics?: boolean; image?: string } = {}) {
   const analytics = opts.analytics !== false && isLive();
   return `<!DOCTYPE html>
 <html lang="en">
@@ -76,7 +81,7 @@ ${opts.noindex !== false ? '<meta name="robots" content="noindex,nofollow">' : "
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 ${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ""}
-<meta property="og:image" content="${SHARE_IMG}">
+<meta property="og:image" content="${esc(opts.image ?? SHARE_IMG)}">${opts.image ? '\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">' : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,10 +100,16 @@ ${opts.tail ?? ""}
 `;
 }
 
+/** Organizer share images (made from the club kit look; no prices, so one set serves every organizer). */
+export const RALLY_IMG = {
+  feed: "/assets/rally/feed.jpg", story: "/assets/rally/story.jpg", pin: "/assets/rally/pin.jpg", link: "/assets/rally/link.jpg",
+};
+
 const ICON: Record<string, string> = {
   native: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
   mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>',
   fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" fill="currentColor" stroke="none"/></svg>',
+  down: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>',
   copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
 };
 
@@ -244,7 +255,7 @@ ${OTR_SECTION}`;
 ${shareScript(o)}
 ${CLUB_JS}
 <script src="https://pickle.tours/attrib.js" defer></script>`;
-  return page(`Let's rally up on Route 66! ${o.first}'s group`, `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o) });
+  return page(`Let's rally up on Route 66! ${o.first}'s group`, `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o), image: `${base()}${RALLY_IMG.link}` });
 }
 
 const STATUS_TEXT: Record<string, string> = {
@@ -276,11 +287,57 @@ export function organizerPage(o: Organizer, t: Record<string, number>) {
   <p>A ready-made post for Facebook, a club newsletter or a group chat:</p>
   <p class="postbox" id="post">${esc(postText(o))}</p>
   <p><button type="button" class="shb shb-copy" id="copypost">${ICON.copy}<span>Copy the post</span></button> <span class="rmsg" id="postmsg" role="status" aria-live="polite"></span></p>
+  <h2>Share images.</h2>
+  <p>Post one of these with the link to your rally page. On a phone, Share copies your post and link first, so you can paste them in. Instagram and Facebook leave out words that come with a picture, and Instagram only takes links in a story link sticker or your profile.</p>
+  <div class="simgs" data-share="org-image">
+${shareImages(o)}
+  </div>
+  <p class="rmsg sh-msg" id="imgmsg" role="status" aria-live="polite"></p>
   <p class="gnote">Want to change your note on the rally page? Email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a> or call or text <a href="tel:+18887743465">1-888-774-DINK</a>.</p>
 </div></section>`;
   const tail = `${shareScript(o)}<script>document.getElementById('copypost').addEventListener('click',function(){var t=document.getElementById('post').textContent,m=document.getElementById('postmsg');
 if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){m.textContent='Post copied.';},function(){m.textContent='Select the post above and copy it.';});}else{m.textContent='Select the post above and copy it.';}});</script>`;
-  return page(`${o.first}'s rally`, "Your rally page counts", body, { tail, analytics: false });
+  return page(`${o.first}'s rally`, "Your rally page counts", body, { tail: tail + shareImagesScript(o), analytics: false });
+}
+
+const IMG_CARDS: { k: "feed" | "story" | "pin"; title: string; use: string }[] = [
+  { k: "feed", title: "Feed post", use: "Facebook and Instagram posts." },
+  { k: "story", title: "Story", use: "Instagram and Facebook stories, or a reel cover." },
+  { k: "pin", title: "Pin", use: "Pinterest. The pin links straight to your rally page." },
+];
+
+/** The post that goes with a share image, with its own ?via= tag so we can see which image brought people in. */
+const imagePost = (o: Organizer, k: string) => postText(o).replace(tagged(o, "post"), tagged(o, `img-${k}`));
+
+function shareImages(o: Organizer) {
+  return IMG_CARDS.map((c) => {
+    const src = RALLY_IMG[c.k];
+    const pin = c.k === "pin"
+      ? `<a class="shb shb-pin" href="https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(tagged(o, "img-pinterest"))}&amp;media=${encodeURIComponent(base() + src)}&amp;description=${encodeURIComponent("Who's coming with me on the Route 66 Pickleball Tour? Tick the 2027 dates you could make on my rally page.")}" target="_blank" rel="noopener"><span>Pin it</span></a>`
+      : "";
+    return `    <div class="simg"><img src="${src}" alt="${esc(c.title)}: Who's coming with me? Route 66 Pickleball Tour" loading="lazy">
+      <h3>${esc(c.title)}</h3><p>${esc(c.use)}</p>
+      <div class="rshare-btns"><button type="button" class="shb shb-native" data-img="${c.k}">${ICON.native}<span>Share</span></button><a class="shb shb-copy" href="${src}" download="route66-whos-coming-${c.k}.jpg">${ICON.down}<span>Download</span></a>${pin}</div></div>`;
+  }).join("\n");
+}
+
+/** Phones: copy the post (with the link) to the clipboard, then open the share menu with the picture.
+ *  The pictures are fetched when the page opens so the share menu can open straight from the tap. */
+function shareImagesScript(o: Organizer) {
+  const data = JSON.stringify({
+    img: RALLY_IMG, post: Object.fromEntries(IMG_CARDS.map((c) => [c.k, imagePost(o, c.k)])), url: Object.fromEntries(IMG_CARDS.map((c) => [c.k, tagged(o, `img-${c.k}`)])),
+  });
+  return `<script>
+(function(){var D=${data.replace(/</g, "\\u003c")},F={},m=document.getElementById('imgmsg');
+function say(t){if(m)m.textContent=t;}
+if(!navigator.share)return;
+Object.keys(D.post).forEach(function(k){fetch(D.img[k]).then(function(r){return r.blob();}).then(function(b){F[k]=new File([b],'route66-whos-coming-'+k+'.jpg',{type:'image/jpeg'});}).catch(function(){});});
+Array.prototype.forEach.call(document.querySelectorAll('[data-img]'),function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-img'),t=D.post[k],f=F[k];
+  if(navigator.clipboard)navigator.clipboard.writeText(t).catch(function(){});
+  var d=(f&&navigator.canShare&&navigator.canShare({files:[f]}))?{files:[f],text:t}:{text:t,url:D.url[k]};
+  navigator.share(d).then(function(){say('Your post and link are copied. Paste them into your caption, or into a link sticker on a story.');},function(e){if(!e||e.name!=='AbortError')say('Sharing is not available here. Use Download, then Copy the post.');});});});
+})();
+</script>`;
 }
 
 /** Printable flyer, one letter-size page. The QR code goes to the rally page tagged ?via=flyer. */

@@ -58,6 +58,7 @@ ${share.html}
 <p><strong>Your kit</strong></p>
 <ul>
 <li><a href="${esc(flyerUrl(o))}">Your printable flyer</a>, with a QR code to your rally page.</li>
+<li>Share images for Facebook, Instagram and Pinterest, on <a href="${esc(orgPageUrl(o))}">your own page</a>.</li>
 <li>A ready-made post for Facebook, a club newsletter or a group chat:</li>
 </ul>
 <p style="background:#F7F5EE;border-left:4px solid #D40000;padding:10px 14px;white-space:pre-wrap">${esc(postText(o))}</p>
@@ -77,6 +78,8 @@ How it works from here
 3. Once ${GROUP_MIN} have booked, the group is confirmed and we book your free seat. At ${SECOND_SEAT_AT}, you earn a second free seat.
 
 Your printable flyer: ${flyerUrl(o)}
+
+Share images for Facebook, Instagram and Pinterest are on your own page (link below).
 
 A ready-made post:
 ${postText(o)}
