@@ -1,0 +1,385 @@
+/** HTML for rally pages, drawn on request in the Route 66 site's own look (site-shell.mts is generated from index.html). */
+import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, DEPARTURES } from "./site-shell.mts";
+import {
+  Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
+} from "./rally.mts";
+
+const SITEKEY = "0x4AAAAAAGbYUhyRvoy0v589";
+
+export const RALLY_CSS = `
+  .rally-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,64px);align-items:start}
+  .rally-layout .gform-card{margin-top:0;position:sticky;top:16px}
+  .gform .dep{display:flex;gap:.55rem;align-items:center;font-family:inherit;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400;font-size:1rem;margin:0 0 .35rem}
+  .gform .dep input{width:1.15rem;height:1.15rem;accent-color:var(--blue);flex:0 0 auto}
+  .gform .depcols{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+  .gform fieldset{border:0;padding:0;margin:0 0 1rem}
+  .gform legend{font-family:'Passion One','Arial Black',sans-serif;color:var(--red);font-size:1.35rem;margin-bottom:.4rem}
+  .gform h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:1rem;color:var(--blue);margin:.2rem 0 .4rem}
+  .share-strip{margin-top:1rem}.share-lead{font-weight:700;display:block;margin-bottom:.45rem}
+  .cta{display:inline-flex;align-items:center;gap:.55rem;font-family:'Barlow Condensed',sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1.25rem,1.6vw,1.6rem);line-height:1;padding:.7em 1.6em;border-radius:999px;border:0;cursor:pointer;text-decoration:none;background:var(--optic,#E7FB20);color:#04421D;box-shadow:0 4px 0 #04421D;transition:transform .12s,box-shadow .12s,filter .12s}
+  .cta:hover{filter:brightness(1.05);transform:translateY(-2px);box-shadow:0 6px 0 #04421D}
+  .cta:active{transform:translateY(2px);box-shadow:0 1px 0 #04421D}
+  .cta:focus-visible{outline:3px solid #fff;outline-offset:3px}
+  .cta svg{width:1.05em;height:1.05em;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .cta-red{background:var(--red);color:#fff;box-shadow:0 4px 0 #7a0000;width:100%;justify-content:center}
+  .cta-red:hover{box-shadow:0 6px 0 #7a0000}.cta-red:active{box-shadow:0 1px 0 #7a0000}
+  .cta:disabled{opacity:.6;cursor:wait}
+  .rshare-btns{display:flex;flex-wrap:wrap;gap:.55rem}
+  .shb{display:inline-flex;align-items:center;gap:.45rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:1.02rem;line-height:1;padding:.62em 1.1em;border-radius:999px;border:0;cursor:pointer;text-decoration:none;color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.18);transition:transform .12s,filter .12s}
+  .shb:hover{filter:brightness(1.1);transform:translateY(-1px)}.shb:active{transform:translateY(1px);box-shadow:none}
+  .shb:focus-visible{outline:3px solid #E7FB20;outline-offset:2px}
+  .shb svg{width:1.1em;height:1.1em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .shb-native{background:var(--red)}.shb-mail{background:var(--blue)}.shb-fb{background:#1877F2}
+  .shb-native{display:none}html.is-phone .shb-native{display:inline-flex}html.is-phone .shb-mail,html.is-phone .shb-fb{display:none}
+  .shb-copy{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+  .sub-hero .shb{box-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .sub-hero .shb-mail{background:var(--cream);color:var(--blue)}
+  .sub-hero .shb-copy{background:transparent;color:var(--cream);box-shadow:inset 0 0 0 2px var(--cream)}
+  .sub-hero .sh-msg{color:#E7FB20}
+  .orgnote{position:relative;max-width:34rem;margin:1.1rem 0 1.2rem;background:#fff;color:var(--ink);border-radius:18px;padding:1rem 1.2rem;box-shadow:0 6px 18px rgba(0,0,0,.12);border-left:6px solid var(--red)}
+  .orgnote::after{content:"";position:absolute;left:28px;bottom:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+  .orgnote .who{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:.9rem;color:var(--red);margin:0 0 .3rem}
+  .orgnote q{display:block;font-size:1.15rem;line-height:1.45;quotes:"\\201C" "\\201D"}
+  .rmsg{font-weight:700;color:var(--blue);min-height:1.4em;margin:.6rem 0 0}
+  .rshare{margin-top:1.25rem;padding:1.1rem 1.25rem;border:2px dashed var(--red);border-radius:14px;background:#FFF6E3}.rshare h2{margin-top:0}
+  .tally{width:100%;border-collapse:collapse;margin:1rem 0}.tally th,.tally td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
+  .tally th{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
+  .bar{height:10px;border-radius:6px;background:rgba(1,53,164,.15);overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--blue)}
+  .postbox{background:#fff;border-left:6px solid var(--red);padding:.9rem 1.1rem;border-radius:10px;white-space:pre-wrap}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+  @media(max-width:960px){.rally-layout{grid-template-columns:1fr}.rally-layout .gform-card{position:static}}
+  @media(max-width:620px){.gform .depcols{grid-template-columns:1fr}}
+`;
+
+export function page(title: string, desc: string, body: string, opts: { noindex?: boolean; tail?: string; url?: string; analytics?: boolean } = {}) {
+  const analytics = opts.analytics !== false;
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+${opts.noindex !== false ? '<meta name="robots" content="noindex,nofollow">' : ""}
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/favicon-180.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pickle Dot Tours">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+${opts.url ? `<meta property="og:url" content="${esc(opts.url)}">` : ""}
+<meta property="og:image" content="${SHARE_IMG}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@700&family=Barlow+Condensed:wght@600;700;800&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Yesteryear&display=swap" rel="stylesheet">
+<style>${CSS}${RALLY_CSS}</style>
+${analytics ? GTM_HEAD : ""}
+</head>
+<body>
+${analytics ? GTM_BODY : ""}
+${NAV}
+${body}
+${FOOTER}
+${opts.tail ?? ""}
+</body>
+</html>
+`;
+}
+
+const ICON: Record<string, string> = {
+  native: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>',
+  fb: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z" fill="currentColor" stroke="none"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>',
+};
+
+export function shareButtons() {
+  return `<div class="rshare-btns"><button type="button" class="shb shb-native" data-sh="native">${ICON.native}<span>Share</span></button><a class="shb shb-mail" data-sh="mail" href="#">${ICON.mail}<span>Email</span></a><a class="shb shb-fb" data-sh="fb" href="#" target="_blank" rel="noopener">${ICON.fb}<span>Facebook</span></a><button type="button" class="shb shb-copy" data-sh="copy">${ICON.copy}<span>Copy link</span></button></div>`;
+}
+
+/** Share-button behavior. Phones with a share menu get Share + Copy link; computers get Email, Facebook, Copy link.
+ *  Every link says which button it came from (?via=...). `prefix` tags where the buttons sit (page, after-signup, org). */
+export function shareScript(o: Organizer) {
+  const data = JSON.stringify({ url: rallyUrl(o), text: shareText(o, "URL") });
+  return `<script>
+(function(){var D=${data.replace(/</g, "\\u003c")};
+if(navigator.share&&window.matchMedia('(pointer:coarse)').matches){document.documentElement.classList.add('is-phone');}
+function T(v){return D.url+'?via='+v;}
+function TXT(v){return D.text.replace('URL',T(v));}
+function each(k,fn){Array.prototype.forEach.call(document.querySelectorAll('[data-sh="'+k+'"]'),fn);}
+function say(el,t){var w=el.closest('[data-share]');var m=w&&w.querySelector('.sh-msg');if(m)m.textContent=t;}
+function where(el){var w=el.closest('[data-share]');return (w&&w.getAttribute('data-share'))||'page';}
+each('mail',function(a){var p=where(a);a.href='mailto:?subject='+encodeURIComponent("Want to join our Route 66 pickleball trip?")+'&body='+encodeURIComponent(TXT(p+'-email'));});
+each('fb',function(a){a.href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(T(where(a)+'-facebook'));});
+each('native',function(b){b.addEventListener('click',function(){var v=where(b)+'-share';
+  if(navigator.share){navigator.share({title:"Let's rally up on Route 66!",text:TXT(v).replace(' '+T(v),''),url:T(v)}).catch(function(e){if(!e||e.name!=='AbortError')say(b,'Sharing is not available here. Use Copy link.');});}
+  else{say(b,'Use one of the buttons beside this one.');}});});
+each('copy',function(b){b.addEventListener('click',function(){var u=T(where(b)+'-copy');
+  if(navigator.clipboard){navigator.clipboard.writeText(u).then(function(){say(b,'Link copied.');},function(){say(b,u);});}else{say(b,u);}});});
+})();
+</script>`;
+}
+
+function boxes(dir: string) {
+  return DEPARTURES.filter((d) => d.dir === dir)
+    .map((d) => `            <label class="dep"><input type="checkbox" name="departures" value="${d.code}"> ${esc(d.start)} to ${esc(d.end)}, 2027</label>`)
+    .join("\n");
+}
+
+/** The public rally page: route66pickleballtour.com/rally/<slug>. */
+export function rallyPage(o: Organizer) {
+  const name = esc(o.first);
+  const note = o.message && !o.message_hidden
+    ? `<div class="orgnote"><p class="who">A note from ${name}</p><q>${esc(o.message)}</q></div>` : "";
+  const pref = o.departure_pref
+    ? `<p class="lede">${name} is hoping for <strong>${esc(depShort(o.departure_pref))}</strong>, ${esc(o.departure_pref.endsWith("W") ? "westbound" : "eastbound")}. Tick it if it works for you, plus any other dates you could make.</p>` : "";
+  const body = `<header class="sub-hero">
+  <div class="wrap">
+    <span class="label">You&rsquo;re invited</span>
+    <h1>Let&rsquo;s rally up on Route 66!</h1>
+    <p class="lede">${name} is getting a group together for the Route 66 Pickleball Tour in 2027. Tell us which departures you could make, and we&rsquo;ll find the one that works for the most of you.</p>
+    ${note}${pref}
+    <p><a class="cta" href="#rally">Count me in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    <div class="share-strip" data-share="hero"><span class="share-lead">Know someone who&rsquo;d come? Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
+  </div>
+</header>
+<section class="guide">
+  <div class="wrap rally-layout">
+  <div class="gmain">
+    <span class="script">Here&rsquo;s how the rally works</span>
+    <h2>From maybe to on the road.</h2>
+    <ol class="gsteps">
+      <li><strong>Pick every departure you could make.</strong> Tick all the dates that work for you. It&rsquo;s not a booking, and it costs nothing. Know someone who&rsquo;d come? Pass the page on: everyone who signs up counts toward the ${GROUP_MIN}.</li>
+      <li><strong>We count heads.</strong> When ${GROUP_MIN} guests have picked the same departure, ${name}&rsquo;s group is on for that date, and we let everyone who picked it know.</li>
+      <li><strong>You have 10 days to book.</strong> Everyone who picked that departure gets the group code by email. Book with the code to get the group price, and pay your deposit. Your deposit stays refundable while the group fills.</li>
+      <li><strong>At ${GROUP_MIN} deposits, you&rsquo;re going.</strong> Once ${GROUP_MIN} guests have booked, the group is confirmed and deposits become non-refundable under our <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
+    </ol>
+    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} deposits within the 10 days, your deposit is refunded. If someone drops out after the group is confirmed, the group needs a replacement before the departure&rsquo;s go or no-go date.</p>
+    <h2>What the tour is.</h2>
+    <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
+    <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
+  </div>
+  <div class="gform-card" id="rally">
+    <h2>Count me in</h2>
+    <form class="gform" id="rallyform" method="POST" action="/api/rally/join" novalidate>
+      <input type="hidden" name="slug" value="${esc(o.slug)}">
+      <input type="hidden" name="via" value="">
+      <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="grid">
+        <div class="field"><label for="r-nm">Your name</label><input id="r-nm" name="name" autocomplete="name" maxlength="120" required></div>
+        <div class="field"><label for="r-em">Email</label><input id="r-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      </div>
+      <div class="field"><label for="r-who">Who&rsquo;s coming</label>
+        <select id="r-who" name="party" required><option value="">Choose one</option><option value="1">Just me</option><option value="2">Me and one more</option></select></div>
+      <fieldset>
+        <legend>Departures I could make</legend>
+        <div class="depcols">
+          <div><h3>Westbound</h3>
+${boxes("Westbound")}
+          </div>
+          <div><h3>Eastbound</h3>
+${boxes("Eastbound")}
+          </div>
+        </div>
+      </fieldset>
+      <div class="cf-turnstile" data-sitekey="${SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
+      <button class="cta cta-red" type="submit">Count me in</button>
+      <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
+      <p class="gnote">We&rsquo;ll email you when a departure you picked reaches ${GROUP_MIN}. Already signed up? Use the same email to change your dates.</p>
+    </form>
+    <div class="rshare" id="rshare" data-share="after" hidden>
+      <h2>You&rsquo;re on the list!</h2>
+      <p>Know someone who&rsquo;d come along? Share ${name}&rsquo;s rally page. Everyone who signs up counts toward the ${GROUP_MIN}, and it&rsquo;s no risk for them either.</p>
+      ${shareButtons()}
+      <p class="rmsg sh-msg" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+  </div>
+</section>
+${OTR_SECTION}`;
+  const tail = `<script>
+(function(){
+  var f=document.getElementById('rallyform'),msg=document.getElementById('rmsg'),btn=f.querySelector('button[type=submit]');
+  try{var via=new URLSearchParams(location.search).get('via')||'';f.elements.via.value=via.slice(0,40);}catch(_){}
+  window.pdtRallyCheckFailed=function(){msg.textContent="The quick check didn't load. Please email hello@pickle.tours or call 1-888-774-DINK instead.";};
+  f.addEventListener('submit',function(e){
+    e.preventDefault();msg.textContent='';
+    if(!f.checkValidity()){f.reportValidity();msg.textContent='Please fill in your name, email and who\\u2019s coming.';return;}
+    if(!f.querySelector('input[name=departures]:checked')){msg.textContent='Please tick at least one departure you could make.';return;}
+    var fd=new FormData(f);
+    if(!fd.get('cf-turnstile-response')){msg.textContent='One moment, please finish the quick check above the button.';return;}
+    btn.disabled=true;msg.textContent='Sending\\u2026';
+    fetch(f.action,{method:'POST',body:fd,headers:{Accept:'application/json'}})
+      .then(function(r){return r.json().catch(function(){return {ok:false};});})
+      .then(function(d){
+        if(d.ok){msg.textContent=d.updated?'Your dates are updated. Check your email.':'You\\u2019re in. Check your email.';
+          var b=document.getElementById('rshare');b.hidden=false;b.scrollIntoView({behavior:'smooth',block:'start'});
+          try{(window.dataLayer=window.dataLayer||[]).push({event:'generate_lead',lead_source:'group_rally'});}catch(_){}}
+        else{msg.textContent=d.error||"That didn't go through. Please email hello@pickle.tours instead.";}
+        if(window.turnstile)try{turnstile.reset(f.querySelector('.cf-turnstile'));}catch(_){}
+      })
+      .catch(function(){msg.textContent="That didn't go through. Please email hello@pickle.tours instead.";})
+      .finally(function(){btn.disabled=false;});
+  });
+})();
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+${shareScript(o)}
+${CLUB_JS}
+<script src="https://pickle.tours/attrib.js" defer></script>`;
+  return page(`Let's rally up on Route 66! ${o.first}'s group`, `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o) });
+}
+
+const STATUS_TEXT: Record<string, string> = {
+  forming: "Forming", waiting_code: "Reached 12: code on its way", on: "On: booking open", confirmed: "Confirmed", closed: "Closed",
+};
+
+/** The organizer's own page: counts per departure, links, the post. route66pickleballtour.com/rally/<slug>/me?k=<token> */
+export function organizerPage(o: Organizer, t: Record<string, number>) {
+  const rows = DEPARTURES.filter((d) => (t[d.code] ?? 0) > 0 || o.groups[d.code])
+    .sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0))
+    .map((d) => {
+      const n = t[d.code] ?? 0, g = groupOf(o, d.code);
+      const extra = g.status === "on" && g.book_by ? `<br><small>Book by ${esc(niceDate(g.book_by))}</small>` : "";
+      return `<tr><td>${esc(depText(d.code))}</td><td><strong>${n}</strong> of ${GROUP_MIN}<div class="bar"><i style="width:${Math.min(100, Math.round((n / GROUP_MIN) * 100))}%"></i></div></td><td>${esc(STATUS_TEXT[g.status] ?? g.status)}${extra}</td></tr>`;
+    }).join("");
+  const body = `<header class="sub-hero"><div class="wrap">
+  <span class="label">Your rally</span>
+  <h1>${esc(o.first)}&rsquo;s group</h1>
+  <p class="lede">This page is just for you. Keep its link to yourself. Your rally page, the one to share, is <a href="${esc(rallyUrl(o))}" style="color:#fff">${esc(rallyUrl(o).replace("https://", ""))}</a>.</p>
+  <div class="share-strip" data-share="org"><span class="share-lead">Share your rally page:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
+</div></header>
+<section class="guide"><div class="wrap">
+  <h2>Where your group stands.</h2>
+  ${rows ? `<table class="tally"><thead><tr><th>Departure</th><th>Signed up</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`
+    : "<p>No one has signed up yet. Share your rally page to get things going.</p>"}
+  <p class="gnote">Each sign-up counts as one or two guests, as they told us. When ${GROUP_MIN} pick the same departure, we email them all your group code.</p>
+  <h2>Your kit.</h2>
+  <p><a class="btn" href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">Open your printable flyer</a></p>
+  <p>A ready-made post for Facebook, a club newsletter or a group chat:</p>
+  <p class="postbox" id="post">${esc(postText(o))}</p>
+  <p><button type="button" class="shb shb-copy" id="copypost">${ICON.copy}<span>Copy the post</span></button> <span class="rmsg" id="postmsg" role="status" aria-live="polite"></span></p>
+  <p class="gnote">Want to change your note on the rally page? Email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a> or call or text <a href="tel:+18887743465">1-888-774-DINK</a>.</p>
+</div></section>`;
+  const tail = `${shareScript(o)}<script>document.getElementById('copypost').addEventListener('click',function(){var t=document.getElementById('post').textContent,m=document.getElementById('postmsg');
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){m.textContent='Post copied.';},function(){m.textContent='Select the post above and copy it.';});}else{m.textContent='Select the post above and copy it.';}});</script>`;
+  return page(`${o.first}'s rally`, "Your rally page counts", body, { tail, analytics: false });
+}
+
+/** Printable flyer, one letter-size page. The QR code goes to the rally page tagged ?via=flyer. */
+export function flyerPage(o: Organizer, qrSvg: string) {
+  const note = o.message && !o.message_hidden ? `<p class="fnote">&ldquo;${esc(o.message)}&rdquo;<br><span>&mdash; ${esc(o.first)}</span></p>` : "";
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(o.first)}'s Route 66 rally flyer</title><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Passion+One:wght@700&family=Barlow+Condensed:wght@600;700&family=Atkinson+Hyperlegible+Next:wght@400;700&family=Yesteryear&display=swap" rel="stylesheet">
+<style>
+@page{size:letter;margin:0.5in}
+*{box-sizing:border-box}body{margin:0;background:#ddd;font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;color:#2E2925}
+.sheet{width:7.5in;min-height:10in;margin:24px auto;background:#FEEFD0;border:3px solid #0135A4;border-radius:28px;padding:.45in .5in;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.16in}
+.logo{height:1.25in;width:auto}
+.kicker{font-family:'Yesteryear',cursive;font-size:30px;margin:0}
+h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:54px;line-height:1;margin:0}
+.lede{font-size:19px;max-width:6in;margin:0}
+.fnote{font-size:18px;font-style:italic;max-width:5.8in;margin:0;background:#fff;border-radius:16px;padding:.14in .2in;border-left:6px solid #D40000}
+.fnote span{font-style:normal;font-weight:700}
+.qr{width:2.6in;height:2.6in;background:#fff;padding:.12in;border-radius:14px;border:3px solid #2E2925}
+.qr svg{width:100%;height:100%;display:block}
+.steps{font-size:17px;margin:0;text-align:left;max-width:6in}
+.steps li{margin:.04in 0}
+.url{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:22px;letter-spacing:.03em;color:#0135A4;margin:0}
+.fine{font-size:12px;color:#6B5A48;margin:auto 0 0}
+.bar{max-width:7.5in;margin:16px auto 0;text-align:center}
+.bar button{font:700 18px 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;background:#D40000;color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}
+@media print{body{background:#fff}.bar{display:none}.sheet{margin:0;border-width:3px}}
+</style></head><body>
+<div class="bar"><button type="button" onclick="window.print()">Print or save as PDF</button></div>
+<main class="sheet">
+  <img class="logo" src="/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour">
+  <p class="kicker">You&rsquo;re invited</p>
+  <h1>Let&rsquo;s rally up on Route&nbsp;66!</h1>
+  <p class="lede">${esc(o.first)} is getting a group together for the Route 66 Pickleball Tour in 2027: eleven days by motorcoach between Chicago and Santa Monica, with pickleball all along the way.</p>
+  ${note}
+  <div class="qr" role="img" aria-label="QR code to ${esc(o.first)}'s rally page">${qrSvg}</div>
+  <p class="url">${esc(rallyUrl(o).replace("https://", ""))}</p>
+  <ol class="steps">
+    <li>Scan the code and tick every departure you could make.</li>
+    <li>It&rsquo;s not a booking: nothing to pay unless ${GROUP_MIN} of us pick the same dates.</li>
+    <li>When ${GROUP_MIN} do, we all get the group code and 10 days to book.</li>
+  </ol>
+  <p class="fine">Pickle Dot Tours &middot; Call or text 1-888-774-DINK &middot; hello@pickle.tours</p>
+</main></body></html>`;
+}
+
+/** Plain page for messages: not found, signed out, done. */
+export function messagePage(title: string, text: string, status = 200) {
+  const body = `<header class="sub-hero"><div class="wrap"><h1>${esc(title)}</h1><p class="lede">${text}</p></div></header>`;
+  return new Response(page(title, title, body, { analytics: false }), {
+    status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+export function htmlResponse(body: string, status = 200, extra: Record<string, string> = {}) {
+  return new Response(body, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", ...extra } });
+}
+
+// ---------- admin ----------
+
+export function adminSignInPage(sent = false) {
+  const body = `<header class="sub-hero"><div class="wrap"><span class="label">Team only</span><h1>Rally admin</h1>
+${sent ? `<p class="lede">If that email is on the team list, a sign-in link is on its way. It works once, for 15 minutes.</p>`
+    : `<p class="lede">Enter your email and we&rsquo;ll send you a sign-in link.</p>`}
+</div></header>
+<section class="guide"><div class="wrap">
+<form class="gform" method="POST" action="/rally-admin/link" style="max-width:28rem">
+  <div class="field"><label for="a-em">Email</label><input id="a-em" name="email" type="email" autocomplete="email" required></div>
+  <button class="cta cta-red" type="submit">Send me a link</button>
+</form></div></section>`;
+  return page("Rally admin", "Rally admin", body, { analytics: false });
+}
+
+export interface AdminRow { o: Organizer; joins: Join[]; t: Record<string, number> }
+
+export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<string, number>, flash = "", who = "") {
+  const blocks = rows.map(({ o, joins, t }) => {
+    const deps = DEPARTURES.filter((d) => (t[d.code] ?? 0) > 0 || o.groups[d.code]).sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0));
+    const depRows = deps.map((d) => {
+      const n = t[d.code] ?? 0, g = groupOf(o, d.code);
+      const hidden = `<input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="dep" value="${d.code}">`;
+      let act = "";
+      if (g.status === "waiting_code" || (g.status === "forming" && n >= GROUP_MIN)) {
+        act = `<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="send_code">
+<input name="code" required maxlength="40" placeholder="Group code from Tour Amigo" autocomplete="off" style="max-width:14rem"> <button class="btn" type="submit">Send to ${n}</button></form>`;
+      } else if (g.status === "on") {
+        const seats = seatsUsed[d.code] ?? 0;
+        act = `<p style="margin:0 0 .4rem">Code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Book by ${g.book_by ? esc(niceDate(g.book_by)) : "?"}.</p>
+<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="confirm">
+<label>Deposits <input name="deposits" type="number" min="0" max="99" value="${g.deposits ?? ""}" style="width:5rem"></label>
+<label>Free seats to award <select name="seats">${[0, 1, 2].map((k) => `<option value="${k}"${k === (seats >= 2 ? 0 : 1) ? " selected" : ""}>${k}</option>`).join("")}</select></label>
+<small>(${seats} of 2 used on this departure)</small> <button class="btn" type="submit">Mark confirmed</button></form>
+<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="close"><button class="btn" type="submit" style="background:#888">Close without confirming</button></form>`;
+      } else if (g.status === "confirmed") {
+        act = `Confirmed ${g.confirmed_at ? esc(niceDate(g.confirmed_at)) : ""}, ${g.deposits ?? "?"} deposits, ${g.seats_awarded ?? 0} free seat(s).`;
+      } else if (g.status === "closed") act = "Closed.";
+      return `<tr><td>${esc(depText(d.code))}<br><small>${d.code}</small></td><td><strong>${n}</strong></td><td>${esc(STATUS_TEXT[g.status])}</td><td>${act}</td></tr>`;
+    }).join("");
+    const people = joins.map((j) => `<li>${esc(j.name)} &lt;${esc(j.email)}&gt;, party of ${j.party}: ${j.departures.join(", ")}${j.via ? ` <small>via ${esc(j.via)}</small>` : ""}</li>`).join("");
+    const msgToggle = o.message ? `<form method="POST" action="/rally-admin/act" style="display:inline"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="action" value="${o.message_hidden ? "show_msg" : "hide_msg"}"><button type="submit" class="btn" style="padding:.3rem .8rem;font-size:.85rem">${o.message_hidden ? "Show note" : "Hide note"}</button></form>` : "";
+    return `<article style="background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0">
+<h3 style="margin:0">${esc(o.name)} <small style="font-family:inherit;font-size:.9rem;color:#555">${esc(o.email)} &middot; ${esc(o.phone)} &middot; started ${esc(niceDate(o.created_at))}</small></h3>
+<p style="margin:.3rem 0"><a href="${esc(rallyUrl(o))}" target="_blank" rel="noopener">${esc(rallyUrl(o).replace("https://", ""))}</a> &middot; <a href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">flyer</a> &middot; hoped for: ${o.departure_pref ? esc(depShort(o.departure_pref)) + " " + o.departure_pref : "friends decide"} &middot; own seat booked: ${esc(o.booked || "?")} &middot; expects: ${esc(o.size || "?")}</p>
+${o.message ? `<p style="margin:.3rem 0"><em>${o.message_hidden ? "(hidden) " : ""}&ldquo;${esc(o.message)}&rdquo;</em> ${msgToggle}</p>` : ""}
+${depRows ? `<table class="tally"><thead><tr><th>Departure</th><th>Guests</th><th>Status</th><th>Next step</th></tr></thead><tbody>${depRows}</tbody></table>` : "<p>No sign-ups yet.</p>"}
+${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" : "s"}</summary><ul>${people}</ul></details>` : ""}
+</article>`;
+  }).join("");
+  const body = `<header class="sub-hero"><div class="wrap"><span class="label">Team only</span><h1>Rally admin</h1>
+<p class="lede">${rows.length} organizer${rows.length === 1 ? "" : "s"}. When a departure reaches ${GROUP_MIN}, make the group code in Tour Amigo, enter it beside that departure and press Send. Everyone who picked it gets the code and 10 days to book.</p>
+${flash ? `<p class="lede" style="background:#E7FB20;color:#04421D;padding:.5rem .9rem;border-radius:10px;display:inline-block">${esc(flash)}</p>` : ""}
+<p style="font-size:.9rem">Signed in as ${esc(who)}. <a style="color:#fff" href="/rally-admin/out">Sign out</a></p>
+</div></header>
+<section class="guide"><div class="wrap">${blocks || "<p>No organizers yet.</p>"}</div></section>`;
+  return page("Rally admin", "Rally admin", body, { analytics: false });
+}

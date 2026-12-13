@@ -565,8 +565,8 @@ DEPARTURES = [
 ]
 
 GROUPS_JS = """<script>
-/* Both forms go to /api/contact (Turnstile-checked, emailed to hello@pickle.tours, which feeds the Customer Support board).
-   The details are written into the message so the team sees everything in one note. */
+/* The block form goes to /api/contact (Turnstile-checked, emailed to hello@pickle.tours, which feeds the Customer Support
+   board), with the details written into one note. The organizer form goes to /api/rally/start (rally page + kit email). */
 (function(){
   function v(f,n){var e=f.elements[n];return e?String(e.value||"").trim():"";}
   function depLabel(f){var s=f.elements["departure"];return s&&s.selectedIndex>0?s.options[s.selectedIndex].text:"";}
@@ -592,20 +592,30 @@ GROUPS_JS = """<script>
         lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Rooms for two players: "+r.t,"Rooms for one player: "+r.o,
           "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
-      } else {
-        lines=["NEW GROUP ORGANIZER","","Phone: "+v(f,"phone"),"Departure: "+(depLabel(f)||"let friends decide"),"Own seat booked: "+v(f,"booked"),
-          "Friends expected: "+(v(f,"size")||"not sure yet"),"Rally page message: "+(v(f,"rally_message")||"not given")];
       }
-      var fd=new FormData();
-      fd.append("name",v(f,"name")); fd.append("email",v(f,"email")); fd.append("message",lines.join("\\n"));
-      fd.append("bot-field",v(f,"bot-field")); fd.append("page",location.pathname+"#"+(kind==="block"?"block":"start"));
-      var ts=f.querySelector("[name=cf-turnstile-response]"); fd.append("cf-turnstile-response",ts?ts.value:"");
+      var fd;
+      if(kind==="block"){
+        fd=new FormData();
+        fd.append("name",v(f,"name")); fd.append("email",v(f,"email")); fd.append("message",lines.join("\\n"));
+        fd.append("bot-field",v(f,"bot-field")); fd.append("page",location.pathname+"#block");
+        var ts=f.querySelector("[name=cf-turnstile-response]"); fd.append("cf-turnstile-response",ts?ts.value:"");
+      } else {
+        /* Organizers go to /api/rally/start, which makes their rally page at once and emails the kit. */
+        fd=new FormData(f);
+      }
       if(!fd.get("cf-turnstile-response")){msg.textContent="One moment, please finish the quick check above the button.";return;}
       btn.disabled=true; msg.textContent="Sending\\u2026";
       fetch(f.action,{method:"POST",body:fd,headers:{Accept:"application/json"}})
         .then(function(r){return r.json().catch(function(){return {ok:false};});})
         .then(function(d){
-          if(d.ok){f.reset();msg.textContent=kind==="block"?"Thanks, your note is in. We'll be in touch by email.":"Thanks, you're in. Your rally kit is on its way to your email.";
+          if(d.ok){f.reset();
+            if(kind==="block"){msg.textContent="Thanks, your note is in. We'll be in touch by email.";}
+            else if(d.url&&/^https:\\/\\/[^\\/]+\\/rally\\/[a-z0-9-]+$/.test(d.url)){
+              msg.textContent="Your rally page is ready: ";var a=document.createElement("a");a.href=d.url;a.target="_blank";a.rel="noopener";
+              a.textContent=d.url.replace("https://","");msg.appendChild(a);
+              msg.appendChild(document.createTextNode(". Your kit is in your email: share links, your flyer and a ready-made post."));}
+            else if(d.existing){msg.textContent="You already have a rally page. We've emailed you its link and your kit again.";}
+            else{msg.textContent="Thanks, you're in. Your rally kit is on its way to your email.";}
             try{(window.dataLayer=window.dataLayer||[]).push({event:"generate_lead",lead_source:kind==="block"?"group_block":"group_leader"});}catch(_){}}
           else{msg.textContent=d.error||"That didn't go through. Please email hello@pickle.tours instead.";}
           if(window.turnstile)try{turnstile.reset(f.querySelector(".cf-turnstile"));}catch(_){}
@@ -658,7 +668,7 @@ def groups_page():
 
     <div class="gform-card" id="start">
       <h2>Get my rally kit</h2>
-      <form class="gform" data-kind="leader" method="POST" action="/api/contact" novalidate>
+      <form class="gform" data-kind="leader" method="POST" action="/api/rally/start" novalidate>
         <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div class="grid">
           <div class="field"><label for="l-nm">Your name</label><input id="l-nm" name="name" autocomplete="name" maxlength="120" required></div>
@@ -737,7 +747,26 @@ def sitemap(paths):
 """, encoding="utf-8")
 
 
+def site_shell():
+    """Write netlify/lib/site-shell.mts: the site's look (styles, menu, footer, On the Road) for pages the
+    rally functions draw on request, so they always match the built pages. Generated; edit this script, not the file."""
+    deps = [{"code": c, "dir": "Westbound" if c.endswith("W") else "Eastbound", "start": a, "end": b,
+             "label": f"{'Westbound' if c.endswith('W') else 'Eastbound'}: {a} to {b}, 2027",
+             "route": "Chicago to Santa Monica" if c.endswith("W") else "Santa Monica to Chicago"} for c, a, b in DEPARTURES]
+    consts = {
+        "CSS": BASE_CSS + EXTRA_CSS, "NAV": nav(), "FOOTER": FOOTER, "GTM_HEAD": GTM_HEAD, "GTM_BODY": GTM_BODY,
+        "OTR_SECTION": OTR_SECTION, "CLUB_JS": CLUB_JS, "SHARE_IMG": SHARE_IMG,
+    }
+    out = ["// Generated by tools/build_pages.py from index.html. Do not edit by hand: change the builder, then rebuild.\n"]
+    for k, v in consts.items():
+        out.append(f"export const {k} = {json.dumps(v, ensure_ascii=False)};\n")
+    out.append("export interface Departure { code: string; dir: string; start: string; end: string; label: string; route: string }\n")
+    out.append(f"export const DEPARTURES: Departure[] = {json.dumps(deps, ensure_ascii=False)};\n")
+    (ROOT / "netlify" / "lib" / "site-shell.mts").write_text("".join(out), encoding="utf-8")
+
+
 if __name__ == "__main__":
+    site_shell()
     built = [write(*itinerary_page()), write(*faq_page()), write(*info_session_page()), write(*groups_page())]
     built += [write(*city_page(c, i)) for i, c in enumerate(D.CITIES)]
     sitemap(built)

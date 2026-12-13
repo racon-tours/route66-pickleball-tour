@@ -1,0 +1,81 @@
+import type { Context, Config } from "@netlify/functions";
+import { useBase,
+  Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, emailKey, validEmail, firstName,
+  isDep, turnstileOk, send, NOTIFY_TO,
+} from "../lib/rally.mts";
+import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
+
+/**
+ * POST /api/rally/join — "Count me in" on a rally page.
+ * Saves the friend (the same email again updates their dates), emails them a confirmation, emails the organizer a
+ * running count. When a departure first reaches 12 guests it waits for the group code: the organizer and the team
+ * are told, and the team sends the code from /rally-admin. Anyone who picks a departure whose code already went
+ * out (and whose 10 days aren't up) gets the code right away.
+ */
+const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+
+export default async (req: Request, ctx: Context) => {
+  useBase(req, ctx);
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  const form = await req.formData().catch(() => null);
+  if (!form) return json({ ok: false, error: "That didn't go through. Please try again." }, 400);
+  const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
+  if (s("bot-field")) return json({ ok: true });
+
+  const o = await orgBySlug(ctx, s("slug", 60).toLowerCase());
+  if (!o) return json({ ok: false, error: "We couldn't find this rally. Please check the link." }, 404);
+
+  const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase();
+  const party = s("party", 2) === "2" ? 2 : s("party", 2) === "1" ? 1 : 0;
+  const deps = [...new Set(form.getAll("departures").map((d) => String(d).toUpperCase()).filter(isDep))];
+  if (!name || !validEmail(email) || !party) return json({ ok: false, error: "Please add your name, a valid email and who's coming." }, 400);
+  if (!deps.length) return json({ ok: false, error: "Please tick at least one departure you could make." }, 400);
+  if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) return json({ ok: false, error: "The spam check didn't pass. Please try again." }, 400);
+
+  const key = `join/${o.token}/${await emailKey(email)}`;
+  const prev = (await store(ctx).get(key, { type: "json" })) as Join | null;
+  const now = new Date().toISOString();
+  const j: Join = {
+    org: o.token, name, first: firstName(name), email, party: party as 1 | 2, departures: deps,
+    via: prev?.via ?? (s("via", 40).replace(/[^a-z0-9-]/gi, "") || undefined),
+    code_sent: prev?.code_sent ?? {}, created_at: prev?.created_at ?? now, updated_at: now,
+  };
+  await putJoin(ctx, j);
+
+  const joins = await listJoins(ctx, o.token);
+  if (!joins.some((x) => x.email === j.email)) joins.push(j); // in case the list lags the write
+  const t = tally(joins);
+
+  const reached: string[] = [];
+  let orgChanged = false;
+  for (const d of deps) {
+    const g = groupOf(o, d);
+    if (g.status === "forming" && (t[d] ?? 0) >= GROUP_MIN) {
+      o.groups[d] = { ...g, status: "waiting_code", reached_at: now };
+      reached.push(d);
+      orgChanged = true;
+    }
+  }
+  if (orgChanged) await putOrg(ctx, o);
+
+  // Departures whose code is already out and still open: send it now.
+  let joinChanged = false;
+  for (const d of deps) {
+    const g = groupOf(o, d);
+    if (g.status === "on" && g.code && g.book_by && Date.parse(g.book_by) > Date.now() && !j.code_sent?.[d]) {
+      if (await send(ctx, codeEmail(o, j, d, g.code, g.book_by))) { j.code_sent![d] = now; joinChanged = true; }
+    }
+  }
+  if (joinChanged) await putJoin(ctx, j);
+
+  const waiting = deps.filter((d) => groupOf(o, d).status === "waiting_code");
+  await send(ctx, friendEmail(o, j, waiting));
+  await send(ctx, orgCountEmail(o, j, t, !prev));
+  for (const d of reached) {
+    await send(ctx, orgReachedEmail(o, d, t[d]));
+    await send(ctx, { ...teamReachedEmail(o, d, t[d]), to: NOTIFY_TO() });
+  }
+  return json({ ok: true, updated: !!prev });
+};
+
+export const config: Config = { path: "/api/rally/join" };

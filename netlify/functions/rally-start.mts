@@ -1,0 +1,78 @@
+import type { Context, Config } from "@netlify/functions";
+import { useBase,
+  Organizer, store, putOrg, getOrg, randomToken, slugSuffix, emailKey, validEmail, cleanMessage, firstName, isDep,
+  turnstileOk, clientIp, send, NOTIFY_TO, rallyUrl,
+} from "../lib/rally.mts";
+import { kitEmail, kitAgainEmail, teamNewOrgEmail } from "../lib/rally-emails.mts";
+import { messagePage } from "../lib/rally-pages.mts";
+
+/**
+ * POST /api/rally/start — the organizer form on /groups ("Get my rally kit").
+ * Makes the organizer's rally page at once (route66pickleballtour.com/rally/<first-name>-<4 letters>), emails the
+ * kit (page link, share links, flyer, ready-made post, private counts page) and tells hello@pickle.tours.
+ * One rally page per email: filling in the form again just re-sends the kit (the note isn't changed, since
+ * anyone could type someone else's email).
+ */
+const wantsJson = (req: Request) => (req.headers.get("accept") ?? "").includes("application/json");
+
+function reply(req: Request, body: Record<string, unknown>, status = 200) {
+  if (wantsJson(req)) return Response.json(body, { status, headers: { "cache-control": "no-store" } });
+  if (body.ok) return messagePage("Your rally kit is on its way", "Check your email for your rally page, your flyer and a ready-made post.");
+  return messagePage("That didn't go through", String(body.error ?? "Please try again."), status);
+}
+
+export default async (req: Request, ctx: Context) => {
+  useBase(req, ctx);
+  if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
+  const form = await req.formData().catch(() => null);
+  if (!form) return reply(req, { ok: false, error: "That didn't go through. Please try again." }, 400);
+  const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
+  if (s("bot-field")) return reply(req, { ok: true }); // honeypot
+
+  const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase(), phone = s("phone", 40);
+  if (!name || !validEmail(email) || phone.replace(/\D/g, "").length < 7) {
+    return reply(req, { ok: false, error: "Please add your name, a valid email and a phone number." }, 400);
+  }
+  const dep = s("departure", 10).toUpperCase();
+  if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) {
+    return reply(req, { ok: false, error: "The spam check didn't pass. Please try again." }, 400);
+  }
+
+  const st = store(ctx);
+  const ek = await emailKey(email);
+  const existing = await st.get(`orgmail/${ek}`);
+  if (existing) {
+    const o = await getOrg(ctx, String(existing));
+    if (o) {
+      await send(ctx, kitAgainEmail(o));
+      return reply(req, { ok: true, existing: true });
+    }
+  }
+
+  const first = firstName(name);
+  const base = first.normalize("NFKD").replace(/[^A-Za-z]/g, "").toLowerCase().slice(0, 20) || "group";
+  let slug = "";
+  for (let i = 0; i < 8 && !slug; i++) {
+    const c = `${base}-${slugSuffix(4)}`;
+    if (!(await st.get(`slug/${c}`))) slug = c;
+  }
+  if (!slug) return reply(req, { ok: false, error: "That didn't go through. Please try again." }, 500);
+
+  const now = new Date().toISOString();
+  const o: Organizer = {
+    token: randomToken(20), slug, name, first, email, phone,
+    message: cleanMessage(s("rally_message", 600)),
+    departure_pref: isDep(dep) ? dep : undefined,
+    booked: s("booked", 20), size: s("size", 30), ip: clientIp(req) || undefined,
+    groups: {}, created_at: now, updated_at: now,
+  };
+  await putOrg(ctx, o);
+  await st.set(`slug/${slug}`, o.token);
+  await st.set(`orgmail/${ek}`, o.token);
+
+  const sent = await send(ctx, kitEmail(o));
+  await send(ctx, { ...teamNewOrgEmail(o), to: NOTIFY_TO() });
+  return reply(req, { ok: true, url: rallyUrl(o), emailed: sent });
+};
+
+export const config: Config = { path: "/api/rally/start" };

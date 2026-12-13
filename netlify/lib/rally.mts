@@ -1,0 +1,290 @@
+/**
+ * Group rally program (Mike, 13 Dec 2026). An organizer fills in the form on /groups and gets a rally page
+ * right away; friends tick every 2027 departure they could make. When 12 guests pick the same departure the
+ * group is on: Mike makes the group code in Tour Amigo, enters it in /rally-admin, and everyone who picked that
+ * departure gets the code by email with 10 days to book. At 12 deposits the group is confirmed.
+ *
+ * Storage: Netlify Blobs. Production uses store "rally"; every other deploy context uses "rally-preview", so
+ * testing never touches real records. Group codes live only here (never in git: this repo is public).
+ *
+ * Keys:
+ *   org/<token>                JSON Organizer (token is unguessable; it also opens the organizer's own page)
+ *   slug/<slug>                organizer token that owns /rally/<slug>
+ *   orgmail/<sha256(email)>    organizer token for that email (one rally page per email)
+ *   join/<token>/<sha(email)>  JSON Join (one per friend per rally)
+ *   admin-link/<sha(t)>        JSON {email, exp}   one-time sign-in link for /rally-admin (15 minutes)
+ *   admin-sess/<sha(s)>        JSON {email, exp}   signed-in session for /rally-admin (7 days)
+ */
+import { getStore } from "@netlify/blobs";
+import { DEPARTURES, type Departure } from "./site-shell.mts";
+
+export const SITE = "https://route66pickleballtour.com";
+export const GROUP_MIN = 12;          // guests on one departure for a group to be on, and deposits to confirm it
+export const BOOK_DAYS = 10;          // calendar days to book once the code goes out (Mike, 13 Dec 2026)
+export const SECOND_SEAT_AT = 24;     // deposits for the organizer's second free seat
+export const SEATS_PER_DEPARTURE = 2; // free organizer seats on each departure, first groups to 12 deposits
+export const TZ = "America/Chicago";
+
+export type GroupStatus = "forming" | "waiting_code" | "on" | "confirmed" | "closed";
+
+export interface GroupState {
+  status: GroupStatus;
+  reached_at?: string;   // when it first reached GROUP_MIN
+  code?: string;         // the Tour Amigo group code (private)
+  on_at?: string;        // when the code went out
+  book_by?: string;      // ISO, end of day 10 in Central time
+  deposits?: number;     // entered by hand from Tour Amigo
+  seats_awarded?: number;
+  confirmed_at?: string;
+  closed_at?: string;
+}
+
+export interface Organizer {
+  token: string;
+  slug: string;
+  name: string;
+  first: string;
+  email: string;
+  phone: string;
+  message: string;
+  message_hidden?: boolean;
+  departure_pref?: string;
+  booked?: string;
+  size?: string;
+  ip?: string;
+  groups: Record<string, GroupState>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Join {
+  org: string;
+  name: string;
+  first: string;
+  email: string;
+  party: 1 | 2;
+  departures: string[];
+  via?: string;
+  code_sent?: Record<string, string>; // departure -> when its code email went out
+  created_at: string;
+  updated_at: string;
+}
+
+// ---------- storage ----------
+
+let testStore: any = null;
+/** Tests only: swap in an in-memory store. */
+export function _setStore(s: any) { testStore = s; }
+
+export const isProduction = (ctx: any) => ctx?.deploy?.context === "production";
+
+export function store(ctx: any) {
+  if (testStore) return testStore;
+  return getStore({ name: isProduction(ctx) ? "rally" : "rally-preview", consistency: "strong" });
+}
+
+export async function sha256Hex(s: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function randomToken(bytes = 20): string {
+  const a = new Uint8Array(bytes);
+  crypto.getRandomValues(a);
+  return [...a].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+const SLUG_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+export function slugSuffix(n = 4): string {
+  const a = new Uint8Array(n);
+  crypto.getRandomValues(a);
+  return [...a].map((b) => SLUG_CHARS[b % SLUG_CHARS.length]).join("");
+}
+
+export const emailKey = async (email: string) => sha256Hex(email.trim().toLowerCase());
+
+export async function getOrg(ctx: any, token: string): Promise<Organizer | null> {
+  if (!/^[a-f0-9]{40}$/.test(token)) return null;
+  return (await store(ctx).get(`org/${token}`, { type: "json" })) as Organizer | null;
+}
+
+export async function putOrg(ctx: any, o: Organizer) {
+  o.updated_at = new Date().toISOString();
+  await store(ctx).setJSON(`org/${o.token}`, o);
+}
+
+export async function orgBySlug(ctx: any, slug: string): Promise<Organizer | null> {
+  if (!/^[a-z0-9-]{3,40}$/.test(slug)) return null;
+  const t = await store(ctx).get(`slug/${slug}`);
+  return t ? getOrg(ctx, String(t)) : null;
+}
+
+export async function listOrgs(ctx: any): Promise<Organizer[]> {
+  const s = store(ctx);
+  const { blobs } = await s.list({ prefix: "org/" });
+  const out: Organizer[] = [];
+  for (const b of blobs) {
+    const o = (await s.get(b.key, { type: "json" })) as Organizer | null;
+    if (o) out.push(o);
+  }
+  return out.sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+
+export async function listJoins(ctx: any, orgToken: string): Promise<Join[]> {
+  const s = store(ctx);
+  const { blobs } = await s.list({ prefix: `join/${orgToken}/` });
+  const out: Join[] = [];
+  for (const b of blobs) {
+    const j = (await s.get(b.key, { type: "json" })) as Join | null;
+    if (j) out.push(j);
+  }
+  return out.sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+
+export async function putJoin(ctx: any, j: Join) {
+  j.updated_at = new Date().toISOString();
+  await store(ctx).setJSON(`join/${j.org}/${await emailKey(j.email)}`, j);
+}
+
+/** Guests per departure: each sign-up counts as its party size (1 or 2). The organizer is not counted. */
+export function tally(joins: Join[]): Record<string, number> {
+  const t: Record<string, number> = {};
+  for (const j of joins) for (const d of j.departures) t[d] = (t[d] ?? 0) + j.party;
+  return t;
+}
+
+export function groupOf(o: Organizer, dep: string): GroupState {
+  return o.groups[dep] ?? { status: "forming" };
+}
+
+// ---------- departures and dates ----------
+
+export const DEP: Record<string, Departure> = Object.fromEntries(DEPARTURES.map((d) => [d.code, d]));
+export const isDep = (c: string) => Object.prototype.hasOwnProperty.call(DEP, c);
+/** "Apr 12–22, 2027, westbound (Chicago to Santa Monica)" */
+export function depText(code: string): string {
+  const d = DEP[code];
+  if (!d) return code;
+  const [sm] = d.start.split(" "), [em, ed] = d.end.split(" ");
+  const range = sm === em ? `${d.start}–${ed}` : `${d.start}–${d.end}`;
+  return `${range}, 2027, ${d.dir.toLowerCase()} (${d.route})`;
+}
+export function depShort(code: string): string {
+  const d = DEP[code];
+  if (!d) return code;
+  const [sm] = d.start.split(" "), [em, ed] = d.end.split(" ");
+  return `${sm === em ? `${d.start}–${ed}` : `${d.start}–${d.end}`}, 2027`;
+}
+
+/** End of the 10th calendar day after `from`, in Central time, as an ISO instant. */
+export function bookByFrom(from: Date): string {
+  const day = new Date(from.getTime() + BOOK_DAYS * 86400000);
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(day);
+  // 23:59 Central: try both offsets (CDT -5, CST -6) and keep the one that lands on that date.
+  for (const off of ["-05:00", "-06:00"]) {
+    const d = new Date(`${ymd}T23:59:00${off}`);
+    const back = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).format(d);
+    if (back.startsWith(ymd) && back.endsWith("23")) return d.toISOString();
+  }
+  return new Date(`${ymd}T23:59:00-06:00`).toISOString();
+}
+export function niceDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "long", month: "long", day: "numeric" }).format(new Date(iso));
+}
+
+// ---------- text helpers ----------
+
+export const esc = (s: unknown) =>
+  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+export const validEmail = (e: string) => /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(e) && e.length <= 200;
+
+/** Organizer notes go on a public page: no links, no markup, one paragraph, 500 characters. */
+export function cleanMessage(m: string): string {
+  return m.replace(/\bhttps?:\/\/\S+/gi, "").replace(/\bwww\.\S+/gi, "").replace(/<[^>]*>/g, "")
+    .replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").replace(/\s+/g, " ").trim().slice(0, 500);
+}
+export const firstName = (n: string) => (n.trim().split(/\s+/)[0] || "Your friend").slice(0, 40);
+
+/** Rally links use the live site in production and the test site's own address everywhere else, so a test
+ *  deploy's emails point at pages that exist there. Every rally function calls useBase() first. */
+let BASE = SITE;
+export function useBase(req: Request, ctx: any) {
+  BASE = isProduction(ctx) ? SITE : new URL(req.url).origin;
+}
+export const base = () => BASE;
+export const rallyUrl = (o: Organizer) => `${BASE}/rally/${o.slug}`;
+export const orgPageUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/me?k=${o.token}`;
+export const flyerUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/flyer`;
+export const tagged = (o: Organizer, via: string) => `${rallyUrl(o)}?via=${encodeURIComponent(via)}`;
+
+export function shareText(o: Organizer, url: string) {
+  return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing: ${url}`;
+}
+export function postText(o: Organizer) {
+  return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Tick the dates you could make on my rally page. It's not a booking and there's nothing to pay unless 12 of us pick the same dates: ${tagged(o, "post")}`;
+}
+
+export function clientIp(req: Request): string {
+  return (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-nf-client-connection-ip") || "";
+}
+
+export async function turnstileOk(req: Request, token: string): Promise<boolean> {
+  const secret = Netlify.env.get("TURNSTILE_SECRET");
+  if (!secret) { console.error("rally: TURNSTILE_SECRET not set"); return false; }
+  const body = new FormData();
+  body.append("secret", secret);
+  body.append("response", token.slice(0, 2048));
+  const ip = clientIp(req);
+  if (ip) body.append("remoteip", ip);
+  const v = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body })
+    .then((r) => r.json()).catch(() => ({ success: false }));
+  return !!v.success;
+}
+
+// ---------- email ----------
+
+export const NOTIFY_TO = () => Netlify.env.get("RALLY_NOTIFY_TO") || "hello@pickle.tours";
+
+export interface Mail { to: string; subject: string; html: string; text: string; reply_to?: string }
+
+/** Send through Resend. Outside production every subject starts with [TEST]. Returns true when Resend took it. */
+export async function send(ctx: any, m: Mail): Promise<boolean> {
+  const rk = Netlify.env.get("RESEND_API_KEY");
+  if (!rk) { console.error("rally: RESEND_API_KEY not set"); return false; }
+  const subject = (isProduction(ctx) ? "" : "[TEST] ") + m.subject;
+  const r = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: "Pickle Dot Tours <noreply@pickle.tours>", to: [m.to], reply_to: m.reply_to ?? "hello@pickle.tours",
+      subject, html: m.html, text: m.text,
+    }),
+  }).catch(() => null);
+  if (!r || !r.ok) {
+    console.error(`rally: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
+    return false;
+  }
+  return true;
+}
+
+/** Send up to 100 emails in one call (Resend batch). Returns how many Resend took. */
+export async function sendBatch(ctx: any, mails: Mail[]): Promise<number> {
+  if (!mails.length) return 0;
+  const rk = Netlify.env.get("RESEND_API_KEY");
+  if (!rk) { console.error("rally: RESEND_API_KEY not set"); return 0; }
+  const pre = isProduction(ctx) ? "" : "[TEST] ";
+  let ok = 0;
+  for (let i = 0; i < mails.length; i += 100) {
+    const chunk = mails.slice(i, i + 100).map((m) => ({
+      from: "Pickle Dot Tours <noreply@pickle.tours>", to: [m.to], reply_to: m.reply_to ?? "hello@pickle.tours",
+      subject: pre + m.subject, html: m.html, text: m.text,
+    }));
+    const r = await fetch("https://api.resend.com/emails/batch", {
+      method: "POST", headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" }, body: JSON.stringify(chunk),
+    }).catch(() => null);
+    if (r && r.ok) ok += chunk.length;
+    else console.error(`rally: Resend batch ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
+  }
+  return ok;
+}
