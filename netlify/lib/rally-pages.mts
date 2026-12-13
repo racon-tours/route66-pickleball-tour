@@ -163,7 +163,7 @@ export function rallyPage(o: Organizer, solos = 0) {
       <li><strong>You have 10 days to book.</strong> Everyone who picked that departure gets the group code by email. Book with the code to get the group price, and pay your deposit. Your deposit stays refundable while the group fills.</li>
       <li><strong>At ${GROUP_MIN} deposits, you&rsquo;re going.</strong> Once ${GROUP_MIN} guests have booked, the group is confirmed and deposits become non-refundable under our <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
     </ol>
-    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} deposits within the 10 days, your deposit is refunded. If someone drops out after the group is confirmed, the group needs a replacement before the departure&rsquo;s go or no-go date.</p>
+    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits within the 10 days, all deposits are refunded.</p>
     <h2>What the tour is.</h2>
     <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
@@ -199,7 +199,7 @@ ${boxes("Eastbound")}
       <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
       <button class="cta cta-red" type="submit">Count me in</button>
       <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
-      <p class="gnote">We&rsquo;ll email you when a departure you picked reaches ${GROUP_MIN}. Already signed up? Use the same email to change your dates.</p>
+      <p class="gnote">We&rsquo;ll email you when your group reaches ${GROUP_MIN}. Already signed up? Use the same email to change your dates.</p>
     </form>
     <div class="rshare" id="rshare" data-share="after" hidden>
       <h2>You&rsquo;re on the list!</h2>

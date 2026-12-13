@@ -215,7 +215,7 @@ export function codeEmail(o: Organizer, j: Join, dep: string, code: string, book
 <p>${btn("Book with the group code", `${SITE}/#book`, "#D40000")}</p>
 <ul>
 <li>Your deposit stays refundable while the group fills.</li>
-<li>If the group doesn&rsquo;t reach ${GROUP_MIN} deposits by then, your deposit is refunded.</li>
+<li>If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.</li>
 <li>Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our <a href="${BOOKING_TERMS}">booking terms</a>.</li>
 </ul>
 ${share.html}
@@ -230,7 +230,7 @@ Please keep it to yourself and don't post it.
 Book by ${niceDate(bookBy)}. Enter the code when you book to get the group price: ${SITE}/#book
 
 - Your deposit stays refundable while the group fills.
-- If the group doesn't reach ${GROUP_MIN} deposits by then, your deposit is refunded.
+- If the group doesn't reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.
 - Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our booking terms: ${BOOKING_TERMS}
 
 ${plain(share.text)}

@@ -1,6 +1,8 @@
 import type { Context, Config } from "@netlify/functions";
 import { clubBySlug, html, trackingUrl, MANUAL_LINKS, TERMS_URL } from "../lib/clubs.mts";
 import { notFound } from "../lib/pages.mts";
+import rallyAdmin from "./rally-admin.mts";
+import rallyOutbox from "./rally-outbox.mts";
 
 /**
  * route66pickleballtour.com/<slug> — a club's short link (no club page since 3 Nov 2026).
@@ -11,6 +13,9 @@ import { notFound } from "../lib/pages.mts";
  */
 export default async (req: Request, ctx: Context) => {
   const slug = (ctx.params?.slug ?? "").toLowerCase();
+  // "/:slug" can win over these one-word pages, so hand them on here.
+  if (slug === "rally-admin") return rallyAdmin(req, ctx);
+  if (slug === "rally-outbox") return rallyOutbox(req, ctx);
   // The Club Referral Agreement moved to pickle.tours (30 Nov 2026).
   if (slug === "club-terms" || slug === "club-terms.html") return new Response(null, { status: 301, headers: { Location: TERMS_URL } });
   if (!/^[a-z0-9-]{3,40}$/.test(slug)) return html(notFound(), 404);

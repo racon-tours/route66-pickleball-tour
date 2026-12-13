@@ -29,7 +29,7 @@ export const RESERVED = new Set([
   "api", "assets", "join", "club-preview", "club-terms", "thanks", "index", "robots", "sitemap",
   "dates", "terms", "privacy", "brochure", "admin", "clubs", "club", "about", "contact", "faq",
   "book", "booking", "waitlist", "route66", "pickle", "pickletours", "tour", "tours", "netlify", "register",
-  "rally", "rally-admin", "groups", "itinerary", "info-session", "cities",
+  "rally", "rally-admin", "rally-outbox", "groups", "itinerary", "info-session", "cities",
 ]);
 
 export type Status = "prospect" | "active" | "held" | "declined"; // held = registered but waiting on a state registration (FL)
