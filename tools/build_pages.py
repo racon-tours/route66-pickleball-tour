@@ -644,7 +644,7 @@ def groups_page():
     <ol class="gsteps">
       <li><strong>Pick your departure.</strong> Tell us which departure you&rsquo;re organizing for with the short form below. You can start before you&rsquo;ve booked your own seat.</li>
       <li><strong>Get your group page.</strong> We set up your own page for that departure, with a one-tap post for Facebook, text and email.</li>
-      <li><strong>Share it.</strong> Friends book through your page at the group price, with no code to remember.</li>
+      <li><strong>Share it.</strong> Friends book through your page and enter your group code to get the group price.</li>
       <li><strong>Book your own seat.</strong> To travel, you book like any other guest, under our normal <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
       <li><strong>Earn your free seat.</strong> Once 12 paid seats are booked through your page on your departure, your own seat is free.</li>
     </ol>
