@@ -183,7 +183,7 @@ export function rallyPage(o: Organizer, solos = 0) {
         <select id="r-who" name="party" required><option value="">Choose one</option><option value="1">Just me</option><option value="2">Me and one more</option></select></div>
       <div class="rm" id="r-rm" hidden>
         <label class="dep"><input type="checkbox" name="roommate" value="yes"> I&rsquo;d like to see possible roommate matches for this tour</label>
-        <small>Rooming with another guest who&rsquo;s coming on their own. We&rsquo;ll check with you before we share your name with anyone.</small>
+        <small>Rooming with another guest who&rsquo;s coming on their own. Matching starts once the group is on and deposits open, and we&rsquo;ll check with you before we share your name.</small>
       </div>
       <fieldset>
         <legend>Departures I could make</legend>
