@@ -150,7 +150,7 @@ function boxes(dir: string) {
 }
 
 /** The public rally page: route66pickleballtour.com/rally/<slug>. */
-export function rallyPage(o: Organizer, solos = 0) {
+export function rallyPage(o: Organizer, solos = 0, roommates = true) {
   const name = esc(o.first);
   const note = o.message && !o.message_hidden
     ? `<div class="orgnote"><p class="who">A note from ${name}</p><q>${esc(o.message)}</q></div>` : "";
@@ -185,7 +185,7 @@ export function rallyPage(o: Organizer, solos = 0) {
   </div>
   <div class="gform-card" id="rally">
     <h2>Count me in</h2>
-    ${solos > 0 ? `<p class="rmcount"><strong>${solos} ${solos === 1 ? "person" : "people"}</strong> coming on their own ${solos === 1 ? "is" : "are"} open to a roommate. Coming solo too? Say so below.</p>` : ""}
+    ${roommates && solos > 0 ? `<p class="rmcount"><strong>${solos} ${solos === 1 ? "person" : "people"}</strong> coming on their own ${solos === 1 ? "is" : "are"} open to a roommate. Coming solo too? Say so below.</p>` : ""}
     <form class="gform" id="rallyform" method="POST" action="/api/rally/join" novalidate>
       <input type="hidden" name="slug" value="${esc(o.slug)}">
       <input type="hidden" name="via" value="">
@@ -196,10 +196,10 @@ export function rallyPage(o: Organizer, solos = 0) {
       </div>
       <div class="field"><label for="r-who">Who&rsquo;s coming</label>
         <select id="r-who" name="party" required><option value="">Choose one</option><option value="1">Just me</option><option value="2">Me and one more</option></select></div>
-      <div class="rm" id="r-rm" hidden>
+      ${roommates ? `<div class="rm" id="r-rm" hidden>
         <label class="dep"><input type="checkbox" name="roommate" value="yes"> I&rsquo;d like to see possible roommate matches for this tour.</label>
         <small>I understand that Pickle Dot Tours only introduces guests who ask, shares only my first name and departure, and doesn&rsquo;t screen, vet or vouch for anyone. Whether I share a room, and with whom, is my own choice and at my own risk. If I book, the roommate terms and release in the <a href="https://pickle.tours/booking-terms">Booking Terms</a> (Sections 5.2 and 15.3A) apply to me. Matching starts once the group is on and deposits open.</small>
-      </div>
+      </div>` : ""}
       <fieldset>
         <legend>Departures I could make</legend>
         <div class="depcols">
@@ -232,7 +232,7 @@ ${OTR_SECTION}`;
   var f=document.getElementById('rallyform'),msg=document.getElementById('rmsg'),btn=f.querySelector('button[type=submit]');
   try{var via=new URLSearchParams(location.search).get('via')||'';f.elements.via.value=via.slice(0,40);}catch(_){}
   var who=document.getElementById('r-who'),rm=document.getElementById('r-rm');
-  function rmShow(){var solo=who.value==='1';rm.hidden=!solo;if(!solo)f.elements.roommate.checked=false;}
+  function rmShow(){if(!rm)return;var solo=who.value==='1';rm.hidden=!solo;if(!solo)f.elements.roommate.checked=false;}
   who.addEventListener('change',rmShow);rmShow();
   window.pdtRallyCheckFailed=function(){msg.textContent="The quick check didn't load. Please email hello@pickle.tours or call 1-888-774-DINK instead.";};
   f.addEventListener('submit',function(e){

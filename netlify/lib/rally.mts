@@ -83,6 +83,9 @@ let testStore: any = null;
 export function _setStore(s: any) { testStore = s; }
 
 export const isProduction = (ctx: any) => ctx?.deploy?.context === "production";
+/** Roommate matching stays off on the live site until the Booking Terms carry the roommate sections
+ *  (5.2 and 15.3A). Turn it on there by setting ROOMMATE_MATCHING=on. Test copies always show it. */
+export const roommateOn = (ctx: any) => !isProduction(ctx) || Netlify.env.get("ROOMMATE_MATCHING") === "on";
 
 export function store(ctx: any) {
   if (testStore) return testStore;

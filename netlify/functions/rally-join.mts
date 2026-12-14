@@ -1,5 +1,5 @@
 import type { Context, Config } from "@netlify/functions";
-import { useBase,
+import { roommateOn, useBase,
   Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, emailKey, validEmail, firstName,
   isDep, turnstileOk, send, NOTIFY_TO,
 } from "../lib/rally.mts";
@@ -38,7 +38,7 @@ export default async (req: Request, ctx: Context) => {
   const now = new Date().toISOString();
   const j: Join = {
     org: o.token, name, first: firstName(name), email, party: party as 1 | 2,
-    roommate: party === 1 && s("roommate", 5) === "yes" ? true : undefined, departures: deps,
+    roommate: party === 1 && roommateOn(ctx) && s("roommate", 5) === "yes" ? true : undefined, departures: deps,
     optin_at: now,
     via: prev?.via ?? (s("via", 40).replace(/[^a-z0-9-]/gi, "") || undefined),
     code_sent: prev?.code_sent ?? {}, created_at: prev?.created_at ?? now, updated_at: now,

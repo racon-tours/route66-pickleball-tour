@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import QRCode from "qrcode";
-import { useBase, orgBySlug, listJoins, tally, tagged, roommateCount } from "../lib/rally.mts";
+import { useBase, orgBySlug, listJoins, tally, tagged, roommateCount, roommateOn } from "../lib/rally.mts";
 import { rallyPage, organizerPage, flyerPage, messagePage, htmlResponse } from "../lib/rally-pages.mts";
 
 /**
@@ -17,7 +17,7 @@ export default async (req: Request, ctx: Context) => {
   const o = await orgBySlug(ctx, slug);
   if (!o) return notFound();
 
-  if (!view) return htmlResponse(rallyPage(o, roommateCount(await listJoins(ctx, o.token))), 200, { "X-Robots-Tag": "noindex" });
+  if (!view) return htmlResponse(rallyPage(o, roommateCount(await listJoins(ctx, o.token)), roommateOn(ctx)), 200, { "X-Robots-Tag": "noindex" });
 
   if (view === "flyer") {
     const svg = await QRCode.toString(tagged(o, "flyer"), { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#2E2925", light: "#ffffff" } });
