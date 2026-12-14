@@ -51,6 +51,7 @@ export const RALLY_CSS = `
   .rmsg{font-weight:700;color:var(--blue);min-height:1.4em;margin:.6rem 0 0}
   .rshare{margin-top:1.25rem;padding:1.1rem 1.25rem;border:2px dashed var(--red);border-radius:14px;background:#FFF6E3}.rshare h2{margin-top:0}
   .tally{width:100%;border-collapse:collapse;margin:1rem 0}.tally th,.tally td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid rgba(0,0,0,.12);vertical-align:top}
+  .ainfo{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.55rem 1.2rem;margin:0 0 .6rem;padding:.75rem .9rem;background:rgba(1,53,164,.05);border-radius:12px}.ainfo div{min-width:0}.ainfo dt{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;color:#555}.ainfo dd{margin:.1rem 0 0;overflow-wrap:anywhere}
   .tally th{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:.95rem}
   .bar{height:10px;border-radius:6px;background:rgba(1,53,164,.15);overflow:hidden;min-width:120px}.bar i{display:block;height:100%;background:var(--blue)}
   .simgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.1rem;margin:1rem 0}
@@ -447,8 +448,17 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
     const people = joins.map((j) => `<li>${esc(j.name)} &lt;${esc(j.email)}&gt;, party of ${j.party}${j.roommate ? ", open to a roommate" : ""}: ${j.departures.join(", ")}${j.via ? ` <small>via ${esc(j.via)}</small>` : ""}</li>`).join("");
     const msgToggle = o.message ? `<form method="POST" action="/rally-admin/act" style="display:inline"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="action" value="${o.message_hidden ? "show_msg" : "hide_msg"}"><button type="submit" class="btn" style="padding:.3rem .8rem;font-size:.85rem">${o.message_hidden ? "Show note" : "Hide note"}</button></form>` : "";
     return `<article style="background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0">
-<h3 style="margin:0">${esc(o.name)} <small style="font-family:inherit;font-size:.9rem;color:#555">${esc(o.email)} &middot; ${esc(o.phone)} &middot; started ${esc(niceDate(o.created_at))}</small></h3>
-<p style="margin:.3rem 0"><a href="${esc(rallyUrl(o))}" target="_blank" rel="noopener">${esc(rallyUrl(o).replace("https://", ""))}</a> &middot; <a href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">flyer</a> &middot; hoped for: ${o.departure_pref ? esc(depShort(o.departure_pref)) + " " + o.departure_pref : "friends decide"} &middot; own seat booked: ${esc(o.booked || "?")} &middot; expects: ${esc(o.size || "?")}</p>
+<h3 style="margin:0 0 .5rem">${esc(o.name)}</h3>
+<dl class="ainfo">
+<div><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd></div>
+<div><dt>Phone</dt><dd>${o.phone ? `<a href="tel:${esc(o.phone.replace(/[^0-9+]/g, ""))}">${esc(o.phone)}</a>` : "Not given"}</dd></div>
+<div><dt>Started</dt><dd>${esc(niceDate(o.created_at))}</dd></div>
+<div><dt>Rally page</dt><dd><a href="${esc(rallyUrl(o))}" target="_blank" rel="noopener">${esc(rallyUrl(o).replace("https://", ""))}</a></dd></div>
+<div><dt>Flyer</dt><dd><a href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">Open flyer</a></dd></div>
+<div><dt>Hoped-for departure</dt><dd>${o.departure_pref ? `${esc(depText(o.departure_pref))} <small>${esc(o.departure_pref)}</small>` : "Friends decide"}</dd></div>
+<div><dt>Own seat booked</dt><dd>${esc(o.booked || "Not given")}</dd></div>
+<div><dt>Expects</dt><dd>${esc(o.size || "Not sure yet")}</dd></div>
+</dl>
 ${o.message ? `<p style="margin:.3rem 0"><em>${o.message_hidden ? "(hidden) " : ""}&ldquo;${esc(o.message)}&rdquo;</em> ${msgToggle}</p>` : ""}
 ${depRows ? `<table class="tally"><thead><tr><th>Departure</th><th>Guests</th><th>Status</th><th>Next step</th></tr></thead><tbody>${depRows}</tbody></table>` : "<p>No sign-ups yet.</p>"}
 ${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" : "s"}</summary><ul>${people}</ul></details>` : ""}
