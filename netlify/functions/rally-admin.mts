@@ -3,7 +3,8 @@ import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
   send, sendBatch, GROUP_MIN,
 } from "../lib/rally.mts";
-import { codeEmail, orgCodeSentEmail, orgConfirmedEmail, adminLinkEmail } from "../lib/rally-emails.mts";
+import { orgConfirmedEmail, adminLinkEmail } from "../lib/rally-emails.mts";
+import { sendGroupCode } from "../lib/rally-code.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
 
 /**
@@ -101,18 +102,9 @@ export default async (req: Request, ctx: Context) => {
       if (!/^[A-Za-z0-9_-]{2,40}$/.test(code)) flash = "Codes are letters, numbers, dashes or underscores.";
       else if (grp.status !== "waiting_code" && grp.status !== "forming") flash = "The code already went out for that departure.";
       else {
-        const now = new Date();
-        o.groups[dep] = { ...grp, status: "on", code, on_at: now.toISOString(), book_by: bookByFrom(now), reached_at: grp.reached_at ?? now.toISOString() };
-        await putOrg(ctx, o);
-        const g2 = o.groups[dep];
-        const joins = (await listJoins(ctx, o.token)).filter((j) => j.departures.includes(dep) && !j.code_sent?.[dep]);
-        const n = await sendBatch(ctx, joins.map((j) => codeEmail(o, j, dep, code, g2.book_by!)));
-        if (n === joins.length) {
-          for (const j of joins) { j.code_sent = { ...(j.code_sent ?? {}), [dep]: g2.on_at! }; await putJoin(ctx, j); }
-        }
-        await send(ctx, orgCodeSentEmail(o, dep, n, g2.book_by!));
-        flash = n === joins.length ? `Sent ${o.first}'s code for ${dep} to ${n} ${n === 1 ? "person" : "people"}.`
-          : `Only ${n} of ${joins.length} emails went out for ${dep}. Check the Resend dashboard before trying again.`;
+        const { sent: n, total } = await sendGroupCode(ctx, o, dep, code);
+        flash = n === total ? `Sent ${o.first}'s code for ${dep} to ${n} ${n === 1 ? "person" : "people"}.`
+          : `Only ${n} of ${total} emails went out for ${dep}. Check the Resend dashboard before trying again.`;
       }
     } else if (action === "confirm") {
       const grp = groupOf(o, dep);
