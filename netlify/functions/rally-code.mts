@@ -1,0 +1,35 @@
+import type { Context, Config } from "@netlify/functions";
+import { useBase, orgBySlug, groupOf, isDep } from "../lib/rally.mts";
+import { hookKeyOk, sendGroupCode } from "../lib/rally-code.mts";
+
+/**
+ * POST /api/rally/code — the club-kit Worker hands back the group code it made in Tour Amigo.
+ *   Authorization: Bearer <LEADER_HOOK_KEY>     JSON { slug, departure, code }
+ * Does what Send does on the rally admin page: the group is on, everyone who picked the departure gets the code
+ * and 10 days to book, and the organizer is told. A repeat with the same code is answered { ok, already } so the
+ * Worker can retry safely. Off (403) while LEADER_HOOK_KEY is unset.
+ */
+const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
+
+export default async (req: Request, ctx: Context) => {
+  useBase(req, ctx);
+  if (req.method !== "POST") return json({ ok: false, error: "method not allowed" }, 405);
+  if (!(await hookKeyOk(req))) return json({ ok: false, error: "forbidden" }, 403);
+  const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
+  const slug = String(b?.slug ?? "").trim().toLowerCase().slice(0, 60);
+  const dep = String(b?.departure ?? "").trim().toUpperCase().slice(0, 10);
+  const code = String(b?.code ?? "").trim();
+  if (!slug || !isDep(dep) || !/^[A-Z0-9]{8}$/.test(code)) return json({ ok: false, error: "slug, departure and an 8-character code are required" }, 400);
+
+  const o = await orgBySlug(ctx, slug);
+  if (!o) return json({ ok: false, error: "no rally with that slug" }, 404);
+  const g = groupOf(o, dep);
+  if ((g.status === "on" || g.status === "confirmed") && g.code === code) return json({ ok: true, already: true });
+  if (g.status !== "waiting_code" && g.status !== "forming") return json({ ok: false, error: `group is ${g.status}` }, 409);
+
+  const r = await sendGroupCode(ctx, o, dep, code);
+  if (r.sent !== r.total) console.error(`rally code ${slug} ${dep}: only ${r.sent} of ${r.total} code emails went out`);
+  return json({ ok: true, sent: r.sent, total: r.total });
+};
+
+export const config: Config = { path: "/api/rally/code" };

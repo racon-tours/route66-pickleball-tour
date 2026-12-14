@@ -177,16 +177,23 @@ Your rally page: ${rallyUrl(o)}
 }
 
 /** To the team when a departure reaches 12: make the code in Tour Amigo, then send it from /rally-admin. */
-export function teamReachedEmail(o: Organizer, dep: string, n: number): Mail {
+export function teamReachedEmail(o: Organizer, dep: string, n: number, auto = false): Mail {
+  const steps = auto
+    ? `<p>The group code is being made in Tour Amigo automatically and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting for its code on <a href="${base()}/rally-admin">the rally admin page</a> tomorrow; then make the code by hand, enter it there and press Send.</p>`
+    : `<ol><li>Make the group code for this departure in Tour Amigo.</li>
+<li>Open <a href="${base()}/rally-admin">the rally admin page</a>, enter the code beside ${esc(dep)} and press Send.</li></ol>`;
+  const stepsText = auto
+    ? `The group code is being made in Tour Amigo automatically and will go out on its own. Nothing to do unless ${dep} still shows as waiting for its code on ${base()}/rally-admin tomorrow; then make the code by hand, enter it there and press Send.
+`
+    : `1. Make the group code for this departure in Tour Amigo.
+2. Open ${base()}/rally-admin, enter the code beside ${dep} and press Send.
+`;
   const html = layout(`<p>${esc(o.name)}&rsquo;s rally has ${n} guests on ${esc(depText(dep))} (${esc(dep)}).</p>
-<ol><li>Make the group code for this departure in Tour Amigo.</li>
-<li>Open <a href="${base()}/rally-admin">the rally admin page</a>, enter the code beside ${esc(dep)} and press Send.</li></ol>
+${steps}
 <p>Organizer: ${esc(o.name)}, ${esc(o.email)}, ${esc(o.phone)}. Rally page: <a href="${esc(rallyUrl(o))}">${esc(rallyUrl(o))}</a></p>`);
   const text = `${o.name}'s rally has ${n} guests on ${depText(dep)} (${dep}).
 
-1. Make the group code for this departure in Tour Amigo.
-2. Open ${base()}/rally-admin, enter the code beside ${dep} and press Send.
-
+${stepsText}
 Organizer: ${o.name}, ${o.email}, ${o.phone}
 Rally page: ${rallyUrl(o)}
 `;
