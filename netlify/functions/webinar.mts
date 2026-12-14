@@ -1,5 +1,7 @@
 import type { Config } from "@netlify/functions";
 import { problem, alertEvery, trap, ok } from "../lib/problem.mts";
+import { zoom } from "../lib/zoom.mts";
+import { getStore } from "@netlify/blobs";
 
 /**
  * Tuesday webinar sign-up, used by the widget at pickle.tours/webinars/widget.js so guests register
@@ -73,33 +75,6 @@ function cors(req: Request): Record<string, string> {
     "Access-Control-Allow-Headers": "Content-Type",
     "Vary": "Origin",
   };
-}
-
-let token: { value: string; until: number } | null = null;
-
-async function zoomToken(): Promise<string> {
-  if (token && token.until > Date.now()) return token.value;
-  const id = Netlify.env.get("ZOOM_CLIENT_ID"), secret = Netlify.env.get("ZOOM_CLIENT_SECRET"), acct = Netlify.env.get("ZOOM_ACCOUNT_ID");
-  if (!id || !secret || !acct) throw new Error("Zoom keys not set");
-  const res = await fetch(`https://zoom.us/oauth/token?grant_type=account_credentials&account_id=${encodeURIComponent(acct)}`, {
-    method: "POST",
-    headers: { Authorization: "Basic " + btoa(`${id}:${secret}`) },
-  });
-  if (!res.ok) throw new Error(`Zoom token ${res.status} ${(await res.text()).slice(0, 200)}`);
-  const j = await res.json();
-  token = { value: j.access_token, until: Date.now() + (j.expires_in - 120) * 1000 };
-  return token.value;
-}
-
-async function zoom(path: string, init: RequestInit = {}) {
-  const res = await fetch("https://api.zoom.us/v2" + path, {
-    ...init,
-    headers: { Authorization: "Bearer " + (await zoomToken()), "Content-Type": "application/json" },
-  });
-  const text = await res.text();
-  let body: any = {};
-  try { body = text ? JSON.parse(text) : {}; } catch { body = { message: text }; }
-  return { ok: res.ok, status: res.status, body };
 }
 
 type Questions = { questions: { field_name: string; required: boolean }[]; custom_questions: { title: string; type: string; required: boolean; answers: string[] }[] };
@@ -232,7 +207,14 @@ export default async (req: Request) => {
       await alertEvery(86400_000, `webinar refused ${String(reg.email ?? "").toLowerCase()}`, `webinar: Zoom refused a ${kind} registration`, `session ${pick.id}, Zoom ${r.status}`, JSON.stringify(r.body).slice(0, 300), `guest ${String(reg.first_name ?? "")} <${String(reg.email ?? "")}>`);
       return json({ ok: false, message: "Zoom couldn't take that registration just now." }, 502);
     }
-    ok("webinar", { kind, session: pick.id, test: /^tourcwe\+/i.test(String(reg.email)) });
+    const isTest = /^tourcwe\+/i.test(String(reg.email));
+    ok("webinar", { kind, session: pick.id, test: isTest });
+    // Weekly test sign-ups (tourcwe+...@gmail.com) are cancelled again by webinar-test-cleanup once Zoom's email has had
+    // time to arrive, so test people never pile up on the real sessions.
+    if (isTest && r.body.registrant_id) {
+      await getStore("webinar-tests").setJSON(String(r.body.registrant_id), { meeting, occ, id: r.body.registrant_id, email: reg.email, at: Date.now() })
+        .catch((e) => problem("webinar: could not note a test sign-up for clean-up", e));
+    }
     return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
   } catch (e) {
     await problem(`webinar: ${req.method} failed`, e);
