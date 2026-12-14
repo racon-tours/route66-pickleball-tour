@@ -688,6 +688,7 @@ def groups_page():
             <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
         </div>
         <div class="field"><label for="l-gr">Message for your group&rsquo;s rally page <span class="opt">(optional)</span></label><textarea id="l-gr" name="rally_message" rows="3" maxlength="500" placeholder="e.g. Tuesday night league, who&rsquo;s up for Route 66? Tick the dates you could make."></textarea></div>
+        <label class="check" style="align-items:flex-start"><input type="checkbox" name="terms" value="yes" required> <span>I accept the <a href="https://pickle.tours/group-organizer-terms" target="_blank" rel="noopener">Group Organizer Program Terms</a>.</span></label>
         {TURNSTILE}
         <button type="submit">Get my rally kit</button>
         <p role="status" aria-live="polite"></p>
