@@ -150,6 +150,49 @@ EXTRA_CSS = """
   .rec-list li{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1rem 1.3rem;border:2px solid var(--tan);border-radius:20px}
   .rec-list .when{font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.08em;font-size:1.15rem}
   .rec-list .len{display:block;font-size:.95rem;opacity:.75}
+  /* /groups: organize a group + block quotes (Mike, 12 Dec 2026) */
+  .gsteps{counter-reset:s;list-style:none;padding:0;margin:1.2rem 0;display:grid;gap:1rem}
+  .gsteps li{counter-increment:s;position:relative;padding:1.2rem 1.4rem 1.2rem 4.6rem;background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:16px;box-shadow:0 8px 18px rgba(120,70,20,.22)}
+  .gsteps li::before{content:counter(s);position:absolute;left:1.2rem;top:1rem;width:2.4rem;height:2.4rem;border-radius:50%;background:var(--red);color:var(--cream);
+    font-family:'Passion One','Arial Black',sans-serif;font-size:1.5rem;display:flex;align-items:center;justify-content:center}
+  .gsteps strong{color:var(--blue)}
+  .gnote{font-size:.95rem;opacity:.85}
+  .guide .wrap.glayout{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(28px,3.5vw,56px);align-items:start}
+  .gblock{position:sticky;top:24px;background:url(/assets/kimp/paper-plain.webp) center/cover;border:3px solid var(--blue);border-radius:24px;padding:22px 22px 16px;box-shadow:0 10px 24px rgba(120,70,20,.25)}
+  .gblock h2{font-size:clamp(1.5rem,1.9vw,1.9rem);margin:0 0 .4rem}
+  .gblock .gblock-lede{font-weight:700;color:var(--blue);margin:0 0 1rem}
+  .gblock .gform .field{margin-bottom:.7rem}
+  .gblock .gnote{font-size:.85rem;margin:.8rem 0 0}
+  .gblock .rooms{border:0;padding:0;margin:0 0 .7rem;min-width:0}
+  .gblock .rooms legend{font-weight:700;padding:0;margin-bottom:.35rem}
+  .gblock .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .gblock .rgrid .field{margin:0}
+  .gblock .rgrid label{font-size:.8rem;line-height:1.2;min-height:3.6em;display:flex;align-items:flex-end}
+  .gblock .rtotal{font-size:.85rem;margin:.4rem 0 0}
+  @media(max-width:960px){.guide .wrap.glayout{grid-template-columns:1fr}.gblock{position:static}}
+  .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
+  .booked h2{color:var(--green);font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 .3rem}
+  .gform-card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:24px;padding:clamp(22px,3vw,40px);box-shadow:0 10px 24px rgba(120,70,20,.25);margin:1.6rem 0 2.4rem}
+  .gform-card h2{font-size:clamp(1.8rem,3vw,2.8rem);margin-top:0}
+  .gform .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
+  .gform .field{margin-bottom:1rem}
+  .gform label,.gform legend{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);font-size:1.05rem;margin-bottom:.3rem}
+  .gform .opt{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);opacity:.7}
+  .gform input:not([type=checkbox]),.gform select,.gform textarea{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border:2px solid rgba(150,100,50,.35);border-radius:12px;background:#FFF6E3;color:var(--ink)}
+  .gform fieldset{border:2px dashed rgba(150,100,50,.45);border-radius:16px;padding:1rem 1.2rem;margin:0 0 1rem}
+  .gform .depcols{display:grid;grid-template-columns:1fr 1fr;gap:.4rem 1.6rem}
+  .gform .depcols h3{font-size:1.3rem;margin:.4rem 0 .4rem}
+  .gform .depcols h3 span{display:block;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-weight:400;font-size:.85rem;color:var(--ink)}
+  .gform .depcols label,.gform label.check{display:flex;gap:.6rem;align-items:center;font-family:'Atkinson Hyperlegible Next',system-ui,sans-serif;font-weight:400;text-transform:none;letter-spacing:0;color:var(--ink);font-size:1rem;margin:.35rem 0}
+  .gform label.check{margin:0 0 1rem}
+  .gform input[type=checkbox]{width:1.2rem;height:1.2rem;accent-color:var(--blue);flex:none}
+  .gform .hp{position:absolute;left:-9999px}
+  .gform .cf-turnstile{margin:.4rem 0 1rem}
+  .gform button{width:100%;background:var(--blue);color:#fff;border-radius:40px;padding:16px;border:0;cursor:pointer;
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:clamp(1.05rem,1.25vw,1.4rem)}
+  .gform button:disabled{opacity:.6}
+  .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
+  @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
 """
 
 
@@ -513,6 +556,180 @@ def info_session_page():
     return path, page(path, title, desc, body, ld)
 
 
+# 2027 departures for the group forms: dates only, never prices (Tour Amigo is the price source; Mike, 10 Dec 2026)
+DEPARTURES = [
+    ("2701W", "Mar 14", "Mar 24"), ("2701E", "Mar 23", "Apr 2"), ("2702W", "Apr 12", "Apr 22"), ("2702E", "Apr 21", "May 1"),
+    ("2703W", "May 9", "May 19"), ("2703E", "May 18", "May 28"), ("2704W", "Jun 6", "Jun 16"), ("2704E", "Jun 15", "Jun 25"),
+    ("2705W", "Jul 11", "Jul 21"), ("2705E", "Jul 20", "Jul 30"), ("2706W", "Aug 8", "Aug 18"), ("2706E", "Aug 17", "Aug 27"),
+    ("2707W", "Sep 12", "Sep 22"), ("2707E", "Sep 21", "Oct 1"), ("2708W", "Oct 3", "Oct 13"), ("2708E", "Oct 12", "Oct 22"),
+]
+
+GROUPS_JS = """<script>
+/* Test copies (not the live domain) use Cloudflare's always-pass test key, since the live key works only on the live domain. */
+if(!/(^|\\.)route66pickleballtour\\.com$/.test(location.hostname)){Array.prototype.forEach.call(document.querySelectorAll(".cf-turnstile"),function(e){e.setAttribute("data-sitekey","1x00000000000000000000AA");});}
+/* The block form goes to /api/contact (Turnstile-checked, emailed to hello@pickle.tours, which feeds the Customer Support
+   board), with the details written into one note. The organizer form goes to /api/rally/start (rally page + kit email). */
+(function(){
+  function v(f,n){var e=f.elements[n];return e?String(e.value||"").trim():"";}
+  function depLabel(f){var s=f.elements["departure"];return s&&s.selectedIndex>0?s.options[s.selectedIndex].text:"";}
+  function n(f,k){var x=parseInt(v(f,k),10);return isNaN(x)||x<0?0:x;}
+  function rooms(f){var a=n(f,"rooms_two"),b=n(f,"rooms_one"),c=n(f,"rooms_companion");return {t:a,o:b,c:c,guests:2*a+b+2*c};}
+  document.querySelectorAll("form.gform[data-kind=block]").forEach(function(f){
+    var out=f.querySelector(".rtotal"),base=out.textContent;
+    f.addEventListener("input",function(){var r=rooms(f);
+      out.textContent=r.t+r.o+r.c?("That's "+r.guests+" guest"+(r.guests===1?"":"s")+(r.guests<8?". Blocks start at 8.":".")):base;});
+    f.addEventListener("reset",function(){out.textContent=base;});
+  });
+  window.pdtGroupCheckFailed=function(){document.querySelectorAll("form.gform [role=status]").forEach(function(m){
+    m.textContent="The quick check didn't load. Please email hello@pickle.tours or call 1-888-774-DINK instead.";});};
+  document.querySelectorAll("form.gform").forEach(function(f){
+    var msg=f.querySelector("[role=status]"),btn=f.querySelector("button");
+    f.addEventListener("submit",function(e){
+      e.preventDefault(); msg.textContent="";
+      if(!f.checkValidity()){f.reportValidity();msg.textContent="Please fill in the fields marked as needed.";return;}
+      var kind=f.getAttribute("data-kind"),lines;
+      if(kind==="block"){
+        var r=rooms(f);
+        if(r.guests<8){msg.textContent="Blocks start at 8 guests. Please add rooms so the total is 8 or more.";return;}
+        lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Rooms for two players: "+r.t,"Rooms for one player: "+r.o,
+          "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
+          "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
+      }
+      var fd;
+      if(kind==="block"){
+        fd=new FormData();
+        fd.append("name",v(f,"name")); fd.append("email",v(f,"email")); fd.append("message",lines.join("\\n"));
+        fd.append("bot-field",v(f,"bot-field")); fd.append("page",location.pathname+"#block");
+        var ts=f.querySelector("[name=cf-turnstile-response]"); fd.append("cf-turnstile-response",ts?ts.value:"");
+      } else {
+        /* Organizers go to /api/rally/start, which makes their rally page at once and emails the kit. */
+        fd=new FormData(f);
+      }
+      if(!fd.get("cf-turnstile-response")){msg.textContent="One moment, please finish the quick check above the button.";return;}
+      btn.disabled=true; msg.textContent="Sending\\u2026";
+      fetch(f.action,{method:"POST",body:fd,headers:{Accept:"application/json"}})
+        .then(function(r){return r.json().catch(function(){return {ok:false};});})
+        .then(function(d){
+          if(d.ok){f.reset();
+            if(kind==="block"){msg.textContent="Thanks, your note is in. We'll be in touch by email.";}
+            else if(d.url&&/^https:\\/\\/[^\\/]+\\/rally\\/[a-z0-9-]+$/.test(d.url)){
+              msg.textContent="Your rally page is ready: ";var a=document.createElement("a");a.href=d.url;a.target="_blank";a.rel="noopener";
+              a.textContent=d.url.replace("https://","");msg.appendChild(a);
+              msg.appendChild(document.createTextNode(". Your kit is in your email: share links, your flyer and a ready-made post."));}
+            else if(d.existing){msg.textContent="You already have a rally page. We've emailed you its link and your kit again.";}
+            else{msg.textContent="Thanks, you're in. Your rally kit is on its way to your email.";}
+            try{(window.dataLayer=window.dataLayer||[]).push({event:"generate_lead",lead_source:kind==="block"?"group_block":"group_leader"});}catch(_){}}
+          else{msg.textContent=d.error||"That didn't go through. Please email hello@pickle.tours instead.";}
+          if(window.turnstile)try{turnstile.reset(f.querySelector(".cf-turnstile"));}catch(_){}
+        })
+        .catch(function(){msg.textContent="That didn't go through. Please email hello@pickle.tours instead.";})
+        .finally(function(){btn.disabled=false;});
+    });
+  });
+})();
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>"""
+
+TURNSTILE = '<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" data-size="flexible" data-error-callback="pdtGroupCheckFailed"></div>'
+
+
+def groups_page():
+    path = "/groups"
+    title = "Rally a group on the Route 66 Pickleball Tour"
+    desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Find out if your friends are in, with no risk. Fill in one short form to get your own rally page, share posts and a printable flyer. When your group reaches 12, your own seat is free."
+    dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
+    opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
+    body = f"""<header class="sub-hero">
+  <div class="wrap">
+    <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
+    <span class="label">Bring your people</span>
+    <h1>Rally your friends on Route 66, and your own seat could be free.</h1>
+    <p class="lede">Find out if your friends are in, with no risk to anyone. Fill in one short form and get your own rally page, ready-made posts for your socials and a printable flyer, right away.</p>
+    <p><a class="btn optic" href="#start">Get my rally kit</a></p>
+  </div>
+</header>
+<section class="guide">
+  <div class="wrap glayout">
+  <div class="gmain">
+    <span class="script">It&rsquo;s as easy as posting to your socials</span>
+    <h2>How rallying a group works.</h2>
+    <ol class="gsteps">
+      <li><strong>Fill in the form.</strong> Your name, email and phone. You don&rsquo;t need to pick a departure or pay anything to start.</li>
+      <li><strong>Get your rally kit right away.</strong> Your own rally page, share posts for Facebook, text and email, and a printable flyer for your club&rsquo;s bulletin board.</li>
+      <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make. Ticking a box isn&rsquo;t a booking: nobody pays or commits to anything until a departure reaches 12.</li>
+      <li><strong>Your group forms at 12.</strong> When 12 guests pick the same departure, your group is on. Everyone who picked it gets your group code and 10 days to book with a refundable deposit.</li>
+      <li><strong>Ride free.</strong> At 12 deposits your group is confirmed and we book your free seat. At 24, you earn a second free seat.</li>
+    </ol>
+    <p class="gnote">Each departure has two free organizer seats, which go to the first groups to reach 12 deposits on it. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
+
+    <div class="booked" id="booked">
+      <h2>Already booked?</h2>
+      <p>You can still rally a group. Tell us your departure in the form, and your rally page will point friends to it.</p>
+      <p><a class="btn" href="#start">Get my rally kit</a></p>
+    </div>
+
+    <div class="gform-card" id="start">
+      <h2>Get my rally kit</h2>
+      <form class="gform" data-kind="leader" method="POST" action="/api/rally/start" novalidate>
+        <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="grid">
+          <div class="field"><label for="l-nm">Your name</label><input id="l-nm" name="name" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="l-em">Email</label><input id="l-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+        </div>
+        <div class="grid">
+          <div class="field"><label for="l-ph">Phone</label><input id="l-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+          <div class="field"><label for="l-sz">Friends you expect <span class="opt">(a guess is fine)</span></label>
+            <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 23</option><option>24 or more</option></select></div>
+        </div>
+        <div class="grid">
+          <div class="field"><label for="l-dp">Departure you&rsquo;re hoping for <span class="opt">(optional)</span></label>
+            <select id="l-dp" name="departure"><option value="">Let my friends decide</option>{opts}</select></div>
+          <div class="field"><label for="l-bk">Booked your own seat?</label>
+            <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
+        </div>
+        <div class="field"><label for="l-gr">Message for your group&rsquo;s rally page <span class="opt">(optional)</span></label><textarea id="l-gr" name="rally_message" rows="3" maxlength="500" placeholder="e.g. Tuesday night league, who&rsquo;s up for Route 66? Tick the dates you could make."></textarea></div>
+        {TURNSTILE}
+        <button type="submit">Get my rally kit</button>
+        <p role="status" aria-live="polite"></p>
+      </form>
+    </div>
+
+    <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
+  </div>
+
+  <aside class="gblock" id="block">
+    <h2>Just want to purchase a block of seats for your group?</h2>
+    <p class="gblock-lede">Bundled prices available for groups of 8 or more.</p>
+    <form class="gform" data-kind="block" method="POST" action="/api/contact" novalidate>
+      <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><label for="b-nm">Your name</label><input id="b-nm" name="name" autocomplete="name" maxlength="120" required></div>
+      <div class="field"><label for="b-em">Email</label><input id="b-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      <div class="field"><label for="b-ph">Phone</label><input id="b-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+      <fieldset class="rooms"><legend>Rooms needed</legend>
+        <div class="rgrid">
+          <div class="field"><label for="b-r1">Two players</label><input id="b-r1" name="rooms_two" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r2">One player</label><input id="b-r2" name="rooms_one" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+          <div class="field"><label for="b-r3">One player plus companion</label><input id="b-r3" name="rooms_companion" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
+        </div>
+        <p class="rtotal" aria-live="polite">Enter how many rooms of each type. Blocks start at 8 guests.</p>
+      </fieldset>
+      <div class="field"><label for="b-dp">Departure</label>
+        <select id="b-dp" name="departure" required><option value="">Choose one</option><option value="several">More than one (tell us below)</option>{opts}</select></div>
+      <div class="field"><label for="b-nt">Anything else <span class="opt">(optional)</span></label><textarea id="b-nt" name="notes" rows="2" maxlength="2000"></textarea></div>
+      {TURNSTILE}
+      <button type="submit">Contact us about a block</button>
+      <p role="status" aria-live="polite"></p>
+    </form>
+    <p class="gnote"><a href="https://pickle.tours/block-terms">Block seat terms</a></p>
+  </aside>
+  </div>
+</section>
+{GROUPS_JS}
+{signups()}{cta()}"""
+    ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Groups", path)])]
+    return path, page(path, title, desc, body, ld)
+
+
 def write(path, content):
     f = ROOT / (path.lstrip("/") + ".html")
     f.parent.mkdir(parents=True, exist_ok=True)
@@ -532,8 +749,27 @@ def sitemap(paths):
 """, encoding="utf-8")
 
 
+def site_shell():
+    """Write netlify/lib/site-shell.mts: the site's look (styles, menu, footer, On the Road) for pages the
+    rally functions draw on request, so they always match the built pages. Generated; edit this script, not the file."""
+    deps = [{"code": c, "dir": "Westbound" if c.endswith("W") else "Eastbound", "start": a, "end": b,
+             "label": f"{'Westbound' if c.endswith('W') else 'Eastbound'}: {a} to {b}, 2027",
+             "route": "Chicago to Santa Monica" if c.endswith("W") else "Santa Monica to Chicago"} for c, a, b in DEPARTURES]
+    consts = {
+        "CSS": BASE_CSS + EXTRA_CSS, "NAV": nav(), "FOOTER": FOOTER, "GTM_HEAD": GTM_HEAD, "GTM_BODY": GTM_BODY,
+        "OTR_SECTION": OTR_SECTION, "CLUB_JS": CLUB_JS, "SHARE_IMG": SHARE_IMG,
+    }
+    out = ["// Generated by tools/build_pages.py from index.html. Do not edit by hand: change the builder, then rebuild.\n"]
+    for k, v in consts.items():
+        out.append(f"export const {k} = {json.dumps(v, ensure_ascii=False)};\n")
+    out.append("export interface Departure { code: string; dir: string; start: string; end: string; label: string; route: string }\n")
+    out.append(f"export const DEPARTURES: Departure[] = {json.dumps(deps, ensure_ascii=False)};\n")
+    (ROOT / "netlify" / "lib" / "site-shell.mts").write_text("".join(out), encoding="utf-8")
+
+
 if __name__ == "__main__":
-    built = [write(*itinerary_page()), write(*faq_page()), write(*info_session_page())]
+    site_shell()
+    built = [write(*itinerary_page()), write(*faq_page()), write(*info_session_page()), write(*groups_page())]
     built += [write(*city_page(c, i)) for i, c in enumerate(D.CITIES)]
     sitemap(built)
     print("built", len(built), "pages:", ", ".join(built))
