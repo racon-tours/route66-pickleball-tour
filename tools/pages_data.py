@@ -301,7 +301,7 @@ FAQ = [
     ("How big is the group?", "Thirty-two players per departure, plus just a few non-playing companions and two tour directors."),
     ("Can a non-player come along?", "Yes. There are just a few non-playing companion seats on each departure. Companions ride, stay, eat and celebrate with the group; they just skip the draw."),
     ("Is there a minimum age?", "Every guest must be 21 or older."),
-    ("I'm traveling solo. Will you match me with a roommate?", "We don't match roommates. Solo travelers book a single room, or bring a friend and share."),
+    ("I'm traveling solo. Will you match me with a roommate?", "Not a match, but we can introduce you. A solo traveler has a private room and pays the single supplement, unless they choose to share. If you ask, we can introduce you to other solo travelers on your departure who have also asked. We don't screen or vouch for anyone, and whether you share a room, and with whom, is your own choice. The details are in section 5.2 of our <a href=\"https://pickle.tours/booking-terms#s5-2\">booking terms</a>."),
   ]),
   ("What's included", [
     ("What does the price include?", "The motorcoach, ten nights of hotels, all ten sessions, club-pro coaching, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour."),
