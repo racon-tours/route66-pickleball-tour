@@ -1,4 +1,5 @@
 import type { Context, Config } from "@netlify/functions";
+import { problem, trap, ok } from "../lib/problem.mts";
 
 /**
  * Brochure form + Postcards from the Kitchen signup → MailerLite.
@@ -48,7 +49,7 @@ export default async (req: Request, _context: Context) => {
   }
 
   // Honeypot: bots fill the hidden field. Pretend it worked.
-  if (clean(form.get("bot-field"))) return redirect(THANKS);
+  if (clean(form.get("bot-field"))) { trap("waitlist", { kind: clean(form.get("kind"), 20) }); return redirect(THANKS); }
 
   const email = clean(form.get("email")).toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -58,7 +59,7 @@ export default async (req: Request, _context: Context) => {
   const apiKey = Netlify.env.get("MAILERLITE_API_KEY");
   const groupId = Netlify.env.get("MAILERLITE_GROUP_ID");
   if (!apiKey || !groupId) {
-    console.error("waitlist: MAILERLITE_API_KEY / MAILERLITE_GROUP_ID not set");
+    await problem("waitlist: MAILERLITE_API_KEY / MAILERLITE_GROUP_ID not set");
     return redirect(`${THANKS}?status=error`);
   }
 
@@ -67,7 +68,7 @@ export default async (req: Request, _context: Context) => {
   const otrGroup = Netlify.env.get("MAILERLITE_OTR_GROUP_ID") || "204621344764069579"; // "On the Road (Route 66 email series)"
   const wantsNews = kind === "news" || clean(form.get("news"), 10) === "yes";
   const newsGroup = Netlify.env.get("MAILERLITE_NEWS_GROUP_ID") || "204488616319124956"; // "Postcards from the Kitchen" group
-  if (wantsNews && !newsGroup) console.error("waitlist: MAILERLITE_NEWS_GROUP_ID not set; news opt-in not recorded");
+  if (wantsNews && !newsGroup) await problem("waitlist: MAILERLITE_NEWS_GROUP_ID not set; news opt-in not recorded");
   const groups = [
     ...(kind === "brochure" ? [groupId] : []),
     ...(kind === "ontheroad" ? [otrGroup] : []),
@@ -100,14 +101,15 @@ export default async (req: Request, _context: Context) => {
 
     if (!res.ok) {
       const body = await res.text().catch(() => "");
-      console.error(`waitlist: MailerLite ${res.status} ${body.slice(0, 500)}`);
+      await problem(`waitlist: MailerLite ${res.status} ${body.slice(0, 500)}`);
       return redirect(`${THANKS}?for=${forWhat}&status=error`);
     }
   } catch (err) {
-    console.error("waitlist: request failed", err);
+    await problem("waitlist: request failed", err);
     return redirect(`${THANKS}?for=${forWhat}&status=error`);
   }
 
+  ok("waitlist", { kind, test: /^tourcwe\+/.test(email) });
   return redirect(`${THANKS}?for=${forWhat}`);
 };
 

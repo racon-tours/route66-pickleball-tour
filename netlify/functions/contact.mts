@@ -1,4 +1,5 @@
 import type { Config } from "@netlify/functions";
+import { problem, trap, ok } from "../lib/problem.mts";
 
 /**
  * Footer contact form on pickle.tours (served there at /api/contact by a 200 rewrite).
@@ -30,7 +31,7 @@ export default async (req: Request) => {
   if (!form) return reply(req, false, "That didn't go through. Please try again.");
   const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
 
-  if (s("bot-field")) return reply(req, true); // honeypot: pretend success
+  if (s("bot-field")) { trap("contact"); return reply(req, true); } // honeypot: pretend success, but log it
 
   const name = s("name", 120), email = s("email").toLowerCase(), message = s("message", 4000);
   if (!name || !message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -39,7 +40,7 @@ export default async (req: Request) => {
 
   const secret = Netlify.env.get("TURNSTILE_SECRET");
   if (!secret) {
-    console.error("contact: TURNSTILE_SECRET not set");
+    await problem("contact: TURNSTILE_SECRET not set");
     return reply(req, false, "The form is down for a moment. Please email hello@pickle.tours.");
   }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-nf-client-connection-ip") || "";
@@ -53,7 +54,7 @@ export default async (req: Request) => {
 
   const rk = Netlify.env.get("RESEND_API_KEY");
   if (!rk) {
-    console.error("contact: RESEND_API_KEY not set");
+    await problem("contact: RESEND_API_KEY not set");
     return reply(req, false, "The form is down for a moment. Please email hello@pickle.tours.");
   }
   const page = s("page", 200);
@@ -69,9 +70,10 @@ export default async (req: Request) => {
     }),
   }).catch(() => null);
   if (!r || !r.ok) {
-    console.error(`contact: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
+    await problem(`contact: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
     return reply(req, false, "That didn't go through. Please email hello@pickle.tours instead.");
   }
+  ok("contact");
   return reply(req, true);
 };
 

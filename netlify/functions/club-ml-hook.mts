@@ -1,5 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { listClubs, putClub, isProduction } from "../lib/clubs.mts";
+import { problem } from "../lib/problem.mts";
 
 /**
  * MailerLite webhook (subscriber.activated / subscriber.updated): when a registered club confirms its
@@ -32,14 +33,14 @@ export default async (req: Request, ctx: Context) => {
     // Now that they're confirmed (active), fill in the rest; updating an active subscriber sends no second confirm email.
     await fetch(`${ML}/subscribers`, { method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ email, fields: { company: rec.club_name, phone: rec.phone ?? "", referral_club: rec.registration!.code } }) })
-      .catch((e) => console.error("club-ml-hook: fields", e));
+      .catch((e) => problem("club-ml-hook: fields", e));
     const now = new Date().toISOString();
     (rec.registration as any).email_confirmed_at = now;
     await putClub(ctx, rec);
     if (rec.trello_card_id && tk && tt && isProduction(ctx)) {
       const q = new URLSearchParams({ key: tk, token: tt, text: `✅ Email confirmed (${now.slice(0, 16).replace("T", " ")} UTC). The flyer and email graphic now go to ${email} by MailerLite as soon as the kit is made; nothing to do here.` });
       await fetch(`https://api.trello.com/1/cards/${rec.trello_card_id}/actions/comments?${q}`, { method: "POST" })
-        .catch((e) => console.error("club-ml-hook: Trello", e));
+        .catch((e) => problem("club-ml-hook: Trello", e));
     }
   }
   return new Response("ok");

@@ -5,6 +5,7 @@ import { useBase,
 } from "../lib/rally.mts";
 import { kitEmail, kitAgainEmail, teamNewOrgEmail } from "../lib/rally-emails.mts";
 import { messagePage } from "../lib/rally-pages.mts";
+import { trap, ok } from "../lib/problem.mts";
 
 /**
  * POST /api/rally/start — the organizer form on /groups ("Get my rally kit").
@@ -27,7 +28,7 @@ export default async (req: Request, ctx: Context) => {
   const form = await req.formData().catch(() => null);
   if (!form) return reply(req, { ok: false, error: "That didn't go through. Please try again." }, 400);
   const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
-  if (s("bot-field")) return reply(req, { ok: true }); // honeypot
+  if (s("bot-field")) { trap("rally-start"); return reply(req, { ok: true }); } // honeypot, logged
 
   const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase(), phone = s("phone", 40);
   if (!name || !validEmail(email) || phone.replace(/\D/g, "").length < 7) {

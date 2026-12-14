@@ -1,5 +1,6 @@
 import { type Organizer, putOrg, putJoin, listJoins, groupOf, bookByFrom, send, sendBatch, sha256Hex } from "./rally.mts";
 import { codeEmail, orgCodeSentEmail } from "./rally-emails.mts";
+import { problem } from "./problem.mts";
 
 /**
  * Group codes: sending one (by hand from rally admin, or automatically from the club-kit Worker), and asking the
@@ -21,10 +22,10 @@ export async function requestGroupCode(o: Organizer, dep: string): Promise<boole
       signal: AbortSignal.timeout(8000),
     });
     const b = (await r.json().catch(() => null)) as { ok?: boolean } | null;
-    if (!r.ok || !b?.ok) console.error(`rally code request ${o.slug} ${dep}: HTTP ${r.status}`);
+    if (!r.ok || !b?.ok) await problem(`rally code request ${o.slug} ${dep}: HTTP ${r.status}`);
     return r.ok && !!b?.ok;
   } catch (e) {
-    console.error(`rally code request ${o.slug} ${dep}: ${(e as Error).message}`);
+    await problem(`rally code request ${o.slug} ${dep}: ${(e as Error).message}`);
     return false;
   }
 }

@@ -5,6 +5,7 @@ import { roommateOn, useBase,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
 import { requestGroupCode } from "../lib/rally-code.mts";
+import { trap, ok } from "../lib/problem.mts";
 
 /**
  * POST /api/rally/join — "Count me in" on a rally page.
@@ -22,7 +23,7 @@ export default async (req: Request, ctx: Context) => {
   const form = await req.formData().catch(() => null);
   if (!form) return json({ ok: false, error: "That didn't go through. Please try again." }, 400);
   const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
-  if (s("bot-field")) return json({ ok: true });
+  if (s("bot-field")) { trap("rally-join"); return json({ ok: true }); }
 
   const o = await orgBySlug(ctx, s("slug", 60).toLowerCase());
   if (!o) return json({ ok: false, error: "We couldn't find this rally. Please check the link." }, 404);

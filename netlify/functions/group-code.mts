@@ -1,4 +1,5 @@
 import type { Config } from "@netlify/functions";
+import { problem, trap, ok } from "../lib/problem.mts";
 
 /**
  * Group code request on an organizer's group page (pickle.tours/g/<slug>, served there at
@@ -32,7 +33,7 @@ function organizers(): Record<string, Org> {
     }
     return out;
   } catch (e) {
-    console.error("group-code: GROUP_CODES is not valid JSON", e);
+    void problem("group-code: GROUP_CODES is not valid JSON", e);
     return {};
   }
 }
@@ -78,7 +79,7 @@ export default async (req: Request) => {
   const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
 
   const slug = s("slug", 60).toLowerCase().replace(/[^a-z0-9-]/g, "");
-  if (s("bot-field")) return reply(req, slug, true); // honeypot: pretend success
+  if (s("bot-field")) { trap("group-code", { slug }); return reply(req, slug, true); } // honeypot: pretend success, but log it
 
   const name = s("name", 120), email = s("email").toLowerCase();
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -87,13 +88,13 @@ export default async (req: Request) => {
 
   const org = organizers()[slug];
   if (!org) {
-    console.error(`group-code: no code set for "${slug}"`);
+    await problem(`group-code: no code set for "${slug}"`);
     return reply(req, slug, false, "This group's code isn't ready yet. Please email hello@pickle.tours.");
   }
 
   const secret = Netlify.env.get("TURNSTILE_SECRET");
   if (!secret) {
-    console.error("group-code: TURNSTILE_SECRET not set");
+    await problem("group-code: TURNSTILE_SECRET not set");
     return reply(req, slug, false, "The form is down for a moment. Please email hello@pickle.tours.");
   }
   const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || req.headers.get("x-nf-client-connection-ip") || "";
@@ -107,7 +108,7 @@ export default async (req: Request) => {
 
   const rk = Netlify.env.get("RESEND_API_KEY");
   if (!rk) {
-    console.error("group-code: RESEND_API_KEY not set");
+    await problem("group-code: RESEND_API_KEY not set");
     return reply(req, slug, false, "The form is down for a moment. Please email hello@pickle.tours.");
   }
   const who = org.name || "your organizer";
@@ -134,7 +135,7 @@ export default async (req: Request) => {
     }),
   }).catch(() => null);
   if (!r || !r.ok) {
-    console.error(`group-code: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
+    await problem(`group-code: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
     return reply(req, slug, false, "That didn't go through. Please email hello@pickle.tours instead.");
   }
 
@@ -149,8 +150,9 @@ export default async (req: Request) => {
       }),
     });
   } catch (e) {
-    console.error("group-code: MailerLite", e);
+    await problem("group-code: MailerLite", e);
   }
+  ok("group-code", { slug });
   return reply(req, slug, true);
 };
 

@@ -4,6 +4,7 @@ import {
   CODE_SUFFIX, TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES, PICKLE, clientIp,
 } from "../lib/clubs.mts";
 import { registerPage, registeredPage, notFound } from "../lib/pages.mts";
+import { problem, trap, ok } from "../lib/problem.mts";
 
 /**
  * Self-serve club registration (step B of club onboarding).
@@ -51,7 +52,7 @@ async function findOutreachCard(tk: string, tt: string, website: string, email: 
   if (!host && !em) return null;
   const q = new URLSearchParams({ key: tk, token: tt, fields: "name,desc", filter: "open" });
   const r = await fetch(`https://api.trello.com/1/boards/${CLUB_PIPELINE_BOARD}/cards?${q}`);
-  if (!r.ok) { console.error(`club-signup: Trello search ${r.status}`); return null; }
+  if (!r.ok) { await problem(`club-signup: Trello search ${r.status}`); return null; }
   const cards = (await r.json()) as { id: string; name: string; desc: string }[];
   const hostRe = host ? new RegExp(`(^|[^a-z0-9.-])(www\\.)?${host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z0-9])`, "i") : null;
   for (const c of cards) {
@@ -102,7 +103,7 @@ const blank = (email = "", short = ""): Signup => ({
 async function submit(req: Request, ctx: Context) {
   const form = await req.formData().catch(() => null);
   if (!form) return html(notFound(), 400);
-  if (String(form.get("bot-field") ?? "")) return html(registeredPage(), 200); // honeypot
+  if (String(form.get("bot-field") ?? "")) { trap("club-signup"); return html(registeredPage(), 200); } // honeypot, logged
   const s = (k: string, max = 200) => String(form.get(k) ?? "").trim().slice(0, max);
   const v: Signup = {
     club_name: s("club_name", 120), short: s("short", 30), contact_name: s("contact_name", 120),
@@ -171,7 +172,7 @@ async function submit(req: Request, ctx: Context) {
     if (!r.ok || !j.success) throw new Error(`form ${r.status} ${JSON.stringify(j).slice(0, 200)}`);
     rec.registration!.mailerlite_ok = true;
   } catch (e) {
-    console.error("club-signup: MailerLite", e);
+    await problem("club-signup: MailerLite", e);
     rec.registration!.mailerlite_ok = false;
   }
 
@@ -212,15 +213,15 @@ async function submit(req: Request, ctx: Context) {
           const cq = new URLSearchParams({ key: tk, token: tt,
             text: `${v.club_name} signed up ${now.slice(0, 10)} (code ${code}). This outreach card was matched by its website or email and moved here, so there's no second card.` });
           await fetch(`https://api.trello.com/1/cards/${prior.id}/actions/comments?${cq}`, { method: "POST" }).catch(() => null);
-        } else console.error(`club-signup: Trello update ${r.status} ${(await r.text()).slice(0, 300)}`);
+        } else await problem(`club-signup: Trello update ${r.status} ${(await r.text()).slice(0, 300)}`);
       }
       if (!rec.trello_card_id) {
         const q = new URLSearchParams({ key: tk, token: tt, idList: TRELLO_ACTIVE_LIST, pos: "top", name, desc });
         const r = await fetch(`https://api.trello.com/1/cards?${q}`, { method: "POST" });
         if (r.ok) rec.trello_card_id = (await r.json()).id;
-        else console.error(`club-signup: Trello ${r.status} ${(await r.text()).slice(0, 300)}`);
+        else await problem(`club-signup: Trello ${r.status} ${(await r.text()).slice(0, 300)}`);
       }
-    } catch (e) { console.error("club-signup: Trello failed", e); }
+    } catch (e) { await problem("club-signup: Trello failed", e); }
   }
   await putClub(ctx, rec);
 
@@ -243,8 +244,8 @@ async function alertMike(ctx: Context, subject: string, text: string, replyTo: s
         ...(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyTo) ? { reply_to: replyTo } : {}), subject, text,
       }),
     });
-    if (!r.ok) console.error(`club-signup: Resend ${r.status} ${(await r.text()).slice(0, 300)}`);
-  } catch (e) { console.error("club-signup: Resend failed", e); }
+    if (!r.ok) await problem(`club-signup: Resend ${r.status} ${(await r.text()).slice(0, 300)}`);
+  } catch (e) { await problem("club-signup: Resend failed", e); }
 }
 
 export default async (req: Request, ctx: Context) => {

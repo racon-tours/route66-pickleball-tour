@@ -4,6 +4,7 @@ import {
   CODE_SUFFIX, TERMS_VERSION, SITE, PICKLE, html, clientIp,
 } from "../lib/clubs.mts";
 import { joinPage, donePage, notFound } from "../lib/pages.mts";
+import { problem } from "../lib/problem.mts";
 
 /**
  * Club affiliate sign-up.
@@ -116,7 +117,7 @@ async function register(req: Request, ctx: Context) {
     }
     club.registration.mailerlite_ok = true;
   } catch (e) {
-    console.error("club-register: MailerLite", e);
+    await problem("club-register: MailerLite", e);
     club.registration.mailerlite_ok = false;
   }
   await putClub(ctx, club);

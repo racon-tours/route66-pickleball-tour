@@ -17,6 +17,7 @@
  */
 import { getStore } from "@netlify/blobs";
 import { DEPARTURES, type Departure } from "./site-shell.mts";
+import { problem } from "./problem.mts";
 
 export const SITE = "https://route66pickleballtour.com";
 export const GROUP_MIN = 12;          // guests on one departure for a group to be on, and deposits to confirm it
@@ -253,7 +254,7 @@ export function clientIp(req: Request): string {
 export async function turnstileOk(req: Request, token: string): Promise<boolean> {
   if (!PROD) return true; // test copy: no spam check
   const secret = Netlify.env.get("TURNSTILE_SECRET");
-  if (!secret) { console.error("rally: TURNSTILE_SECRET not set"); return false; }
+  if (!secret) { await problem("rally: TURNSTILE_SECRET not set"); return false; }
   const body = new FormData();
   body.append("secret", secret);
   body.append("response", token.slice(0, 2048));
@@ -288,7 +289,7 @@ export async function listOutbox(ctx: any): Promise<OutboxMail[]> {
 export async function send(ctx: any, m: Mail): Promise<boolean> {
   if (!isProduction(ctx)) { await toOutbox(ctx, m); return true; }
   const rk = Netlify.env.get("RESEND_API_KEY");
-  if (!rk) { console.error("rally: RESEND_API_KEY not set"); return false; }
+  if (!rk) { await problem("rally: RESEND_API_KEY not set"); return false; }
   const subject = (isProduction(ctx) ? "" : "[TEST] ") + m.subject;
   const r = await fetch("https://api.resend.com/emails", {
     method: "POST",
@@ -299,7 +300,7 @@ export async function send(ctx: any, m: Mail): Promise<boolean> {
     }),
   }).catch(() => null);
   if (!r || !r.ok) {
-    console.error(`rally: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
+    await problem(`rally: Resend ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
     return false;
   }
   return true;
@@ -310,7 +311,7 @@ export async function sendBatch(ctx: any, mails: Mail[]): Promise<number> {
   if (!mails.length) return 0;
   if (!isProduction(ctx)) { for (const m of mails) await toOutbox(ctx, m); return mails.length; }
   const rk = Netlify.env.get("RESEND_API_KEY");
-  if (!rk) { console.error("rally: RESEND_API_KEY not set"); return 0; }
+  if (!rk) { await problem("rally: RESEND_API_KEY not set"); return 0; }
   const pre = isProduction(ctx) ? "" : "[TEST] ";
   let ok = 0;
   for (let i = 0; i < mails.length; i += 100) {
@@ -322,7 +323,7 @@ export async function sendBatch(ctx: any, mails: Mail[]): Promise<number> {
       method: "POST", headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" }, body: JSON.stringify(chunk),
     }).catch(() => null);
     if (r && r.ok) ok += chunk.length;
-    else console.error(`rally: Resend batch ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
+    else await problem(`rally: Resend batch ${r?.status} ${r ? (await r.text()).slice(0, 300) : "network"}`);
   }
   return ok;
 }

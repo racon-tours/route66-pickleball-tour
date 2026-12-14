@@ -1,6 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase, orgBySlug, groupOf, isDep } from "../lib/rally.mts";
 import { hookKeyOk, sendGroupCode } from "../lib/rally-code.mts";
+import { problem } from "../lib/problem.mts";
 
 /**
  * POST /api/rally/code — the club-kit Worker hands back the group code it made in Tour Amigo.
@@ -28,7 +29,7 @@ export default async (req: Request, ctx: Context) => {
   if (g.status !== "waiting_code" && g.status !== "forming") return json({ ok: false, error: `group is ${g.status}` }, 409);
 
   const r = await sendGroupCode(ctx, o, dep, code);
-  if (r.sent !== r.total) console.error(`rally code ${slug} ${dep}: only ${r.sent} of ${r.total} code emails went out`);
+  if (r.sent !== r.total) await problem(`rally code ${slug} ${dep}: only ${r.sent} of ${r.total} code emails went out`);
   return json({ ok: true, sent: r.sent, total: r.total });
 };
 

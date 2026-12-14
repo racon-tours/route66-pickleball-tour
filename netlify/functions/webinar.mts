@@ -1,4 +1,5 @@
 import type { Config } from "@netlify/functions";
+import { problem, alertEvery, trap, ok } from "../lib/problem.mts";
 
 /**
  * Tuesday webinar sign-up, used by the widget at pickle.tours/webinars/widget.js so guests register
@@ -135,7 +136,7 @@ async function recordings(kind: string): Promise<{ list: Recording[]; error: boo
   for (let m = 0; m < 6; m++) {
     const to = new Date(Date.now() - m * 30 * 86400000 + 86400000), from = new Date(to.getTime() - 30 * 86400000);
     const r = await zoom(`/users/me/recordings?page_size=300&from=${ymd(from)}&to=${ymd(to)}`);
-    if (!r.ok) { error = true; console.error("zoom recordings", r.status, JSON.stringify(r.body).slice(0, 200)); break; }
+    if (!r.ok) { error = true; console.warn("zoom recordings", r.status, JSON.stringify(r.body).slice(0, 200)); break; }
     for (const mt of r.body.meetings ?? []) {
       if (!SERIES[kind].match.test(mt.topic ?? "") || !mt.share_url) continue;
       if (!(mt.recording_files ?? []).some((f: any) => f.file_type === "MP4" && f.status === "completed")) continue;
@@ -172,7 +173,10 @@ export default async (req: Request) => {
         const r = await recordings(kind);
         return json({ ok: true, recordings: r.list, partial: r.error });
       }
-      return json({ ok: true, ...(await questions(kind)), sessions: await sessions(kind) });
+      const list = await sessions(kind);
+      // An empty list means the widget shows no dates and nobody can sign up: alert, don't wait for someone to notice.
+      if (!list.length) await alertEvery(86400_000, `webinar no sessions ${kind}`, `webinar: no upcoming Zoom sessions for "${kind}"`, "The sign-up widget shows no dates. Check the Zoom series is scheduled and its topic still has the series name in it.");
+      return json({ ok: true, ...(await questions(kind)), sessions: list });
     }
     if (req.method !== "POST") return json({ ok: false, message: "Method not allowed." }, 405);
 
@@ -181,9 +185,9 @@ export default async (req: Request) => {
     // autofill was filling it for real guests, who were told they were registered when Zoom never heard of them.
     // Now a filled box is logged and answered with an error, so the widget shows the Zoom sign-up link instead.
     // "website" is the old box name (cached widgets); "pdt_hp" is the new one.
-    const trap = clip(b.pdt_hp) || clip(b.website);
-    if (trap) {
-      console.warn("webinar trap", JSON.stringify({ kind: clip(b.kind, 40), box: b.pdt_hp ? "pdt_hp" : "website", len: trap.length, url: /^https?:|\.\w{2,}$/i.test(trap) }));
+    const hp = clip(b.pdt_hp) || clip(b.website);
+    if (hp) {
+      trap("webinar", { kind: clip(b.kind, 40), box: b.pdt_hp ? "pdt_hp" : "website", len: hp.length, url: /^https?:|\.\w{2,}$/i.test(hp) });
       return json({ ok: false, message: "Please try again, or sign up on the Zoom page instead." }, 400);
     }
     const kind = clip(b.kind, 40);
@@ -194,7 +198,10 @@ export default async (req: Request) => {
     if (!pick && /^\d{4}-\d{2}-\d{2}$/.test(clip(b.date, 10))) { // older cached widgets send a date
       pick = list.find((x) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date(x.start)) === b.date);
     }
-    if (!pick) return json({ ok: false, message: "Please pick one of the listed sessions." }, 400);
+    if (!pick) {
+      console.warn("webinar no session", JSON.stringify({ kind, session: clip(b.session, 60), listed: list.length }));
+      return json({ ok: false, message: "Please pick one of the listed sessions." }, 400);
+    }
     const [meeting, occ] = pick.id.split(":");
 
     const q = await questions(kind);
@@ -221,12 +228,14 @@ export default async (req: Request) => {
 
     const r = await zoom(`/meetings/${meeting}/registrants${occ ? `?occurrence_ids=${occ}` : ""}`, { method: "POST", body: JSON.stringify(reg) });
     if (!r.ok) {
-      console.error("zoom register", kind, pick.id, r.status, JSON.stringify(r.body).slice(0, 300));
+      // The guest sees an error and the Zoom link; the alert lets Mike register them by hand if they don't.
+      await alertEvery(86400_000, `webinar refused ${String(reg.email ?? "").toLowerCase()}`, `webinar: Zoom refused a ${kind} registration`, `session ${pick.id}, Zoom ${r.status}`, JSON.stringify(r.body).slice(0, 300), `guest ${String(reg.first_name ?? "")} <${String(reg.email ?? "")}>`);
       return json({ ok: false, message: "Zoom couldn't take that registration just now." }, 502);
     }
+    ok("webinar", { kind, session: pick.id, test: /^tourcwe\+/i.test(String(reg.email)) });
     return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
   } catch (e) {
-    console.error("webinar", e);
+    await problem(`webinar: ${req.method} failed`, e);
     return json({ ok: false, message: "Registration is unavailable just now." }, 500);
   }
 };
