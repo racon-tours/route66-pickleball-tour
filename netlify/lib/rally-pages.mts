@@ -452,6 +452,7 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
 ${o.message ? `<p style="margin:.3rem 0"><em>${o.message_hidden ? "(hidden) " : ""}&ldquo;${esc(o.message)}&rdquo;</em> ${msgToggle}</p>` : ""}
 ${depRows ? `<table class="tally"><thead><tr><th>Departure</th><th>Guests</th><th>Status</th><th>Next step</th></tr></thead><tbody>${depRows}</tbody></table>` : "<p>No sign-ups yet.</p>"}
 ${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" : "s"}</summary><ul>${people}</ul></details>` : ""}
+<form method="POST" action="/rally-admin/act" style="margin-top:.6rem" onsubmit="return confirm('Delete this rally and all its sign-ups? This cannot be undone.')"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="action" value="delete"><button type="submit" class="btn" style="padding:.3rem .8rem;font-size:.85rem;background:#9b2c2c">Delete rally</button></form>
 </article>`;
   }).join("");
   const body = `<header class="sub-hero"><div class="wrap"><span class="label">Team only</span><h1>Rally admin</h1>

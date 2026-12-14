@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
-  store, getOrg, putOrg, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
+  store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
   send, sendBatch, GROUP_MIN,
 } from "../lib/rally.mts";
 import { codeEmail, orgCodeSentEmail, orgConfirmedEmail, adminLinkEmail } from "../lib/rally-emails.mts";
@@ -15,7 +15,7 @@ import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } 
  *   POST /rally-admin/link      email a sign-in link
  *   GET  /rally-admin/in?t=…    a button that signs in (a button, so mail scanners that open links can't use it up)
  *   POST /rally-admin/in        sign in
- *   POST /rally-admin/act       send_code | confirm | close | hide_msg | show_msg
+ *   POST /rally-admin/act       send_code | confirm | close | hide_msg | show_msg | delete
  *   GET  /rally-admin/out       sign out
  */
 const COOKIE = "rally_admin";
@@ -126,6 +126,16 @@ export default async (req: Request, ctx: Context) => {
         await send(ctx, orgConfirmedEmail(o, dep, seats));
         flash = `${o.first}'s group for ${dep} is confirmed, and ${o.first} has been emailed.`;
       }
+    } else if (action === "delete") {
+      // Removes the organizer, their rally page address and every sign-up. Sends no email.
+      const st2 = store(ctx);
+      const { blobs } = await st2.list({ prefix: `join/${o.token}/` });
+      for (const b of blobs) await st2.delete(b.key);
+      if ((await st2.get(`slug/${o.slug}`)) === o.token) await st2.delete(`slug/${o.slug}`);
+      const ek = await emailKey(o.email);
+      if ((await st2.get(`orgmail/${ek}`)) === o.token) await st2.delete(`orgmail/${ek}`);
+      await st2.delete(`org/${o.token}`);
+      return redirect("/rally-admin?m=" + encodeURIComponent(`${o.first}'s rally and its ${blobs.length} sign-up${blobs.length === 1 ? "" : "s"} were deleted. No email was sent.`));
     } else if (action === "close") {
       const grp = groupOf(o, dep);
       o.groups[dep] = { ...grp, status: "closed", closed_at: new Date().toISOString() };
