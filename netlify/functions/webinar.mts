@@ -177,7 +177,15 @@ export default async (req: Request) => {
     if (req.method !== "POST") return json({ ok: false, message: "Method not allowed." }, 405);
 
     const b: any = await req.json().catch(() => ({}));
-    if (b.website) return json({ ok: true, start_time: null }); // honeypot: bots fill every field
+    // Hidden anti-spam box. Until 14 Dec 2026 a filled box got a silent "ok" with no registration, and browser
+    // autofill was filling it for real guests, who were told they were registered when Zoom never heard of them.
+    // Now a filled box is logged and answered with an error, so the widget shows the Zoom sign-up link instead.
+    // "website" is the old box name (cached widgets); "pdt_hp" is the new one.
+    const trap = clip(b.pdt_hp) || clip(b.website);
+    if (trap) {
+      console.warn("webinar trap", JSON.stringify({ kind: clip(b.kind, 40), box: b.pdt_hp ? "pdt_hp" : "website", len: trap.length, url: /^https?:|\.\w{2,}$/i.test(trap) }));
+      return json({ ok: false, message: "Please try again, or sign up on the Zoom page instead." }, 400);
+    }
     const kind = clip(b.kind, 40);
     if (!SERIES[kind]) return json({ ok: false, message: "Unknown webinar." }, 400);
 
