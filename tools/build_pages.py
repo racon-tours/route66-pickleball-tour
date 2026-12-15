@@ -312,6 +312,8 @@ def city_page(c, i):
         items = "".join(f"""<div class="pick"><h3>{e(n)}</h3><span class="where">{e(w)}</span><p>{e(why)}</p></div>"""
                         for n, w, why in picks)
         sections += f'<div class="picks"><h2>{e(head)}</h2>{items}</div>\n'
+    if any(n.endswith("*") for _, picks in c["sections"] for n, _, _ in picks):
+        sections += '<p class="footnote">*Golf and spa are not included.</p>\n'
     tips = "".join(f"<li>{e(t)}</li>" for t in c["tips"])
     keys = (D.BLOG_LINKS.get(c["slug"], []) + D.BLOG_GENERAL)[:2]
     blog = "".join(f'<li><a href="{e(D.BLOG_POSTS[k][1])}?utm_source=route66pickleballtour.com&amp;utm_medium=city_guide&amp;utm_campaign=blog_link" '

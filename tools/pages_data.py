@@ -103,9 +103,9 @@ CITIES = [
         ("Buffalo Bar", "Resort hotel", "A nightcap close to your room."),
       ]),
       ("Unwind", [
-        ("The Spa at Shangri-La", "Resort hotel", "Massages and body treatments. Book early in the day — the whole tour has the same idea."),
+        ("The Spa at Shangri-La*", "Resort hotel", "Massages and body treatments. Book early in the day — the whole tour has the same idea."),
         ("Indoor and outdoor pools", "Resort hotel", "The outdoor pool is seasonal; the indoor pool runs year-round."),
-        ("Golf", "On the property", "Championship golf on the lake. Ask the golf shop about tee times on your free afternoon."),
+        ("Golf*", "On the property", "Championship golf on the lake. Ask the golf shop about tee times on your free afternoon."),
         ("The marina", "On Grand Lake", "Boat and watercraft rentals in season."),
       ]),
     ],
@@ -217,8 +217,8 @@ CITIES = [
       ]),
       ("Unwind", [
         ("The pools", "All over the property", "More than 40 of them. Wander until you find a quiet one."),
-        ("Spa La Quinta", "Resort", "The valley's famous spa. Treatments book up — reserve before you arrive."),
-        ("Golf", "Next to the resort", "The Mountain and Dunes courses start steps from the casitas."),
+        ("Spa La Quinta*", "Resort", "The valley's famous spa. Treatments book up — reserve before you arrive."),
+        ("Golf*", "Next to the resort", "The Mountain and Dunes courses start steps from the casitas."),
       ]),
       ("Just off the property", [
         ("Old Town La Quinta", "About a mile — a short ride", "Restaurants, galleries and boutiques around a walkable village square."),
