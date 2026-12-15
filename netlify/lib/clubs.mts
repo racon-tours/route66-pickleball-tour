@@ -170,13 +170,12 @@ export function normCodePrefix(v: string): string {
 }
 
 /**
- * Short names held back for chain-level deals (Mike, 15 Dec 2026: "save those for the corporate talk"):
- * anything containing PICKLR / PCKLR / PKLR (The Picklr), and anything starting ACE (Ace Pickleball Club)
- * or PK (Pickleball Kingdom).
+ * Short names held back for chain-level deals (Mike, 15 Dec 2026): a club may use these letters inside a longer name
+ * ("PICKLRBB" is fine), but nobody gets the bare chain name, which is saved for the whole chain.
  */
+export const RESERVED_CODE_PREFIXES = new Set(["PICKLR", "PCKLR", "PKLR", "ACE", "PK"]);
 export function reservedCodePrefix(prefix: string): boolean {
-  const p = prefix.toUpperCase();
-  return /PICKLR|PCKLR|PKLR/.test(p) || /^(ACE|PK)/.test(p);
+  return RESERVED_CODE_PREFIXES.has(prefix.toUpperCase());
 }
 
 export function codeProblem(prefix: string): string | null {
