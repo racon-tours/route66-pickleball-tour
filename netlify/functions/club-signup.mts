@@ -40,7 +40,7 @@ const ML_FORM = "https://assets.mailerlite.com/jsonp/2737371/forms/2032325879115
 const TRELLO_ACTIVE_LIST = "6adae72f79e9a73bc71cd928"; // Club Affiliates → Active
 const CLUB_PIPELINE_BOARD = "6adae7249e2c77f050ef0bab"; // Club Pipeline board (outreach cards live here)
 // Hosts too generic to identify a club by (a Facebook page, a link page, a free site builder).
-const GENERIC_HOSTS = /(^|\.)(facebook\.com|fb\.com|instagram\.com|linktr\.ee|google\.com|sites\.google\.com|wixsite\.com|squarespace\.com|godaddysites\.com|weebly\.com|playbypoint\.com|courtreserve\.com|pickleheads\.com|places\.singleplatform\.com)$/i;
+const GENERIC_HOSTS = /(^|\.)(facebook\.com|fb\.com|instagram\.com|linktr\.ee|google\.com|sites\.google\.com|wixsite\.com|squarespace\.com|godaddysites\.com|weebly\.com|playbypoint\.com|courtreserve\.com|pickleheads\.com|places\.singleplatform\.com|pickle\.tours|route66pickleballtour\.com|thepicklr\.com)$/i;
 
 /** Mike, 8 Dec 2026: a club that signs up after cold outreach already has a card on Club Pipeline.
  * Find it by website host or contact email so the sign-up lands on that card instead of a duplicate. */
