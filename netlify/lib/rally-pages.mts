@@ -8,7 +8,8 @@ import {
 const SITEKEY = "0x4AAAAAAGbYUhyRvoy0v589";
 
 export const RALLY_CSS = `
-  .rally-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,64px);align-items:start}
+  .guide .wrap.rally-layout{max-width:1280px}
+  .rally-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
   .rally-layout .gform-card{margin-top:0;position:sticky;top:16px}
   .gform .dep{display:flex;gap:.55rem;align-items:center;font-family:inherit;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400;font-size:1rem;margin:0 0 .35rem}
   .gform .dep input{width:1.15rem;height:1.15rem;accent-color:var(--blue);flex:0 0 auto}
@@ -18,7 +19,19 @@ export const RALLY_CSS = `
   .gform .rm .dep{margin:0}
   .gform .optin{display:flex;gap:.55rem;align-items:flex-start;margin:.9rem 0;font-size:.92rem;line-height:1.4}
   .gform .optin input{margin-top:.2rem;flex:none}
-  .sub-hero .freeseat{font-size:.95rem;opacity:.9;margin:.4rem 0 1rem}
+  .sub-hero > .wrap.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:center}
+  .pitch{background:rgba(255,255,255,.08);border:1px solid rgba(254,239,208,.28);border-radius:28px;padding:clamp(22px,2.6vw,40px);color:var(--cream)}
+  .pitch-photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 45%;border-radius:18px;margin:0 0 1.1rem}
+  .pitch-kicker{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:.95rem;color:var(--optic);margin-bottom:.5rem}
+  .pitch h2{color:#fff;font-size:clamp(1.6rem,2.3vw,2.5rem);line-height:1.08;margin:0 0 .8rem}
+  .pitch p{margin:0 0 1rem;font-size:clamp(1rem,1.1vw,1.15rem)}
+  .pitch ul{list-style:none;margin:0 0 1.1rem;padding:0;display:grid;gap:.55rem}
+  .pitch li{position:relative;padding-left:1.7rem;font-weight:700}
+  .pitch li::before{content:"";position:absolute;left:0;top:.3em;width:1.05rem;height:1.05rem;border-radius:50%;background:var(--optic) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230135A4' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/70% no-repeat}
+  .pitch .pitch-small{font-size:.95rem;opacity:.9;margin:0}
+  .pitch a{color:#fff}
+  @media(max-width:960px){.sub-hero > .wrap.hero-grid{grid-template-columns:1fr}}
+  .sub-hero .freeseat{font-size:.95rem;opacity:.9;margin:.2rem 0 1.2rem}
   .gform .rm small{display:block;margin:.35rem 0 0 1.7rem;color:#6b625b;font-size:.85rem;line-height:1.4}
   .rmcount{margin:0 0 1rem;padding:.6rem .85rem;border-left:4px solid var(--blue);background:#eef4fa;font-size:.95rem;line-height:1.45}
   .gform legend{font-family:'Passion One','Arial Black',sans-serif;color:var(--red);font-size:1.35rem;margin-bottom:.4rem}
@@ -193,14 +206,31 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
   const openNote = openDeps.length
     ? `<p class="opengrp">${openDeps.map((d) => `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`).join(" ")} <a href="#book-group">How to book</a></p>` : "";
   const body = `<header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap hero-grid">
+  <div class="hero-main">
     <span class="label">You&rsquo;re invited</span>
     <h1>Let&rsquo;s rally up on Route 66!</h1>
     <p class="lede">${name} is getting a group together for the Route 66 Pickleball Tour in 2027. Tell us which departures you could make, and we&rsquo;ll find the one that works for the most of you.</p>
     ${note}${pref}${openNote}
-    <p class="freeseat">${name} can earn a free seat on the tour when people join this group.</p>
     <p><a class="cta" href="#rally">Count me in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    <p class="freeseat">${name} can earn a free seat on the tour when people join this group.</p>
     <div class="share-strip" data-share="hero"><span class="share-lead">Know someone who&rsquo;d come? Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
+  </div>
+  <aside class="pitch" aria-labelledby="pitch-h">
+    <img class="pitch-photo" src="/assets/img/coach-boarding-800.webp" srcset="/assets/img/coach-boarding-400.webp 400w, /assets/img/coach-boarding-800.webp 800w" sizes="(max-width:960px) 90vw, 560px" width="800" height="800" alt="Two players with their paddles stepping aboard the motorcoach">
+    <span class="pitch-kicker">New to the tour?</span>
+    <h2 id="pitch-h">2,400 miles of Route 66, with a paddle in your bag.</h2>
+    <p>A hosted motorcoach tour for 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
+    <ul>
+      <li>11 days, 10 nights</li>
+      <li>10 pickleball sessions</li>
+      <li>3 tournaments</li>
+      <li>7 days on the road in historic grand hotels</li>
+      <li>4 days in paradise at posh resorts</li>
+      <li>Breakfast and lunch included</li>
+    </ul>
+    <p class="pitch-small">Airfare and dinners are on you. <a href="/itinerary">See the day-by-day plan</a></p>
+  </aside>
   </div>
 </header>
 <section class="guide">

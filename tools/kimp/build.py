@@ -78,7 +78,7 @@ body = f'''<body>
   <div class="menu">
     <a href="#route">The Route</a><a href="#country">The Country</a><a href="#tournament">The Pickleball</a><a href="#season">2027 Season</a><a href="#faq">FAQ</a>
   </div>
-  <a class="pill red" href="#book">Book Now</a>
+  <div class="nav-ctas"><a class="pill blue rally" href="/groups" data-cta="nav-rally">Rally your friends</a><a class="pill red" href="#book">Book Now</a></div>
 </nav>
 
 <main id="main">
