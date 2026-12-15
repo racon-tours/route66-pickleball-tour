@@ -33,6 +33,8 @@ export const RALLY_CSS = `
   @media(max-width:960px){.sub-hero > .wrap.hero-grid{grid-template-columns:1fr}}
   .sub-hero .freeseat{font-size:.95rem;opacity:.9;margin:.2rem 0 1.2rem}
   .gform .rm small{display:block;margin:.35rem 0 0 1.7rem;color:#6b625b;font-size:.85rem;line-height:1.4}
+  .owncta{margin:.2rem 0 1rem;padding:.6rem .85rem;border-left:4px solid var(--red);background:#fdf0e6;font-size:.95rem;line-height:1.45}
+  .owncta a{font-weight:700;color:var(--blue)}
   .rmcount{margin:0 0 1rem;padding:.6rem .85rem;border-left:4px solid var(--blue);background:#eef4fa;font-size:.95rem;line-height:1.45}
   .gform legend{font-family:'Passion One','Arial Black',sans-serif;color:var(--red);font-size:1.35rem;margin-bottom:.4rem}
   .gform h3{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:1rem;color:var(--blue);margin:.2rem 0 .4rem}
@@ -210,6 +212,11 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     ? `<p class="lede">${name} ${booked ? "is booked on" : "is hoping for"} <strong>${esc(depShort(picked[0]))}</strong>, ${esc(dirOf(picked[0]))}. ${booked ? `Tick it to travel with ${name}` : "Tick it if it works for you"}.</p>`
     : picked.length > 1
     ? `<p class="lede">${name} has picked ${picked.length} departures: ${picked.map((d) => `<strong>${esc(depShort(d))}</strong> (${esc(dirOf(d))})`).join(", ")}. Tick every one you could make. The group travels together on the first one that reaches ${GROUP_MIN}.</p>` : "";
+  // Start-your-own link only when this rally offers 4 or fewer dates (Mike, 15 Dec 2026); otherwise the top-bar rally button is hidden here too.
+  const offered = joinableDates(o).length;
+  const ownCta = offered <= 4
+    ? `<p class="owncta">${offered === 1 ? "This date doesn&rsquo;t work for you?" : "None of these dates work for you?"} <a href="/groups#start" data-cta="rally-own">Start your own rally</a> and pick the dates that suit you and your friends.</p>`
+    : `<style>.pill.rally{display:none}</style>`;
   const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d])).sort();
   const openNote = openDeps.length
     ? `<p class="opengrp">${openDeps.map((d) => `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`).join(" ")} <a href="#book-group">How to book</a></p>` : "";
@@ -281,6 +288,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
 ${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(Boolean).join("\n")}
         </div>
       </fieldset>
+      ${ownCta}
       <label class="dep optin"><input type="checkbox" name="optin" value="yes" required aria-label="I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick"> I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick.</label>
       <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
       <button class="cta cta-red" type="submit">Count me in</button>
