@@ -169,8 +169,19 @@ export function normCodePrefix(v: string): string {
   return p;
 }
 
+/**
+ * Short names held back for chain-level deals (Mike, 15 Dec 2026: "save those for the corporate talk"):
+ * anything containing PICKLR / PCKLR / PKLR (The Picklr), and anything starting ACE (Ace Pickleball Club)
+ * or PK (Pickleball Kingdom).
+ */
+export function reservedCodePrefix(prefix: string): boolean {
+  const p = prefix.toUpperCase();
+  return /PICKLR|PCKLR|PKLR/.test(p) || /^(ACE|PK)/.test(p);
+}
+
 export function codeProblem(prefix: string): string | null {
   if (prefix.length < 3 || prefix.length > 6) return `Use 3–6 letters or numbers before ${CODE_SUFFIX}.`;
+  if (reservedCodePrefix(prefix)) return "That short name is reserved. Please choose a different one.";
   return null;
 }
 
