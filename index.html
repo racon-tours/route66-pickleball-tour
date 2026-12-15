@@ -504,16 +504,16 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <p class="book-incl"><strong>Every seat includes</strong> the motorcoach, ten nights of hotels, all ten sessions, club-pro coaching, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour. Airfare and dinners are on you. A <strong>$500 deposit</strong> holds your seat, and the balance is due 75 days before departure. <a href="https://pickle.tours/booking-terms">Booking terms</a></p>
     <div class="dir-block">
       <h3>Westbound <span>Chicago to Santa Monica &middot; leaves Sundays (April: Monday)</span></h3>
-      <div class="ta-widget" id="ta-wb"></div>
+      <div class="ta-widget wt-cal" id="ta-wb"><script src="https://cdn.wetravel.com/widgets/embed_calendar.js" id="wetravel_embed_calendar" data-env="https://pickletours.wetravel.com" data-version="v0.3" data-uid="2730022" data-uuid="8036884369" data-color="04421D" data-text="Book Now" data-title="Select Departure Date" data-position="center"></script></div>
     </div>
     <div class="dir-block">
       <h3>Eastbound <span>Santa Monica to Chicago &middot; leaves Tuesdays (April: Wednesday)</span></h3>
-      <div class="ta-widget" id="ta-eb"></div>
+      <div class="ta-widget wt-cal" id="ta-eb"><script src="https://cdn.wetravel.com/widgets/embed_calendar.js" id="wetravel_embed_calendar" data-env="https://pickletours.wetravel.com" data-version="v0.3" data-uid="2730022" data-uuid="8626700410" data-color="04421D" data-text="Book Now" data-title="Select Departure Date" data-position="center"></script></div>
     </div>
     <p class="book-help book-group">Booking with a group code? Everyone in a group signs up on the organizer&rsquo;s rally page first, and the organizer can earn a free seat on the tour when people join their group.</p>
     <p class="book-help">Questions before you book? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>
       or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.
-      <noscript>All departures are also at <a href="https://pickletours.touramigo.com/">pickletours.touramigo.com</a>.</noscript></p>
+      <noscript>All departures are also at <a href="https://book.pickle.tours/">book.pickle.tours</a>.</noscript></p>
   
   </div>
 </section>
@@ -693,12 +693,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     var f=document.getElementById('club-code'); if(f&&code){f.value=code}
   })();
 </script>
-<script type="module">
-  /* Tour Amigo departures widgets (supplier pickledottours). One per direction. */
-  import { initDeparturesWidget } from 'https://pickletours.touramigo.com/static/build/js/components/widget.js';
-  initDeparturesWidget('#ta-wb',{supplier:'pickledottours',supplier_reference:'01a1a22fc9167e9237109dec83fd5c8e'});
-  initDeparturesWidget('#ta-eb',{supplier:'pickledottours',supplier_reference:'01a1a2255b5315987c0321a5550db202'});
-</script>
+<!-- WeTravel mockup: Tour Amigo widgets replaced by WeTravel calendar widgets -->
 <script>
   /* Any click into a departure counts as begin_checkout in GA4 */
   window.dataLayer=window.dataLayer||[];
