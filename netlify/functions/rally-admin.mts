@@ -1,10 +1,9 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
-  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, normCode, validCode, seatsEarned,
+  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned,
 } from "../lib/rally.mts";
 import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
-import { sendGroupCode } from "../lib/rally-code.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
 
 /**
@@ -16,7 +15,9 @@ import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } 
  *   POST /rally-admin/link      email a sign-in link
  *   GET  /rally-admin/in?t=…    a button that signs in (a button, so mail scanners that open links can't use it up)
  *   POST /rally-admin/in        sign in
- *   POST /rally-admin/act       send_code | confirm | close | hide_msg | show_msg | delete
+ *   POST /rally-admin/act       confirm | close | hide_msg | show_msg | delete
+ * Group codes are never typed here: each rally's code is made on the Group Organizers sheet when the rally starts,
+ * and the club-kit Worker sends it in (POST /api/rally/code) when a departure reaches 12.
  *   GET  /rally-admin/out       sign out
  */
 const COOKIE = "rally_admin";
@@ -96,16 +97,6 @@ export default async (req: Request, ctx: Context) => {
       o.message_hidden = action === "hide_msg";
       await putOrg(ctx, o);
       flash = `${o.first}'s note is ${o.message_hidden ? "hidden" : "showing"} on the rally page.`;
-    } else if (action === "send_code") {
-      const code = normCode(g("code", 40));
-      const grp = groupOf(o, dep);
-      if (!validCode(code)) flash = `"${code}" doesn't look like a group code: codes are 6 to 20 letters and numbers. Nothing was sent.`;
-      else if (grp.status !== "waiting_code" && grp.status !== "forming") flash = "The code already went out for that departure.";
-      else {
-        const { sent: n, total } = await sendGroupCode(ctx, o, dep, code);
-        flash = n === total ? `Sent ${o.first}'s code for ${dep} to ${n} ${n === 1 ? "person" : "people"}.`
-          : `Only ${n} of ${total} emails went out for ${dep}. Check the Resend dashboard before trying again.`;
-      }
     } else if (action === "confirm") {
       const grp = groupOf(o, dep);
       const deposits = Math.max(0, Math.min(99, parseInt(g("deposits", 3), 10) || 0));

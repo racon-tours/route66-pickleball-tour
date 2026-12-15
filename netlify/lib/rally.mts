@@ -1,8 +1,9 @@
 /**
  * Group rally program (Mike, 13 Dec 2026). An organizer fills in the form on /groups and gets a rally page
  * right away; friends tick every 2027 departure they could make. When 12 guests pick the same departure the
- * group is on: Mike makes the group code in Tour Amigo, enters it in /rally-admin, and everyone who picked that
- * departure gets the code by email with 10 days to book. At 12 deposits the group is confirmed.
+ * group is on: the club-kit Worker sets up the rally's code (made on the Group Organizers sheet when the rally
+ * started) in the booking system and sends it back here, and everyone who picked that departure gets the code by
+ * email with 10 days to book. At 12 deposits the group is confirmed.
  *
  * Storage: Netlify Blobs. Production uses store "rally"; every other deploy context uses "rally-preview", so
  * testing never touches real records. Group codes live only here (never in git: this repo is public).

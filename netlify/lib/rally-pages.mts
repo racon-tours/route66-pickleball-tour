@@ -467,8 +467,7 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
       const hidden = `<input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="dep" value="${d.code}">`;
       let act = "";
       if (g.status === "waiting_code" || (g.status === "forming" && n >= GROUP_MIN)) {
-        act = `<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="send_code">
-<input name="code" required maxlength="20" minlength="6" pattern="[A-Za-z0-9]{6,20}" title="6 to 20 letters and numbers" placeholder="Group code" autocomplete="off" style="width:16rem;max-width:100%;font-size:1.05rem;padding:.45rem .6rem;text-transform:uppercase"> <button class="btn" type="submit">Send to ${n}</button></form>`;
+        act = `Waiting for the group code${g.reached_at ? ` since ${esc(niceDate(g.reached_at))}` : ""}. It goes out on its own, usually within 10 minutes. If it hasn't after an hour, see column E of the Group Organizers tab in the R66-2027 Guests sheet.`;
       } else if (g.status === "on") {
         const seats = seatsUsed[d.code] ?? 0;
         act = `<p style="margin:0 0 .4rem">Code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Book by ${g.book_by ? esc(niceDate(g.book_by)) : "?"}.</p>
@@ -503,7 +502,7 @@ ${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" :
 </article>`;
   }).join("");
   const body = `<header class="sub-hero"><div class="wrap"><span class="label">Team only</span><h1>Rally admin</h1>
-<p class="lede">${rows.length} organizer${rows.length === 1 ? "" : "s"}. When a departure reaches ${GROUP_MIN}, make the group code in the booking system, enter it beside that departure and press Send. Everyone who picked it gets the code and 10 days to book.</p>
+<p class="lede">${rows.length} organizer${rows.length === 1 ? "" : "s"}. Each rally&rsquo;s group code is made on the Group Organizers sheet when the rally starts. When a departure reaches ${GROUP_MIN}, the code goes out on its own to everyone who picked it, with 10 days to book.</p>
 ${flash ? `<p class="lede" style="background:#E7FB20;color:#04421D;padding:.5rem .9rem;border-radius:10px;display:inline-block">${esc(flash)}</p>` : ""}
 <p style="font-size:.9rem">Signed in as ${esc(who)}. <a style="color:#fff" href="/rally-admin/out">Sign out</a></p>
 </div></header>

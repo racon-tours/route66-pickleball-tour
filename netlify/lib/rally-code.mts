@@ -11,6 +11,27 @@ export const leaderHookKey = () => (Netlify.env.get("LEADER_HOOK_KEY") || "").tr
 export const autoCodesOn = () => leaderHookKey().length >= 16;
 const hookUrl = () => Netlify.env.get("LEADER_HOOK_URL") || "https://kit.pickle.tours/leader-signup";
 
+/** When a rally starts: the Worker adds the organizer's row to the "Group Organizers" tab of the R66-2027 Guests
+ *  sheet with a new random code (Mike, 14 Dec 2026: the code is made on the sheet when the rally is created, never
+ *  typed in rally admin). Never throws. */
+export async function registerRally(o: Organizer): Promise<boolean> {
+  if (!autoCodesOn()) return false;
+  try {
+    const r = await fetch(hookUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${leaderHookKey()}` },
+      body: JSON.stringify({ name: o.name, email: o.email, phone: o.phone, departure: "", rally: o.slug }),
+      signal: AbortSignal.timeout(8000),
+    });
+    const b = (await r.json().catch(() => null)) as { ok?: boolean } | null;
+    if (!r.ok || !b?.ok) await problem(`rally start ${o.slug}: organizer row not made, HTTP ${r.status}`);
+    return r.ok && !!b?.ok;
+  } catch (e) {
+    await problem(`rally start ${o.slug}: organizer row not made: ${(e as Error).message}`);
+    return false;
+  }
+}
+
 /** Ask the Worker to make the group code in Tour Amigo. Never throws; a repeat for the same departure is harmless. */
 export async function requestGroupCode(o: Organizer, dep: string): Promise<boolean> {
   if (!autoCodesOn()) return false;

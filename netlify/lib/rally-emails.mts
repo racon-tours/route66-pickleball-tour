@@ -184,14 +184,12 @@ Your rally page: ${rallyUrl(o)}
 /** To the team when a departure reaches 12: make the code in the booking system, then send it from /rally-admin. */
 export function teamReachedEmail(o: Organizer, dep: string, n: number, auto = false): Mail {
   const steps = auto
-    ? `<p>The group code is being made in the booking system automatically and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting for its code on <a href="${base()}/rally-admin">the rally admin page</a> tomorrow; then make the code by hand, enter it there and press Send.</p>`
-    : `<ol><li>Make the group code for this departure in the booking system.</li>
-<li>Open <a href="${base()}/rally-admin">the rally admin page</a>, enter the code beside ${esc(dep)} and press Send.</li></ol>`;
+    ? `<p>${esc(o.first)}&rsquo;s group code (made on the Group Organizers sheet when the rally started) is being set up in the booking system and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting on <a href="${base()}/rally-admin">the rally admin page</a> in an hour; then check column E of the Group Organizers tab.</p>`
+    : `<p>Automatic codes are switched off (LEADER_HOOK_KEY isn&rsquo;t set), so this group is waiting. Nothing will go out until they&rsquo;re switched back on.</p>`;
   const stepsText = auto
-    ? `The group code is being made in the booking system automatically and will go out on its own. Nothing to do unless ${dep} still shows as waiting for its code on ${base()}/rally-admin tomorrow; then make the code by hand, enter it there and press Send.
+    ? `${o.first}'s group code (made on the Group Organizers sheet when the rally started) is being set up in the booking system and will go out on its own. Nothing to do unless ${dep} still shows as waiting on ${base()}/rally-admin in an hour; then check column E of the Group Organizers tab.
 `
-    : `1. Make the group code for this departure in the booking system.
-2. Open ${base()}/rally-admin, enter the code beside ${dep} and press Send.
+    : `Automatic codes are switched off (LEADER_HOOK_KEY isn't set), so this group is waiting. Nothing will go out until they're switched back on.
 `;
   const html = layout(`<p>${esc(o.name)}&rsquo;s rally has ${n} guests on ${esc(depText(dep))} (${esc(dep)}).</p>
 ${steps}

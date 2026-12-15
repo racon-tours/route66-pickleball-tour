@@ -5,6 +5,7 @@ import { useBase,
 } from "../lib/rally.mts";
 import { kitEmail, kitAgainEmail, teamNewOrgEmail } from "../lib/rally-emails.mts";
 import { messagePage } from "../lib/rally-pages.mts";
+import { registerRally } from "../lib/rally-code.mts";
 import { trap, ok } from "../lib/problem.mts";
 
 /**
@@ -75,6 +76,7 @@ export default async (req: Request, ctx: Context) => {
   await st.set(`slug/${slug}`, o.token);
   await st.set(`orgmail/${ek}`, o.token);
 
+  await registerRally(o); // the organizer's row and group code on the Group Organizers sheet
   const sent = await send(ctx, kitEmail(o));
   await send(ctx, { ...teamNewOrgEmail(o), to: NOTIFY_TO() });
   return reply(req, { ok: true, url: rallyUrl(o), emailed: sent });
