@@ -1,7 +1,7 @@
 /** The rally program's emails. Wording follows the rally page preview Mike reviewed on 13 Dec 2026. No tour prices. */
 import {
   Organizer, Join, Mail, SITE, GROUP_MIN, SECOND_SEAT_AT, esc, depText, niceDate, rallyUrl, orgPageUrl, flyerUrl,
-  tagged, shareText, postText, base,
+  tagged, shareText, postText, base, countText, depShort, groupOf,
 } from "./rally.mts";
 
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
@@ -99,20 +99,25 @@ export function kitAgainEmail(o: Organizer): Mail {
   return { ...m, subject: "Your Route 66 rally page (again)" };
 }
 
-/** To a friend, right after Count me in. */
-export function friendEmail(o: Organizer, j: Join, already: string[]): Mail {
+/** To a friend, right after Count me in. Each departure they picked is described by where its group stands:
+ *  open (the code went out in its own email just now), waiting (reached 12, code coming), or still forming. */
+export function friendEmail(o: Organizer, j: Join, waiting: string[] = [], open: string[] = []): Mail {
   const picks = j.departures.map((d) => `<li>${esc(depText(d))}</li>`).join("");
+  const shut = j.departures.filter((d) => !waiting.includes(d) && !open.includes(d) && groupOf(o, d).status !== "forming");
+  const forming = j.departures.filter((d) => !waiting.includes(d) && !open.includes(d) && !shut.includes(d));
   const share = shareBlock(o, "The more who sign up, the sooner the group is on. Know someone who&rsquo;d come?", "friend");
   const road = otr("While you wait, see the whole tour day by day.");
-  const pending = already.length
-    ? `<p>${already.map((d) => esc(depText(d))).join("; ")} ${already.length === 1 ? "has" : "have"} already reached ${GROUP_MIN}. We&rsquo;re setting up the group code and will email it to you.</p>`
-    : "";
+  const list = (ds: string[]) => ds.map(depShort).join("; ");
+  const lines: string[] = [];
+  if (open.length) lines.push(`<strong>${esc(list(open))}: ${esc(o.first)}&rsquo;s group is already on.</strong> We&rsquo;ve emailed you the group code separately. Book with it by the date in that email.`);
+  if (waiting.length) lines.push(`<strong>${esc(list(waiting))}: the group has reached ${GROUP_MIN}.</strong> We&rsquo;re setting up the group code and will email it to you soon. Then you&rsquo;ll have 10 days to book.`);
+  if (shut.length) lines.push(`<strong>${esc(list(shut))}:</strong> booking with ${esc(o.first)}&rsquo;s group code has closed for ${shut.length === 1 ? "this departure" : "these departures"}. You can still book on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.`);
+  if (forming.length) lines.push(`<strong>${esc(list(forming))}: nothing to pay until ${GROUP_MIN} people pick ${forming.length === 1 ? "it" : "the same one"}.</strong> When that happens we&rsquo;ll email you ${esc(o.first)}&rsquo;s group code, and you&rsquo;ll have 10 days to book at the group price with a deposit.`);
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>Thanks for joining ${esc(o.first)}&rsquo;s rally for the Route 66 Pickleball Tour. ${esc(o.first)} can earn a free seat on the tour when people join the group. You picked:</p>
 <ul>${picks}</ul>
-<p><strong>Nothing to pay until your group reaches ${GROUP_MIN} or more, and we&rsquo;ll email you when that happens.</strong></p>
-${pending}
-<p>Then you&rsquo;ll get ${esc(o.first)}&rsquo;s group code and have 10 days to book at the group price with a refundable deposit. Once ${GROUP_MIN} have booked, the group is confirmed.</p>
+${lines.map((l) => `<p>${l}</p>`).join("\n")}
+<p>Once ${GROUP_MIN} have booked on a departure, its group is confirmed.</p>
 ${j.roommate ? `<p>You said you&rsquo;d like to see possible roommate matches. Matching starts once the group is on and deposits open, and we&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}<p>Want to change your dates? Fill in the form on <a href="${esc(rallyUrl(o))}">the rally page</a> again with the same email, or just reply to this email.</p>
 ${share.html}
 ${road.html}`);
@@ -121,9 +126,9 @@ ${road.html}`);
 Thanks for joining ${o.first}'s rally for the Route 66 Pickleball Tour. ${o.first} can earn a free seat on the tour when people join the group. You picked:
 ${j.departures.map((d) => "- " + depText(d)).join("\n")}
 
-Nothing to pay until your group reaches ${GROUP_MIN} or more, and we'll email you when that happens.
-${already.length ? `\n${already.map(depText).join("; ")} already reached ${GROUP_MIN}. We're setting up the group code and will email it to you.\n` : ""}
-Then you'll get ${o.first}'s group code and have 10 days to book at the group price with a refundable deposit. Once ${GROUP_MIN} have booked, the group is confirmed.
+${lines.map((l) => plain(l.replace(/<[^>]+>/g, ""))).join("\n\n")}
+
+Once ${GROUP_MIN} have booked on a departure, its group is confirmed.
 ${j.roommate ? "\nYou said you'd like to see possible roommate matches. Matching starts once the group is on and deposits open, and we'll check with you before we share your name with anyone.\n" : ""}
 Want to change your dates? Fill in the form on the rally page again with the same email, or just reply.
 
@@ -137,7 +142,7 @@ ${road.text}
 /** To the organizer each time someone signs up. */
 export function orgCountEmail(o: Organizer, j: Join, t: Record<string, number>, isNew: boolean): Mail {
   const rows = Object.entries(t).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]);
-  const list = rows.map(([d, n]) => `<li>${esc(depText(d))}: <strong>${n}</strong> of ${GROUP_MIN}</li>`).join("");
+  const list = rows.map(([d, n]) => `<li>${esc(depText(d))}: <strong>${esc(countText(n))}</strong></li>`).join("");
   const who = `${esc(j.first)}${j.party === 2 ? " and one more" : ""}`;
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>${who} ${isNew ? "just joined" : "updated their dates on"} your rally.</p>
@@ -150,7 +155,7 @@ ${shareBlock(o, "Keep it going:", "count").html}
 ${j.first}${j.party === 2 ? " and one more" : ""} ${isNew ? "just joined" : "updated their dates on"} your rally.
 
 Where your group stands:
-${rows.map(([d, n]) => `- ${depText(d)}: ${n} of ${GROUP_MIN}`).join("\n") || "- No departures picked yet."}
+${rows.map(([d, n]) => `- ${depText(d)}: ${countText(n)}`).join("\n") || "- No departures picked yet."}
 
 Your rally page: ${rallyUrl(o)}
 Your own page: ${orgPageUrl(o)}
@@ -176,16 +181,16 @@ Your rally page: ${rallyUrl(o)}
   return { to: o.email, subject: `Your Route 66 group reached ${GROUP_MIN} for ${depText(dep).split(",")[0]}`, html, text };
 }
 
-/** To the team when a departure reaches 12: make the code in Tour Amigo, then send it from /rally-admin. */
+/** To the team when a departure reaches 12: make the code in the booking system, then send it from /rally-admin. */
 export function teamReachedEmail(o: Organizer, dep: string, n: number, auto = false): Mail {
   const steps = auto
-    ? `<p>The group code is being made in Tour Amigo automatically and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting for its code on <a href="${base()}/rally-admin">the rally admin page</a> tomorrow; then make the code by hand, enter it there and press Send.</p>`
-    : `<ol><li>Make the group code for this departure in Tour Amigo.</li>
+    ? `<p>The group code is being made in the booking system automatically and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting for its code on <a href="${base()}/rally-admin">the rally admin page</a> tomorrow; then make the code by hand, enter it there and press Send.</p>`
+    : `<ol><li>Make the group code for this departure in the booking system.</li>
 <li>Open <a href="${base()}/rally-admin">the rally admin page</a>, enter the code beside ${esc(dep)} and press Send.</li></ol>`;
   const stepsText = auto
-    ? `The group code is being made in Tour Amigo automatically and will go out on its own. Nothing to do unless ${dep} still shows as waiting for its code on ${base()}/rally-admin tomorrow; then make the code by hand, enter it there and press Send.
+    ? `The group code is being made in the booking system automatically and will go out on its own. Nothing to do unless ${dep} still shows as waiting for its code on ${base()}/rally-admin tomorrow; then make the code by hand, enter it there and press Send.
 `
-    : `1. Make the group code for this departure in Tour Amigo.
+    : `1. Make the group code for this departure in the booking system.
 2. Open ${base()}/rally-admin, enter the code beside ${dep} and press Send.
 `;
   const html = layout(`<p>${esc(o.name)}&rsquo;s rally has ${n} guests on ${esc(depText(dep))} (${esc(dep)}).</p>
@@ -222,7 +227,7 @@ export function codeEmail(o: Organizer, j: Join, dep: string, code: string, book
 <p>${GROUP_MIN} or more people picked ${esc(depText(dep))}, so ${esc(o.first)}&rsquo;s group is on.</p>
 <p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Please keep it to yourself and don&rsquo;t post it. Anyone who books with it must sign up on ${esc(o.first)}&rsquo;s rally page first.</p>
 <p><strong>Book by ${esc(niceDate(bookBy))}.</strong> Enter the code when you book to get the group price.</p>
-<p>${btn("Book with the group code", `${SITE}/#book`, "#D40000")}</p>
+<p>${btn("Book with the group code", `${rallyUrl(o)}#book-group`, "#D40000")}</p>
 <ul>
 <li>${esc(o.first)} can earn a free seat on the tour when people join the group.</li>
 <li>Your deposit stays refundable while the group fills.</li>
@@ -238,7 +243,7 @@ ${GROUP_MIN} or more people picked ${depText(dep)}, so ${o.first}'s group is on.
 Your group code: ${code}
 Please keep it to yourself and don't post it. Anyone who books with it must sign up on ${o.first}'s rally page first.
 
-Book by ${niceDate(bookBy)}. Enter the code when you book to get the group price: ${SITE}/#book
+Book by ${niceDate(bookBy)}. Enter the code when you book to get the group price: ${rallyUrl(o)}#book-group
 
 - ${o.first} can earn a free seat on the tour when people join the group.
 - Your deposit stays refundable while the group fills.
@@ -289,6 +294,61 @@ ${plain(seatLine)}
 Thanks for rallying your friends. See you on Route 66!
 `;
   return { to: o.email, subject: `Your Route 66 group is confirmed for ${depText(dep).split(",")[0]}`, html, text };
+}
+
+/** To everyone who got the code, when the team marks the group confirmed (Booking Terms 6.6 promise this email). */
+export function guestConfirmedEmail(o: Organizer, j: Join, dep: string, bookBy?: string): Mail {
+  const stillOpen = bookBy && Date.parse(bookBy) > Date.now();
+  const html = layout(`<p>Hi ${esc(j.first)},</p>
+<p>Good news: ${esc(o.first)}&rsquo;s group for ${esc(depText(dep))} is confirmed. ${GROUP_MIN} or more guests have booked.</p>
+<p><strong>If you booked with the group code,</strong> you&rsquo;re going. From today your deposit is non-refundable, as our <a href="${BOOKING_TERMS}">booking terms</a> (section 6.6) explain. Your balance is due 75 days before departure.</p>
+${stillOpen ? `<p><strong>Haven&rsquo;t booked yet?</strong> There&rsquo;s still time until ${esc(niceDate(bookBy!))}. ${btn("Book with the group code", `${rallyUrl(o)}#book-group`, "#D40000")}</p>` : ""}
+<p>See you on Route 66!</p>`);
+  const text = `Hi ${j.first},
+
+Good news: ${o.first}'s group for ${depText(dep)} is confirmed. ${GROUP_MIN} or more guests have booked.
+
+If you booked with the group code, you're going. From today your deposit is non-refundable, as our booking terms (section 6.6) explain: ${BOOKING_TERMS}
+Your balance is due 75 days before departure.
+${stillOpen ? `\nHaven't booked yet? There's still time until ${niceDate(bookBy!)}: ${rallyUrl(o)}#book-group\n` : ""}
+See you on Route 66!
+`;
+  return { to: j.email, subject: `${o.first}'s group is confirmed for ${depText(dep).split(",")[0]}`, html, text };
+}
+
+/** To everyone who got the code, when the team closes the group because it didn't reach 12 deposits in time. */
+export function guestClosedEmail(o: Organizer, j: Join, dep: string): Mail {
+  const html = layout(`<p>Hi ${esc(j.first)},</p>
+<p>${esc(o.first)}&rsquo;s group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits in time, so the group won&rsquo;t go ahead on that date.</p>
+<p><strong>If you paid a deposit with the group code,</strong> we&rsquo;ll refund it in full and email you when it&rsquo;s done. You don&rsquo;t need to do anything.</p>
+<p>Your other dates on ${esc(o.first)}&rsquo;s <a href="${esc(rallyUrl(o))}">rally page</a> still count, and you&rsquo;re welcome to book any departure on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.</p>
+<p>Questions? Just reply, or call or text ${PHONE}.</p>`);
+  const text = `Hi ${j.first},
+
+${o.first}'s group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits in time, so the group won't go ahead on that date.
+
+If you paid a deposit with the group code, we'll refund it in full and email you when it's done. You don't need to do anything.
+
+Your other dates on ${o.first}'s rally page still count (${rallyUrl(o)}), and you're welcome to book any departure on your own at ${SITE}/#book
+
+Questions? Just reply, or call or text ${PHONE}.
+`;
+  return { to: j.email, subject: `${o.first}'s group for ${depText(dep).split(",")[0]} won't go ahead`, html, text };
+}
+
+/** To the organizer when the team closes a departure's group without confirming it. */
+export function orgClosedEmail(o: Organizer, dep: string, told: number): Mail {
+  const html = layout(`<p>Hi ${esc(o.first)},</p>
+<p>Your group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits by the booking deadline, so it won&rsquo;t go ahead on that date. We&rsquo;ve let the ${told} ${told === 1 ? "person" : "people"} who got your code know, and anyone who paid a deposit with it gets a full refund.</p>
+<p>Your rally page stays up, and your friends&rsquo; other dates still count. Questions? Just reply, or call or text ${PHONE}.</p>`);
+  const text = `Hi ${o.first},
+
+Your group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits by the booking deadline, so it won't go ahead on that date. We've let the ${told} ${told === 1 ? "person" : "people"} who got your code know, and anyone who paid a deposit with it gets a full refund.
+
+Your rally page stays up, and your friends' other dates still count: ${rallyUrl(o)}
+Questions? Just reply, or call or text ${PHONE}.
+`;
+  return { to: o.email, subject: `Your group for ${depText(dep).split(",")[0]} won't go ahead`, html, text };
 }
 
 /** Sign-in link for /rally-admin. */

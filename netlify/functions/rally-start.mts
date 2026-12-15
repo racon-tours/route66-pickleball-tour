@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   Organizer, store, putOrg, getOrg, randomToken, slugSuffix, emailKey, validEmail, cleanMessage, firstName, isDep,
-  turnstileOk, clientIp, send, NOTIFY_TO, rallyUrl,
+  turnstileOk, clientIp, send, NOTIFY_TO, rallyUrl, hasLink,
 } from "../lib/rally.mts";
 import { kitEmail, kitAgainEmail, teamNewOrgEmail } from "../lib/rally-emails.mts";
 import { messagePage } from "../lib/rally-pages.mts";
@@ -35,6 +35,9 @@ export default async (req: Request, ctx: Context) => {
     return reply(req, { ok: false, error: "Please add your name, a valid email and a phone number." }, 400);
   }
   if (s("terms", 5) !== "yes") return reply(req, { ok: false, error: "Please tick the box to accept the Group Organizer Program Terms." }, 400);
+  if (hasLink(s("rally_message", 600))) {
+    return reply(req, { ok: false, error: "Please leave web links out of your note. Your rally page can't show them." }, 400);
+  }
   const dep = s("departure", 10).toUpperCase();
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) {
     return reply(req, { ok: false, error: "The spam check didn't pass. Please try again." }, 400);

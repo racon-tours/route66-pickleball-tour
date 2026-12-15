@@ -486,7 +486,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
         </div>
         <div class="field"><label for="l-gr">Message for your group&rsquo;s rally page <span class="opt">(optional)</span></label><textarea id="l-gr" name="rally_message" rows="3" maxlength="500" placeholder="e.g. Tuesday night league, who&rsquo;s up for Route 66? Tick the dates you could make."></textarea></div>
-        <label class="check" style="align-items:flex-start"><input type="checkbox" name="terms" value="yes" required> <span>I accept the <a href="https://pickle.tours/group-organizer-terms" target="_blank" rel="noopener">Group Organizer Program Terms</a>.</span></label>
+        <label class="check" style="align-items:flex-start"><input type="checkbox" name="terms" value="yes" required aria-label="I accept the Group Organizer Program Terms"> <span>I accept the <a href="https://pickle.tours/group-organizer-terms" target="_blank" rel="noopener">Group Organizer Program Terms</a>.</span></label>
         <div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" data-size="flexible" data-error-callback="pdtGroupCheckFailed"></div>
         <button type="submit">Get my rally kit</button>
         <p role="status" aria-live="polite"></p>
@@ -519,7 +519,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <button type="submit">Contact us about a block</button>
       <p role="status" aria-live="polite"></p>
     </form>
-    <p class="gnote"><a href="https://pickle.tours/block-terms">Block seat terms</a></p>
   </aside>
   </div>
 </section>
@@ -545,7 +544,7 @@ if(!/(^|\.)route66pickleballtour\.com$/.test(location.hostname)){Array.prototype
     var msg=f.querySelector("[role=status]"),btn=f.querySelector("button");
     f.addEventListener("submit",function(e){
       e.preventDefault(); msg.textContent="";
-      if(!f.checkValidity()){f.reportValidity();msg.textContent="Please fill in the fields marked as needed.";return;}
+      if(!f.checkValidity()){f.reportValidity();msg.textContent=f.getAttribute("data-kind")==="block"?"Please add your name, email, phone and departure.":"Please add your name, email and phone, say whether you\u2019ve booked your own seat, and tick the box to accept the terms.";return;}
       var kind=f.getAttribute("data-kind"),lines;
       if(kind==="block"){
         var r=rooms(f);
