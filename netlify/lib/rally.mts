@@ -82,7 +82,10 @@ export interface Organizer {
   phone: string;
   message: string;
   message_hidden?: boolean;
-  departure_pref?: string;
+  departure_pref?: string;   // rallies started before 15 Dec 2026: one hoped-for date
+  /** The dates the organizer picked when starting the rally (Mike, 15 Dec 2026: "the rally organizer also needs to
+   *  be able to pick more than one date if they only get one shot at it"). Friends choose among these; empty = all. */
+  departure_prefs?: string[];
   booked?: string;
   size?: string;
   ip?: string;
@@ -205,6 +208,12 @@ export function groupOf(o: Organizer, dep: string): GroupState {
   return o.groups[dep] ?? { status: "forming" };
 }
 
+/** The organizer's picked dates, in date order (old single-date rallies included). Empty when friends decide. */
+export function orgDates(o: Organizer): string[] {
+  const l = o.departure_prefs?.length ? o.departure_prefs : o.departure_pref ? [o.departure_pref] : [];
+  return [...new Set(l)].filter((d) => DEP[d]).sort();
+}
+
 /** A rally travels together on ONE departure (Mike, 15 Dec 2026: "A rally can't fill a second departure nor have a
  *  code that works for one. The whole point is to travel with your friends, not on two separate departures.").
  *  Friends may pick several dates while the rally forms; the first departure to reach GROUP_MIN becomes the rally's
@@ -214,6 +223,15 @@ export function rallyDeparture(o: Organizer): string {
   return Object.entries(o.groups)
     .filter(([, g]) => g.status === "waiting_code" || g.status === "on" || g.status === "confirmed")
     .sort(([, a], [, b]) => String(a.reached_at ?? "").localeCompare(String(b.reached_at ?? "")))[0]?.[0] ?? "";
+}
+
+/** The dates a friend may tick on the rally page: the rally's departure once it has one, otherwise the organizer's
+ *  picked dates, otherwise every departure. */
+export function joinableDates(o: Organizer): string[] {
+  const held = rallyDeparture(o);
+  if (held) return [held];
+  const picked = orgDates(o);
+  return picked.length ? picked : DEPARTURES.map((d) => d.code);
 }
 
 // ---------- departures and dates ----------
@@ -246,6 +264,7 @@ export function normOrg(o: Organizer | null): Organizer | null {
   if (!o) return o;
   o.groups = reKey(o.groups) ?? {};
   if (o.departure_pref) o.departure_pref = depCode(o.departure_pref) || o.departure_pref;
+  if (o.departure_prefs) o.departure_prefs = [...new Set(o.departure_prefs.map((d) => depCode(d) || d))];
   return o;
 }
 export function normJoin(j: Join | null): Join | null {

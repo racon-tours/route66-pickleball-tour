@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { roommateOn, useBase,
-  Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, rallyDeparture, emailKey, validEmail, firstName,
+  Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, rallyDeparture, joinableDates, emailKey, validEmail, firstName,
   depCode, normJoin, turnstileOk, send, NOTIFY_TO, bookingOpen,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
@@ -30,7 +30,8 @@ export default async (req: Request, ctx: Context) => {
 
   const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase();
   const party = s("party", 2) === "2" ? 2 : s("party", 2) === "1" ? 1 : 0;
-  const deps = [...new Set(form.getAll("departures").map(depCode).filter(Boolean))];
+  const allowed = new Set(joinableDates(o));
+  const deps = [...new Set(form.getAll("departures").map(depCode).filter(Boolean))].filter((d) => allowed.has(d));
   if (!name || !validEmail(email) || !party) return json({ ok: false, error: "Please add your name, a valid email and who's coming." }, 400);
   if (!deps.length) return json({ ok: false, error: "Please tick at least one departure you could make." }, 400);
   if (s("optin", 5) !== "yes") return json({ ok: false, error: "Please tick the box agreeing that we may email you about the group." }, 400);

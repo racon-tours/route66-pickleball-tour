@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
-  Organizer, store, putOrg, getOrg, randomToken, slugSuffix, emailKey, validEmail, cleanMessage, firstName, depCode,
+  Organizer, store, putOrg, getOrg, randomToken, slugSuffix, emailKey, validEmail, cleanMessage, firstName, depCode, isDep,
   turnstileOk, clientIp, send, NOTIFY_TO, rallyUrl, hasLink,
 } from "../lib/rally.mts";
 import { kitEmail, kitAgainEmail, teamNewOrgEmail } from "../lib/rally-emails.mts";
@@ -39,7 +39,8 @@ export default async (req: Request, ctx: Context) => {
   if (hasLink(s("rally_message", 600))) {
     return reply(req, { ok: false, error: "Please leave web links out of your note. Your rally page can't show them." }, 400);
   }
-  const dep = depCode(s("departure", 10));
+  // Several dates may be ticked (Mike, 15 Dec 2026); a single "departure" from an older copy of the form still counts.
+  const deps = [...new Set([...form.getAll("departures"), form.get("departure")].map((x) => depCode(String(x ?? "").slice(0, 10))).filter(isDep))].sort();
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) {
     return reply(req, { ok: false, error: "The spam check didn't pass. Please try again." }, 400);
   }
@@ -68,7 +69,7 @@ export default async (req: Request, ctx: Context) => {
   const o: Organizer = {
     token: randomToken(20), slug, name, first, email, phone,
     message: cleanMessage(s("rally_message", 600)),
-    departure_pref: dep || undefined,
+    departure_prefs: deps.length ? deps : undefined,
     booked: s("booked", 20), size: s("size", 30), ip: clientIp(req) || undefined,
     groups: {}, terms_accepted_at: now, created_at: now, updated_at: now,
   };

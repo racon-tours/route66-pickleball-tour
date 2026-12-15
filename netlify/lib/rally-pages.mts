@@ -2,7 +2,7 @@
 import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, DEPARTURES } from "./site-shell.mts";
 import {
   Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
-  isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText,
+  isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText, orgDates, joinableDates,
 } from "./rally.mts";
 
 const SITEKEY = "0x4AAAAAAGbYUhyRvoy0v589";
@@ -162,10 +162,14 @@ each('copy',function(b){b.addEventListener('click',function(){var u=T(where(b)+'
 </script>`;
 }
 
-function boxes(dir: string) {
-  return DEPARTURES.filter((d) => d.dir === dir)
-    .map((d) => `            <label class="dep"><input type="checkbox" name="departures" value="${d.code}"> ${esc(d.start)} to ${esc(d.end)}, 2027</label>`)
-    .join("\n");
+/** One direction's column of date boxes, only the dates a friend may tick ("" when that direction has none). */
+function boxes(dir: string, allowed: string[]) {
+  const ds = DEPARTURES.filter((d) => d.dir === dir && allowed.includes(d.code));
+  if (!ds.length) return "";
+  const one = allowed.length === 1;
+  return `          <div><h3>${dir}</h3>
+${ds.map((d) => `            <label class="dep"><input type="checkbox" name="departures" value="${d.code}"${one ? " checked" : ""}> ${esc(d.start)} to ${esc(d.end)}, 2027</label>`).join("\n")}
+          </div>`;
 }
 
 /** Booking for one departure whose group code is out (Mike, 14 Dec 2026): shown beside the sign-up form, which
@@ -200,8 +204,12 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
   const note = o.message && !o.message_hidden
     ? `<div class="orgnote"><p class="who">A note from ${name}</p><q>${esc(o.message)}</q></div>` : "";
   const booked = /^yes/i.test(o.booked ?? "");
-  const pref = o.departure_pref
-    ? `<p class="lede">${name} ${booked ? "is booked on" : "is hoping for"} <strong>${esc(depShort(o.departure_pref))}</strong>, ${esc(isWest(o.departure_pref) ? "westbound" : "eastbound")}. ${booked ? `Tick it to travel with ${name}` : "Tick it if it works for you"}, plus any other dates you could make.</p>` : "";
+  const picked = orgDates(o);
+  const dirOf = (d: string) => (isWest(d) ? "westbound" : "eastbound");
+  const pref = picked.length === 1
+    ? `<p class="lede">${name} ${booked ? "is booked on" : "is hoping for"} <strong>${esc(depShort(picked[0]))}</strong>, ${esc(dirOf(picked[0]))}. ${booked ? `Tick it to travel with ${name}` : "Tick it if it works for you"}.</p>`
+    : picked.length > 1
+    ? `<p class="lede">${name} has picked ${picked.length} departures: ${picked.map((d) => `<strong>${esc(depShort(d))}</strong> (${esc(dirOf(d))})`).join(", ")}. Tick every one you could make. The group travels together on the first one that reaches ${GROUP_MIN}.</p>` : "";
   const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d])).sort();
   const openNote = openDeps.length
     ? `<p class="opengrp">${openDeps.map((d) => `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`).join(" ")} <a href="#book-group">How to book</a></p>` : "";
@@ -270,12 +278,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
       <fieldset>
         <legend>Departures I could make</legend>
         <div class="depcols">
-          <div><h3>Westbound</h3>
-${boxes("Westbound")}
-          </div>
-          <div><h3>Eastbound</h3>
-${boxes("Eastbound")}
-          </div>
+${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(Boolean).join("\n")}
         </div>
       </fieldset>
       <label class="dep optin"><input type="checkbox" name="optin" value="yes" required aria-label="I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick"> I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick.</label>
@@ -521,7 +524,7 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
 <div><dt>Started</dt><dd>${esc(niceDate(o.created_at))}</dd></div>
 <div><dt>Rally page</dt><dd><a href="${esc(rallyUrl(o))}" target="_blank" rel="noopener">${esc(rallyUrl(o).replace("https://", ""))}</a></dd></div>
 <div><dt>Flyer</dt><dd><a href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">Open flyer</a></dd></div>
-<div><dt>Hoped-for departure</dt><dd>${o.departure_pref ? `${esc(depText(o.departure_pref))} <small>${esc(o.departure_pref)}</small>` : "Friends decide"}</dd></div>
+<div><dt>Organizer's dates</dt><dd>${orgDates(o).length ? orgDates(o).map((d) => `${esc(depText(d))} <small>${esc(d)}</small>`).join("<br>") : "Friends decide"}</dd></div>
 <div><dt>Own seat booked</dt><dd>${esc(o.booked || "Not given")}</dd></div>
 <div><dt>Expects</dt><dd>${esc(o.size || "Not sure yet")}</dd></div>
 </dl>

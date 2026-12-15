@@ -1,7 +1,7 @@
 /** The rally program's emails. Wording follows the rally page preview Mike reviewed on 13 Dec 2026. No tour prices. */
 import {
   Organizer, Join, Mail, SITE, GROUP_MIN, SECOND_SEAT_AT, esc, depText, niceDate, rallyUrl, orgPageUrl, flyerUrl,
-  tagged, shareText, postText, base, countText, depShort, groupOf,
+  tagged, shareText, postText, base, countText, depShort, groupOf, orgDates,
 } from "./rally.mts";
 
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
@@ -207,7 +207,7 @@ Rally page: ${rallyUrl(o)}
 export function teamNewOrgEmail(o: Organizer): Mail {
   const lines = [
     `Name: ${o.name}`, `Email: ${o.email}`, `Phone: ${o.phone}`,
-    `Departure hoped for: ${o.departure_pref ? depText(o.departure_pref) : "let friends decide"}`,
+    `Organizer's dates: ${orgDates(o).length ? orgDates(o).map(depText).join("; ") : "let friends decide"}`,
     `Own seat booked: ${o.booked || "not said"}`, `Friends expected: ${o.size || "not sure yet"}`,
     `Rally page message: ${o.message || "none"}`, `Rally page: ${rallyUrl(o)}`,
   ];
