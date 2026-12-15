@@ -26,6 +26,28 @@ export const SECOND_SEAT_AT = 24;     // deposits for the organizer's second fre
 export const SEATS_PER_DEPARTURE = 2; // free organizer seats on each departure, first groups to 12 deposits
 export const TZ = "America/Chicago";
 
+/** Group codes: letters and digits only, 6 to 20 of them, kept in capitals. Catches typos like "abc" before
+ *  anything is emailed. Tour Amigo's own codes are 8 characters; WeTravel discount codes can be longer. */
+export const normCode = (c: string) => c.trim().toUpperCase();
+export const validCode = (c: string) => /^[A-Z0-9]{6,20}$/.test(c);
+
+/** Free organizer seats a group has earned: one at GROUP_MIN deposits, two at SECOND_SEAT_AT. */
+export const seatsEarned = (deposits: number) => (deposits >= SECOND_SEAT_AT ? 2 : deposits >= GROUP_MIN ? 1 : 0);
+
+/** True while a departure's group code is out and its booking window hasn't closed (on or confirmed). */
+export function bookingOpen(g: GroupState): boolean {
+  return (g.status === "on" || g.status === "confirmed") && !!g.code && !!g.book_by && Date.parse(g.book_by) > Date.now();
+}
+
+/** "12 of 12" up to the goal, then "14 (reached 12)". */
+export const countText = (n: number) => (n >= GROUP_MIN ? `${n} (reached ${GROUP_MIN})` : `${n} of ${GROUP_MIN}`);
+
+/** Where a guest books one departure. Tour Amigo until the switch to WeTravel; at the switch set
+ *  BOOKING_PLATFORM=wetravel and WETRAVEL_URL_W / WETRAVEL_URL_E (each trip's direct booking link). */
+export const bookingPlatform = () => (Netlify.env.get("BOOKING_PLATFORM") || "touramigo").toLowerCase();
+export const wetravelUrl = (dep: string) => (Netlify.env.get(dep.endsWith("W") ? "WETRAVEL_URL_W" : "WETRAVEL_URL_E") || "").trim();
+export const TA_REF: Record<string, string> = { W: "01a1a22fc9167e9237109dec83fd5c8e", E: "01a1a2255b5315987c0321a5550db202" };
+
 export type GroupStatus = "forming" | "waiting_code" | "on" | "confirmed" | "closed";
 
 export interface GroupState {
@@ -38,6 +60,7 @@ export interface GroupState {
   seats_awarded?: number;
   confirmed_at?: string;
   closed_at?: string;
+  guests_told_confirmed?: number; // how many guests were emailed that the group is confirmed
 }
 
 export interface Organizer {
@@ -213,6 +236,10 @@ export const esc = (s: unknown) =>
   String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 
 export const validEmail = (e: string) => /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(e) && e.length <= 200;
+
+/** True when a note has a web address in it. The /groups form asks the organizer to take it out (cutting it
+ *  silently left half-sentences like "See and bold."). */
+export const hasLink = (m: string) => /\bhttps?:\/\/|\bwww\.|\b[a-z0-9-]+\.(com|net|org|io|co|us|info|biz|ly|me)\b/i.test(m);
 
 /** Organizer notes go on a public page: no links, no markup, one paragraph, 500 characters. */
 export function cleanMessage(m: string): string {

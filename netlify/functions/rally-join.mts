@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { roommateOn, useBase,
   Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, emailKey, validEmail, firstName,
-  isDep, turnstileOk, send, NOTIFY_TO,
+  isDep, turnstileOk, send, NOTIFY_TO, bookingOpen,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
 import { requestGroupCode } from "../lib/rally-code.mts";
@@ -64,18 +64,19 @@ export default async (req: Request, ctx: Context) => {
   }
   if (orgChanged) await putOrg(ctx, o);
 
-  // Departures whose code is already out and still open: send it now.
+  // Departures whose code is already out and still open (on or confirmed): send it now, in its own email.
   let joinChanged = false;
+  const open: string[] = [];
   for (const d of deps) {
     const g = groupOf(o, d);
-    if (g.status === "on" && g.code && g.book_by && Date.parse(g.book_by) > Date.now() && !j.code_sent?.[d]) {
-      if (await send(ctx, codeEmail(o, j, d, g.code, g.book_by))) { j.code_sent![d] = now; joinChanged = true; }
-    }
+    if (!bookingOpen(g)) continue;
+    open.push(d);
+    if (!j.code_sent?.[d] && (await send(ctx, codeEmail(o, j, d, g.code!, g.book_by!)))) { j.code_sent![d] = now; joinChanged = true; }
   }
   if (joinChanged) await putJoin(ctx, j);
 
   const waiting = deps.filter((d) => groupOf(o, d).status === "waiting_code");
-  await send(ctx, friendEmail(o, j, waiting));
+  await send(ctx, friendEmail(o, j, waiting, open));
   await send(ctx, orgCountEmail(o, j, t, !prev));
   for (const d of reached) {
     const auto = await requestGroupCode(o, d); // makes the code in Tour Amigo when automatic codes are on

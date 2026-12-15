@@ -1,9 +1,9 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
-  send, sendBatch, GROUP_MIN,
+  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, normCode, validCode, seatsEarned,
 } from "../lib/rally.mts";
-import { orgConfirmedEmail, adminLinkEmail } from "../lib/rally-emails.mts";
+import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
 import { sendGroupCode } from "../lib/rally-code.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
 
@@ -97,9 +97,9 @@ export default async (req: Request, ctx: Context) => {
       await putOrg(ctx, o);
       flash = `${o.first}'s note is ${o.message_hidden ? "hidden" : "showing"} on the rally page.`;
     } else if (action === "send_code") {
-      const code = g("code", 40);
+      const code = normCode(g("code", 40));
       const grp = groupOf(o, dep);
-      if (!/^[A-Za-z0-9_-]{2,40}$/.test(code)) flash = "Codes are letters, numbers, dashes or underscores.";
+      if (!validCode(code)) flash = `"${code}" doesn't look like a group code: codes are 6 to 20 letters and numbers. Nothing was sent.`;
       else if (grp.status !== "waiting_code" && grp.status !== "forming") flash = "The code already went out for that departure.";
       else {
         const { sent: n, total } = await sendGroupCode(ctx, o, dep, code);
@@ -109,14 +109,22 @@ export default async (req: Request, ctx: Context) => {
     } else if (action === "confirm") {
       const grp = groupOf(o, dep);
       const deposits = Math.max(0, Math.min(99, parseInt(g("deposits", 3), 10) || 0));
-      const seats = Math.max(0, Math.min(2, parseInt(g("seats", 1), 10) || 0));
+      const want = Math.max(0, Math.min(2, parseInt(g("seats", 1), 10) || 0));
+      // Seats still free on this departure (two per departure, to the first groups to reach 12 deposits).
+      let used = 0;
+      for (const x of await listOrgs(ctx)) if (x.token !== o.token && x.groups[dep]?.status === "confirmed") used += x.groups[dep].seats_awarded ?? 0;
+      const cap = Math.min(seatsEarned(deposits), Math.max(0, SEATS_PER_DEPARTURE - used));
       if (grp.status !== "on") flash = "Only a group whose code is out can be confirmed.";
       else if (deposits < GROUP_MIN) flash = `A group is confirmed at ${GROUP_MIN} deposits. You entered ${deposits}.`;
+      else if (want > cap) flash = `${deposits} deposits earn ${seatsEarned(deposits)} free seat${seatsEarned(deposits) === 1 ? "" : "s"}, and ${Math.max(0, SEATS_PER_DEPARTURE - used)} of the ${SEATS_PER_DEPARTURE} on this departure ${SEATS_PER_DEPARTURE - used === 1 ? "is" : "are"} left, so you can award at most ${cap}. Nothing was changed.`;
       else {
-        o.groups[dep] = { ...grp, status: "confirmed", deposits, seats_awarded: seats, confirmed_at: new Date().toISOString() };
+        o.groups[dep] = { ...grp, status: "confirmed", deposits, seats_awarded: want, confirmed_at: new Date().toISOString() };
+        const told = (await listJoins(ctx, o.token)).filter((j) => j.code_sent?.[dep]);
+        const n = await sendBatch(ctx, told.map((j) => guestConfirmedEmail(o, j, dep, grp.book_by)));
+        o.groups[dep].guests_told_confirmed = n;
         await putOrg(ctx, o);
-        await send(ctx, orgConfirmedEmail(o, dep, seats));
-        flash = `${o.first}'s group for ${dep} is confirmed, and ${o.first} has been emailed.`;
+        await send(ctx, orgConfirmedEmail(o, dep, want));
+        flash = `${o.first}'s group for ${dep} is confirmed. ${o.first} and ${n} guest${n === 1 ? "" : "s"} who got the code have been emailed.`;
       }
     } else if (action === "delete") {
       // Removes the organizer, their rally page address and every sign-up. Sends no email.
@@ -132,7 +140,12 @@ export default async (req: Request, ctx: Context) => {
       const grp = groupOf(o, dep);
       o.groups[dep] = { ...grp, status: "closed", closed_at: new Date().toISOString() };
       await putOrg(ctx, o);
-      flash = `${o.first}'s group for ${dep} is closed. No email was sent.`;
+      if (g("notify", 5) === "yes") {
+        const told = (await listJoins(ctx, o.token)).filter((j) => j.code_sent?.[dep]);
+        const n = await sendBatch(ctx, told.map((j) => guestClosedEmail(o, j, dep)));
+        await send(ctx, orgClosedEmail(o, dep, n));
+        flash = `${o.first}'s group for ${dep} is closed. ${o.first} and ${n} guest${n === 1 ? "" : "s"} were emailed. Refund any deposits paid with the code by hand.`;
+      } else flash = `${o.first}'s group for ${dep} is closed. No email was sent.`;
     }
     return redirect("/rally-admin?m=" + encodeURIComponent(flash || "Nothing changed."));
   }

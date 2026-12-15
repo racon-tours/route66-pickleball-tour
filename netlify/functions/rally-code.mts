@@ -1,5 +1,5 @@
 import type { Context, Config } from "@netlify/functions";
-import { useBase, orgBySlug, groupOf, isDep } from "../lib/rally.mts";
+import { useBase, orgBySlug, groupOf, isDep, normCode, validCode } from "../lib/rally.mts";
 import { hookKeyOk, sendGroupCode } from "../lib/rally-code.mts";
 import { problem } from "../lib/problem.mts";
 
@@ -19,8 +19,8 @@ export default async (req: Request, ctx: Context) => {
   const b = (await req.json().catch(() => null)) as Record<string, unknown> | null;
   const slug = String(b?.slug ?? "").trim().toLowerCase().slice(0, 60);
   const dep = String(b?.departure ?? "").trim().toUpperCase().slice(0, 10);
-  const code = String(b?.code ?? "").trim();
-  if (!slug || !isDep(dep) || !/^[A-Z0-9]{8}$/.test(code)) return json({ ok: false, error: "slug, departure and an 8-character code are required" }, 400);
+  const code = normCode(String(b?.code ?? ""));
+  if (!slug || !isDep(dep) || !validCode(code)) return json({ ok: false, error: "slug, departure and a 6-20 character code are required" }, 400);
 
   const o = await orgBySlug(ctx, slug);
   if (!o) return json({ ok: false, error: "no rally with that slug" }, 404);
