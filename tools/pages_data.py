@@ -294,7 +294,7 @@ FAQ = [
     ("Do I need to bring a partner?", "No. Come alone and the draw deals you in. Come as a pair and the doubles bracket is yours together, start to finish. Blind doubles mixes everyone up either way."),
     ("Do I have to play every session?", "Never. Play is always optional, and you decide when to sit one out. Every session is a morning session, so afternoons belong to the road either way."),
     ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions with local pros along the way, and three sessions at each of the two resorts. See the <a href=\"/itinerary#westbound\">westbound</a> and <a href=\"/itinerary#eastbound\">eastbound</a> day-by-day pages."),
-    ("What about altitude?", "We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop, not a court stop. Albuquerque sits at about 5,300 feet, so that session is a shorter 90-minute block."),
+    ("What about altitude?", "We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop, not a court stop. Albuquerque sits at about 5,300 feet, so we keep water and electrolytes on hand there."),
     ("What happens if I'm knocked out of the bracket?", "You keep playing. Every session has clinics with local pros and rec play, and nobody's tour ends in elimination."),
   ]),
   ("Who's coming", [
@@ -355,7 +355,7 @@ SEO = {
       ("Lou Mitchell's", "565 W. Jackson Blvd. — about 20 minutes on foot", "The diner calls itself the first stop on Route 66 and has served breakfast since 1923. Worth a morning if you fly in early."),
     ],
     "drop": ["The Route 66 BEGIN sign"],
-    "pickleball": "There are no courts in Chicago itself. Westbound, the first session is on indoor courts on the way out of town the next morning: an easy, social two hours where everyone plays everyone, and where the tour directors watch and set the brackets. Eastbound, Chicago is the finish line: the Farewell Happy Hour, the awards and one last night in the city.",
+    "pickleball": "There are no courts in Chicago itself. Westbound, the first session is on indoor courts on the way out of town the next morning: an easy, social session where everyone plays everyone, and where the tour directors watch and set the brackets. Eastbound, Chicago is the finish line: the Farewell Happy Hour, the awards and one last night in the city.",
     "faq": [
       ("Where does Route 66 start in Chicago?", "At Adams Street and Michigan Avenue, across from the Art Institute, where the BEGIN sign stands. The old road's end point is one block south on Jackson Boulevard."),
       ("Does the Route 66 Pickleball Tour start in Chicago?", "Westbound departures start in Chicago with the Kickoff Reception at the Chicago Athletic Association. Eastbound departures finish here with the Farewell Happy Hour."),
@@ -418,11 +418,11 @@ SEO = {
       ("Central Avenue", "Out the front door", "The city's stretch of Route 66, still lined with old motor-court neon in places."),
       ("Nob Hill", "Central Ave. east of the university — about 5 minutes by car", "Shops, bars and restored neon along the 66 strip, best after dark."),
     ],
-    "pickleball": "Both directions play a morning session in Albuquerque. At about 5,300 feet it's a shorter 90-minute block, and we keep water and electrolytes on hand.",
+    "pickleball": "Both directions play a morning session in Albuquerque, on dedicated courts at a private pickleball club. At about 5,300 feet we keep water and electrolytes on hand.",
     "faq": [
       ("Is Hotel Parq Central on Route 66?", "Yes. It's at 806 Central Avenue SE, and Central Avenue is Albuquerque's stretch of Route 66."),
       ("What is Hotel Parq Central?", "A 1926 railway hospital restored as a boutique hotel, with a rooftop bar, the Apothecary Lounge, looking toward the Sandia Mountains."),
-      ("Does the altitude in Albuquerque affect pickleball?", "A little. The city sits at about 5,300 feet, so the Albuquerque session is a 90-minute block instead of two hours."),
+      ("Does the altitude in Albuquerque affect pickleball?", "A little. The city sits at about 5,300 feet, so we keep the pace easy and water and electrolytes on hand."),
     ],
   },
   "flagstaff": {
