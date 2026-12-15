@@ -44,9 +44,18 @@ export function bookingOpen(g: GroupState): boolean {
 export const countText = (n: number) => (n >= GROUP_MIN ? `${n} (reached ${GROUP_MIN})` : `${n} of ${GROUP_MIN}`);
 
 /** Where a guest books one departure. Tour Amigo until the switch to WeTravel; at the switch set
- *  BOOKING_PLATFORM=wetravel and WETRAVEL_URL_W / WETRAVEL_URL_E (each trip's direct booking link). */
+ *  BOOKING_PLATFORM=wetravel and WETRAVEL_URLS. WeTravel sells one trip per departure (Mike, 15 Dec 2026), so
+ *  WETRAVEL_URLS is a JSON object of departure number to that trip's booking link, e.g.
+ *  {"R662701":"https://book.pickle.tours/trips/...","R662702":"..."}. It lives in Netlify, not in this public repo,
+ *  because the trips are private until go-live. A departure missing from it falls back to the booking section. */
 export const bookingPlatform = () => (Netlify.env.get("BOOKING_PLATFORM") || "touramigo").toLowerCase();
-export const wetravelUrl = (dep: string) => (Netlify.env.get(isWest(dep) ? "WETRAVEL_URL_W" : "WETRAVEL_URL_E") || "").trim();
+let wtUrls: Record<string, string> | null = null;
+export function wetravelUrl(dep: string): string {
+  if (!wtUrls) {
+    try { wtUrls = JSON.parse(Netlify.env.get("WETRAVEL_URLS") || "{}"); } catch { wtUrls = {}; }
+  }
+  return String(wtUrls?.[dep] ?? "").trim();
+}
 export const TA_REF: Record<string, string> = { W: "01a1a22fc9167e9237109dec83fd5c8e", E: "01a1a2255b5315987c0321a5550db202" };
 
 export type GroupStatus = "forming" | "waiting_code" | "on" | "confirmed" | "closed";
