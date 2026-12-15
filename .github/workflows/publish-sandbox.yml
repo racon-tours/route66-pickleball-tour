@@ -32,12 +32,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: racon-tours/pickle-tours
-          ref: directors-page
+          ref: workwithus
           token: ${{ env.GH_READ_TOKEN }}
           path: pt
           sparse-checkout: |
-            directors.html
-            directors-thanks.html
+            workwithus.html
+            workwithus-thanks.html
             favicon.svg
             assets/pdt-wordmark-green.png
           sparse-checkout-cone-mode: false
