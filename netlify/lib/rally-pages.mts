@@ -163,7 +163,7 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
   const when = `${esc(depShort(dep))}, ${esc(d.dir.toLowerCase())}`;
   const wt = bookingPlatform() === "wetravel" ? wetravelUrl(dep) : "";
   const widget = bookingPlatform() === "wetravel"
-    ? `<p><a class="cta cta-red" href="${esc(wt || "/#book")}" target="_blank" rel="noopener">Book ${esc(depShort(dep))}</a></p><p class="gnote">Choose the ${when} date at checkout.</p>`
+    ? `<p><a class="cta cta-red" href="${esc(wt || "/#book")}" target="_blank" rel="noopener">Book ${esc(depShort(dep))}</a></p><p class="gnote">This button opens the ${when} departure. Enter the group code at checkout.</p>`
     : `<p class="gnote">In the list below, choose <strong>${when}</strong>.</p><div class="ta-widget" id="ta-${dep}"></div><p class="gnote">List not showing? <a href="/#book">Book on our booking page</a> and choose the same date.</p>`;
   return `<div class="bookgrp"${i === 0 ? ' id="book-group"' : ""}>
     <h2>${g.status === "confirmed" ? "Confirmed" : "Booking is open"}: ${esc(depShort(dep))}</h2>

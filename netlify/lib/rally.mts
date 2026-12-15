@@ -46,7 +46,27 @@ export const countText = (n: number) => (n >= GROUP_MIN ? `${n} (reached ${GROUP
 /** Where a guest books one departure. Tour Amigo until the switch to WeTravel; at the switch set
  *  BOOKING_PLATFORM=wetravel and WETRAVEL_URL_W / WETRAVEL_URL_E (each trip's direct booking link). */
 export const bookingPlatform = () => (Netlify.env.get("BOOKING_PLATFORM") || "touramigo").toLowerCase();
-export const wetravelUrl = (dep: string) => (Netlify.env.get(dep.endsWith("W") ? "WETRAVEL_URL_W" : "WETRAVEL_URL_E") || "").trim();
+/** Each 2027 departure is its own WeTravel trip (15 Dec 2026). Group code 2701W … 2708E → that trip's booking page. */
+const WT = "https://book.pickle.tours/trips/route-66-pickleball-tour-";
+export const WETRAVEL_DEP_URLS: Record<string, string> = {
+  "2701W": WT + "westbound-mar-14-24-2027-trina-mike-your-hosts-4880040117",
+  "2701E": WT + "eastbound-mar-23-apr-2-2027-trina-mike-your-hosts-0926797090",
+  "2702W": WT + "westbound-apr-12-22-2027-trina-mike-your-hosts-7025544445",
+  "2702E": WT + "eastbound-apr-21-may-1-2027-trina-mike-your-hosts-2580885370",
+  "2703W": WT + "westbound-may-9-19-2027-trina-mike-your-hosts-8488494992",
+  "2703E": WT + "eastbound-may-18-28-2027-trina-mike-your-hosts-1925332560",
+  "2704W": WT + "westbound-jun-6-16-2027-trina-mike-your-hosts-0994727787",
+  "2704E": WT + "eastbound-jun-15-25-2027-trina-mike-your-hosts-8426337646",
+  "2705W": WT + "westbound-jul-11-21-2027-trina-mike-your-hosts-9015262220",
+  "2705E": WT + "eastbound-jul-20-30-2027-trina-mike-your-hosts-1171913228",
+  "2706W": WT + "westbound-aug-8-18-2027-trina-mike-your-hosts-8791621066",
+  "2706E": WT + "eastbound-aug-17-27-2027-trina-mike-your-hosts-0108805606",
+  "2707W": WT + "westbound-sep-12-22-2027-trina-mike-your-hosts-9719835381",
+  "2707E": WT + "eastbound-sep-21-oct-1-2027-trina-mike-your-hosts-3335504673",
+  "2708W": WT + "westbound-oct-3-13-2027-trina-mike-your-hosts-9003825910",
+  "2708E": WT + "eastbound-oct-12-22-2027-trina-mike-your-hosts-7516339271",
+};
+export const wetravelUrl = (dep: string) => WETRAVEL_DEP_URLS[dep] || "";
 export const TA_REF: Record<string, string> = { W: "01a1a22fc9167e9237109dec83fd5c8e", E: "01a1a2255b5315987c0321a5550db202" };
 
 export type GroupStatus = "forming" | "waiting_code" | "on" | "confirmed" | "closed";
