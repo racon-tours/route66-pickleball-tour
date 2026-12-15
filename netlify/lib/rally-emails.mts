@@ -44,10 +44,12 @@ const plain = (s: string) => s.replace(/&rsquo;/g, "'").replace(/&ndash;/g, "–
 
 /** To the organizer, right after the groups form. */
 export function kitEmail(o: Organizer): Mail {
+  const n = orgDates(o).length;
+  const scope = n === 1 ? "the departure you picked" : n ? `the ${n} departures you picked` : "any 2027 departure they could make";
   const share = shareBlock(o, "Send it to your friends now:", "kit");
   const road = otr("While your friends sign up, see the whole tour day by day.");
   const html = layout(`<p>Hi ${esc(o.first)},</p>
-<p>Your rally page is live: <a href="${esc(rallyUrl(o))}">${esc(rallyUrl(o))}</a>. It shows your note at the top, then lets friends tick every 2027 departure they could make.</p>
+<p>Your rally page is live: <a href="${esc(rallyUrl(o))}">${esc(rallyUrl(o))}</a>. It shows your note at the top, then lets friends sign up for ${scope}.</p>
 ${share.html}
 <p><strong>Here&rsquo;s how it works from here</strong></p>
 <ol>
@@ -68,7 +70,7 @@ ${road.html}`);
   const text = `Hi ${o.first},
 
 Your rally page is live: ${rallyUrl(o)}
-It shows your note at the top, then lets friends tick every 2027 departure they could make.
+It shows your note at the top, then lets friends sign up for ${scope}.
 
 ${share.text}
 
