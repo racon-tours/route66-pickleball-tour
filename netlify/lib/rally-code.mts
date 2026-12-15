@@ -1,4 +1,4 @@
-import { type Organizer, putOrg, putJoin, listJoins, groupOf, bookByFrom, send, sendBatch, sha256Hex } from "./rally.mts";
+import { type Organizer, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, send, sendBatch, sha256Hex } from "./rally.mts";
 import { codeEmail, orgCodeSentEmail } from "./rally-emails.mts";
 import { problem } from "./problem.mts";
 
@@ -39,7 +39,8 @@ export async function requestGroupCode(o: Organizer, dep: string): Promise<boole
     const r = await fetch(hookUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${leaderHookKey()}` },
-      body: JSON.stringify({ name: o.name, email: o.email, phone: o.phone, departure: dep, rally: o.slug }),
+      // The club-kit Worker reads the old departure numbers until its next deploy (it accepts both after that).
+      body: JSON.stringify({ name: o.name, email: o.email, phone: o.phone, departure: oldDepCode(dep), rally: o.slug }),
       signal: AbortSignal.timeout(8000),
     });
     const b = (await r.json().catch(() => null)) as { ok?: boolean } | null;

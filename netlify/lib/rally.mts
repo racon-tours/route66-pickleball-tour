@@ -201,6 +201,13 @@ export function groupOf(o: Organizer, dep: string): GroupState {
 export const DEP: Record<string, Departure> = Object.fromEntries(DEPARTURES.map((d) => [d.code, d]));
 export const isDep = (c: string) => Object.prototype.hasOwnProperty.call(DEP, c);
 export const isWest = (c: string) => DEP[c]?.dir === "Westbound";
+/** R662702 → "2701E", for systems still on the old numbers (the club-kit Worker until its next deploy). */
+export function oldDepCode(c: string): string {
+  const m = /^R6627(\d\d)$/.exec(c);
+  if (!m) return c;
+  const n = Number(m[1]);
+  return `27${String(Math.ceil(n / 2)).padStart(2, "0")}${n % 2 ? "W" : "E"}`;
+}
 
 /** Departure numbers changed on 15 Dec 2026 (Mike): 2701W/2701E ... 2708W/2708E became R662701 ... R662716,
  *  by date, westbound odd and eastbound even. Records saved, pages cached and Workers still sending the old
