@@ -71,9 +71,10 @@ const checks: Check[] = [
     const miss = ["TURNSTILE_SECRET", "RESEND_API_KEY", "ZOOM_CLIENT_ID", "ZOOM_CLIENT_SECRET", "ZOOM_ACCOUNT_ID"].filter((n) => !Netlify.env.get(n));
     return miss.length ? `not set: ${miss.join(", ")}` : null;
   }],
-  ["Tour Amigo booking widget", async () => {
-    const r = await get("https://pickletours.touramigo.com/static/build/js/components/widget.js");
-    return r.ok ? null : `Tour Amigo's widget script answered ${r.status}, so the booking section may be blank`;
+  ["WeTravel booking pages", async () => {
+    // The home page's Book buttons go to book.pickle.tours trip pages (WeTravel, 15 Dec 2026).
+    const r = await get("https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-oct-3-13-2027-pickle-dot-tours-9003825910");
+    return r.ok ? null : `book.pickle.tours answered ${r.status || "nothing"}, so the Book buttons may lead nowhere`;
   }],
   ["Club kit and phone services", async () => {
     const bad: string[] = [];
