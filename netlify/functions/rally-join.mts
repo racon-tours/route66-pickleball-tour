@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { roommateOn, useBase,
-  Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, emailKey, validEmail, firstName,
+  Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, rallyDeparture, emailKey, validEmail, firstName,
   depCode, normJoin, turnstileOk, send, NOTIFY_TO, bookingOpen,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
@@ -52,17 +52,19 @@ export default async (req: Request, ctx: Context) => {
   if (!joins.some((x) => x.email === j.email)) joins.push(j); // in case the list lags the write
   const t = tally(joins);
 
+  // One departure per rally: only while the rally has none yet, and only one departure, the one with the most
+  // people (the earlier date on a tie: departure numbers run in date order).
   const reached: string[] = [];
-  let orgChanged = false;
-  for (const d of deps) {
-    const g = groupOf(o, d);
-    if (g.status === "forming" && (t[d] ?? 0) >= GROUP_MIN) {
-      o.groups[d] = { ...g, status: "waiting_code", reached_at: now };
+  if (!rallyDeparture(o)) {
+    const ready = deps.filter((d) => groupOf(o, d).status === "forming" && (t[d] ?? 0) >= GROUP_MIN)
+      .sort((a, b) => (t[b] ?? 0) - (t[a] ?? 0) || a.localeCompare(b));
+    if (ready.length) {
+      const d = ready[0];
+      o.groups[d] = { ...groupOf(o, d), status: "waiting_code", reached_at: now };
       reached.push(d);
-      orgChanged = true;
+      await putOrg(ctx, o);
     }
   }
-  if (orgChanged) await putOrg(ctx, o);
 
   // Departures whose code is already out and still open (on or confirmed): send it now, in its own email.
   let joinChanged = false;

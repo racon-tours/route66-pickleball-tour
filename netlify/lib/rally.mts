@@ -205,6 +205,17 @@ export function groupOf(o: Organizer, dep: string): GroupState {
   return o.groups[dep] ?? { status: "forming" };
 }
 
+/** A rally travels together on ONE departure (Mike, 15 Dec 2026: "A rally can't fill a second departure nor have a
+ *  code that works for one. The whole point is to travel with your friends, not on two separate departures.").
+ *  Friends may pick several dates while the rally forms; the first departure to reach GROUP_MIN becomes the rally's
+ *  departure and no other can go on. Returns that departure, or "" while the rally is still forming. A closed group
+ *  (did not reach GROUP_MIN deposits) does not hold the rally. */
+export function rallyDeparture(o: Organizer): string {
+  return Object.entries(o.groups)
+    .filter(([, g]) => g.status === "waiting_code" || g.status === "on" || g.status === "confirmed")
+    .sort(([, a], [, b]) => String(a.reached_at ?? "").localeCompare(String(b.reached_at ?? "")))[0]?.[0] ?? "";
+}
+
 // ---------- departures and dates ----------
 
 export const DEP: Record<string, Departure> = Object.fromEntries(DEPARTURES.map((d) => [d.code, d]));
