@@ -43,12 +43,12 @@ export function bookingOpen(g: GroupState): boolean {
 /** "12 of 12" up to the goal, then "14 (reached 12)". */
 export const countText = (n: number) => (n >= GROUP_MIN ? `${n} (reached ${GROUP_MIN})` : `${n} of ${GROUP_MIN}`);
 
-/** Where a guest books one departure. Tour Amigo until the switch to WeTravel; at the switch set
- *  BOOKING_PLATFORM=wetravel and WETRAVEL_URLS. WeTravel sells one trip per departure (Mike, 15 Dec 2026), so
+/** Where a guest books one departure. Switched to WeTravel on 15 Dec 2026 (Mike); WeTravel is now the default and
+ *  BOOKING_PLATFORM=touramigo is no longer used. Netlify holds BOOKING_PLATFORM=wetravel and WETRAVEL_URLS. WeTravel sells one trip per departure (Mike, 15 Dec 2026), so
  *  WETRAVEL_URLS is a JSON object of departure number to that trip's booking link, e.g.
  *  {"R662701":"https://book.pickle.tours/trips/...","R662702":"..."}. It lives in Netlify, not in this public repo,
  *  because the trips are private until go-live. A departure missing from it falls back to the booking section. */
-export const bookingPlatform = () => (Netlify.env.get("BOOKING_PLATFORM") || "touramigo").toLowerCase();
+export const bookingPlatform = () => (Netlify.env.get("BOOKING_PLATFORM") || "wetravel").toLowerCase();
 let wtUrls: Record<string, string> | null = null;
 export function wetravelUrl(dep: string): string {
   if (!wtUrls) {
