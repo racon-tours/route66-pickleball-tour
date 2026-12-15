@@ -2,7 +2,7 @@
 import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, DEPARTURES } from "./site-shell.mts";
 import {
   Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
-  isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, countText,
+  isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText,
 } from "./rally.mts";
 
 const SITEKEY = "0x4AAAAAAGbYUhyRvoy0v589";
@@ -177,7 +177,7 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
 function taScript(deps: string[]) {
   return `<script type="module">
 import { initDeparturesWidget } from 'https://pickletours.touramigo.com/static/build/js/components/widget.js';
-${deps.map((d) => `initDeparturesWidget('#ta-${d}',{supplier:'pickledottours',supplier_reference:'${TA_REF[d.slice(-1)]}'});`).join("\n")}
+${deps.map((d) => `initDeparturesWidget('#ta-${d}',{supplier:'pickledottours',supplier_reference:'${TA_REF[isWest(d) ? "W" : "E"]}'});`).join("\n")}
 </script>`;
 }
 
@@ -188,7 +188,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     ? `<div class="orgnote"><p class="who">A note from ${name}</p><q>${esc(o.message)}</q></div>` : "";
   const booked = /^yes/i.test(o.booked ?? "");
   const pref = o.departure_pref
-    ? `<p class="lede">${name} ${booked ? "is booked on" : "is hoping for"} <strong>${esc(depShort(o.departure_pref))}</strong>, ${esc(o.departure_pref.endsWith("W") ? "westbound" : "eastbound")}. ${booked ? `Tick it to travel with ${name}` : "Tick it if it works for you"}, plus any other dates you could make.</p>` : "";
+    ? `<p class="lede">${name} ${booked ? "is booked on" : "is hoping for"} <strong>${esc(depShort(o.departure_pref))}</strong>, ${esc(isWest(o.departure_pref) ? "westbound" : "eastbound")}. ${booked ? `Tick it to travel with ${name}` : "Tick it if it works for you"}, plus any other dates you could make.</p>` : "";
   const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d])).sort();
   const openNote = openDeps.length
     ? `<p class="opengrp">${openDeps.map((d) => `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`).join(" ")} <a href="#book-group">How to book</a></p>` : "";

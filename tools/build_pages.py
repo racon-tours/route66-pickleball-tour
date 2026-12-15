@@ -559,12 +559,19 @@ def info_session_page():
 
 
 # 2027 departures for the group forms: dates only, never prices (Tour Amigo is the price source; Mike, 10 Dec 2026)
+# Departure numbers (Mike, 15 Dec 2026): R66 + 27 + a two-digit sequence by date. Westbound is odd, eastbound even;
+# R662701 is the first westbound. The same numbers are the WeTravel trip IDs.
 DEPARTURES = [
-    ("2701W", "Mar 14", "Mar 24"), ("2701E", "Mar 23", "Apr 2"), ("2702W", "Apr 12", "Apr 22"), ("2702E", "Apr 21", "May 1"),
-    ("2703W", "May 9", "May 19"), ("2703E", "May 18", "May 28"), ("2704W", "Jun 6", "Jun 16"), ("2704E", "Jun 15", "Jun 25"),
-    ("2705W", "Jul 11", "Jul 21"), ("2705E", "Jul 20", "Jul 30"), ("2706W", "Aug 8", "Aug 18"), ("2706E", "Aug 17", "Aug 27"),
-    ("2707W", "Sep 12", "Sep 22"), ("2707E", "Sep 21", "Oct 1"), ("2708W", "Oct 3", "Oct 13"), ("2708E", "Oct 12", "Oct 22"),
+    ("R662701", "Mar 14", "Mar 24"), ("R662702", "Mar 23", "Apr 2"), ("R662703", "Apr 12", "Apr 22"), ("R662704", "Apr 21", "May 1"),
+    ("R662705", "May 9", "May 19"), ("R662706", "May 18", "May 28"), ("R662707", "Jun 6", "Jun 16"), ("R662708", "Jun 15", "Jun 25"),
+    ("R662709", "Jul 11", "Jul 21"), ("R662710", "Jul 20", "Jul 30"), ("R662711", "Aug 8", "Aug 18"), ("R662712", "Aug 17", "Aug 27"),
+    ("R662713", "Sep 12", "Sep 22"), ("R662714", "Sep 21", "Oct 1"), ("R662715", "Oct 3", "Oct 13"), ("R662716", "Oct 12", "Oct 22"),
 ]
+
+
+def is_west(code):
+    """Westbound departures have odd numbers, eastbound even."""
+    return int(code[-2:]) % 2 == 1
 
 GROUPS_JS = """<script>
 /* Test copies (not the live domain) use Cloudflare's always-pass test key, since the live key works only on the live domain. */
@@ -639,7 +646,7 @@ def groups_page():
     path = "/groups"
     title = "Rally a group on the Route 66 Pickleball Tour"
     desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Find out if your friends are in, with no risk. Fill in one short form to get your own rally page, share posts and a printable flyer. When your group reaches 12, your own seat is free."
-    dir_name = lambda c: "Westbound" if c.endswith("W") else "Eastbound"
+    dir_name = lambda c: "Westbound" if is_west(c) else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
   <div class="wrap">
@@ -755,9 +762,9 @@ def sitemap(paths):
 def site_shell():
     """Write netlify/lib/site-shell.mts: the site's look (styles, menu, footer, On the Road) for pages the
     rally functions draw on request, so they always match the built pages. Generated; edit this script, not the file."""
-    deps = [{"code": c, "dir": "Westbound" if c.endswith("W") else "Eastbound", "start": a, "end": b,
-             "label": f"{'Westbound' if c.endswith('W') else 'Eastbound'}: {a} to {b}, 2027",
-             "route": "Chicago to Santa Monica" if c.endswith("W") else "Santa Monica to Chicago"} for c, a, b in DEPARTURES]
+    deps = [{"code": c, "dir": "Westbound" if is_west(c) else "Eastbound", "start": a, "end": b,
+             "label": f"{'Westbound' if is_west(c) else 'Eastbound'}: {a} to {b}, 2027",
+             "route": "Chicago to Santa Monica" if is_west(c) else "Santa Monica to Chicago"} for c, a, b in DEPARTURES]
     consts = {
         "CSS": BASE_CSS + EXTRA_CSS, "NAV": nav(), "FOOTER": FOOTER, "GTM_HEAD": GTM_HEAD, "GTM_BODY": GTM_BODY,
         "OTR_SECTION": OTR_SECTION, "CLUB_JS": CLUB_JS, "SHARE_IMG": SHARE_IMG,

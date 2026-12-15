@@ -46,7 +46,7 @@ export const countText = (n: number) => (n >= GROUP_MIN ? `${n} (reached ${GROUP
 /** Where a guest books one departure. Tour Amigo until the switch to WeTravel; at the switch set
  *  BOOKING_PLATFORM=wetravel and WETRAVEL_URL_W / WETRAVEL_URL_E (each trip's direct booking link). */
 export const bookingPlatform = () => (Netlify.env.get("BOOKING_PLATFORM") || "touramigo").toLowerCase();
-export const wetravelUrl = (dep: string) => (Netlify.env.get(dep.endsWith("W") ? "WETRAVEL_URL_W" : "WETRAVEL_URL_E") || "").trim();
+export const wetravelUrl = (dep: string) => (Netlify.env.get(isWest(dep) ? "WETRAVEL_URL_W" : "WETRAVEL_URL_E") || "").trim();
 export const TA_REF: Record<string, string> = { W: "01a1a22fc9167e9237109dec83fd5c8e", E: "01a1a2255b5315987c0321a5550db202" };
 
 export type GroupStatus = "forming" | "waiting_code" | "on" | "confirmed" | "closed";
@@ -139,7 +139,7 @@ export const emailKey = async (email: string) => sha256Hex(email.trim().toLowerC
 
 export async function getOrg(ctx: any, token: string): Promise<Organizer | null> {
   if (!/^[a-f0-9]{40}$/.test(token)) return null;
-  return (await store(ctx).get(`org/${token}`, { type: "json" })) as Organizer | null;
+  return normOrg((await store(ctx).get(`org/${token}`, { type: "json" })) as Organizer | null);
 }
 
 export async function putOrg(ctx: any, o: Organizer) {
@@ -158,7 +158,7 @@ export async function listOrgs(ctx: any): Promise<Organizer[]> {
   const { blobs } = await s.list({ prefix: "org/" });
   const out: Organizer[] = [];
   for (const b of blobs) {
-    const o = (await s.get(b.key, { type: "json" })) as Organizer | null;
+    const o = normOrg((await s.get(b.key, { type: "json" })) as Organizer | null);
     if (o) out.push(o);
   }
   return out.sort((a, b) => b.created_at.localeCompare(a.created_at));
@@ -169,7 +169,7 @@ export async function listJoins(ctx: any, orgToken: string): Promise<Join[]> {
   const { blobs } = await s.list({ prefix: `join/${orgToken}/` });
   const out: Join[] = [];
   for (const b of blobs) {
-    const j = (await s.get(b.key, { type: "json" })) as Join | null;
+    const j = normJoin((await s.get(b.key, { type: "json" })) as Join | null);
     if (j) out.push(j);
   }
   return out.sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -200,6 +200,33 @@ export function groupOf(o: Organizer, dep: string): GroupState {
 
 export const DEP: Record<string, Departure> = Object.fromEntries(DEPARTURES.map((d) => [d.code, d]));
 export const isDep = (c: string) => Object.prototype.hasOwnProperty.call(DEP, c);
+export const isWest = (c: string) => DEP[c]?.dir === "Westbound";
+
+/** Departure numbers changed on 15 Dec 2026 (Mike): 2701W/2701E ... 2708W/2708E became R662701 ... R662716,
+ *  by date, westbound odd and eastbound even. Records saved, pages cached and Workers still sending the old
+ *  numbers are read as the new ones. Returns "" for anything that isn't a departure. */
+export function depCode(c: unknown): string {
+  const s = String(c ?? "").trim().toUpperCase();
+  if (isDep(s)) return s;
+  const m = /^270([1-8])([WE])$/.exec(s);
+  if (!m) return "";
+  const n = Number(m[1]) * 2 - (m[2] === "W" ? 1 : 0);
+  return `R6627${String(n).padStart(2, "0")}`;
+}
+const reKey = <T,>(r: Record<string, T> | undefined) =>
+  r ? Object.fromEntries(Object.entries(r).map(([k, v]) => [depCode(k) || k, v])) : r;
+export function normOrg(o: Organizer | null): Organizer | null {
+  if (!o) return o;
+  o.groups = reKey(o.groups) ?? {};
+  if (o.departure_pref) o.departure_pref = depCode(o.departure_pref) || o.departure_pref;
+  return o;
+}
+export function normJoin(j: Join | null): Join | null {
+  if (!j) return j;
+  j.departures = [...new Set((j.departures ?? []).map((d) => depCode(d) || d))];
+  j.code_sent = reKey(j.code_sent);
+  return j;
+}
 /** "Apr 12–22, 2027, westbound (Chicago to Santa Monica)" */
 export function depText(code: string): string {
   const d = DEP[code];

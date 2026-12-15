@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
-  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned,
+  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode,
 } from "../lib/rally.mts";
 import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
@@ -90,7 +90,7 @@ export default async (req: Request, ctx: Context) => {
     if (g("csrf") !== csrf) return redirect("/rally-admin?m=" + encodeURIComponent("That form had expired. Please try again."));
     const o = await getOrg(ctx, g("org"));
     if (!o) return redirect("/rally-admin?m=" + encodeURIComponent("Couldn't find that organizer."));
-    const action = g("action"), dep = g("dep", 10);
+    const action = g("action"), dep = depCode(g("dep", 10));
     let flash = "";
 
     if (action === "hide_msg" || action === "show_msg") {

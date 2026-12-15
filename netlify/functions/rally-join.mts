@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { roommateOn, useBase,
   Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, emailKey, validEmail, firstName,
-  isDep, turnstileOk, send, NOTIFY_TO, bookingOpen,
+  depCode, normJoin, turnstileOk, send, NOTIFY_TO, bookingOpen,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
 import { requestGroupCode } from "../lib/rally-code.mts";
@@ -30,14 +30,14 @@ export default async (req: Request, ctx: Context) => {
 
   const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase();
   const party = s("party", 2) === "2" ? 2 : s("party", 2) === "1" ? 1 : 0;
-  const deps = [...new Set(form.getAll("departures").map((d) => String(d).toUpperCase()).filter(isDep))];
+  const deps = [...new Set(form.getAll("departures").map(depCode).filter(Boolean))];
   if (!name || !validEmail(email) || !party) return json({ ok: false, error: "Please add your name, a valid email and who's coming." }, 400);
   if (!deps.length) return json({ ok: false, error: "Please tick at least one departure you could make." }, 400);
   if (s("optin", 5) !== "yes") return json({ ok: false, error: "Please tick the box agreeing that we may email you about the group." }, 400);
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) return json({ ok: false, error: "The spam check didn't pass. Please try again." }, 400);
 
   const key = `join/${o.token}/${await emailKey(email)}`;
-  const prev = (await store(ctx).get(key, { type: "json" })) as Join | null;
+  const prev = normJoin((await store(ctx).get(key, { type: "json" })) as Join | null);
   const now = new Date().toISOString();
   const j: Join = {
     org: o.token, name, first: firstName(name), email, party: party as 1 | 2,
