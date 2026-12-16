@@ -228,7 +228,6 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     <p class="lede">${name} is getting a group together for the Route 66 Pickleball Tour in 2027. Tell us which departures you could make, and we&rsquo;ll find the one that works for the most of you.</p>
     ${note}${pref}${openNote}
     <p><a class="cta" href="#rally">Count me in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-    <p class="freeseat">${name} can earn a free seat on the tour when people join this group.</p>
     <div class="share-strip" data-share="hero"><span class="share-lead">Know someone who&rsquo;d come? Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
   </div>
   <aside class="pitch" aria-labelledby="pitch-h">
@@ -255,7 +254,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     <h2>From maybe to on the road.</h2>
     <ol class="gsteps">
       <li><strong>Pick every departure you could make.</strong> Tick all the dates that work for you. It&rsquo;s not a booking, and it costs nothing. Know someone who&rsquo;d come? Pass the page on: everyone who signs up counts toward the ${GROUP_MIN}.</li>
-      <li><strong>We count heads.</strong> When ${GROUP_MIN} guests have picked the same departure, ${name}&rsquo;s group is on for that date.</li>
+      <li><strong>We count heads.</strong> When ${GROUP_MIN} guests have picked the same departure, ${name}&rsquo;s group is on for that date. Everyone gets a discounted group rate, and ${name} earns their seat when the group finalizes booking.</li>
       <li><strong>You have 10 days to book.</strong> Everyone who picked that departure gets the group code by email. Book with the code to get the group price, and pay your deposit. Your deposit stays refundable while the group fills.</li>
       <li><strong>At ${GROUP_MIN} deposits, you&rsquo;re going.</strong> Once ${GROUP_MIN} guests have booked, the group is confirmed and deposits become non-refundable under our <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
     </ol>
@@ -272,7 +271,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
       <input type="hidden" name="slug" value="${esc(o.slug)}">
       <input type="hidden" name="via" value="">
       <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="grid">
+      <div>
         <div class="field"><label for="r-nm">Your name</label><input id="r-nm" name="name" autocomplete="name" maxlength="120" required></div>
         <div class="field"><label for="r-em">Email</label><input id="r-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
       </div>
@@ -292,6 +291,7 @@ ${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(B
       <label class="dep optin"><input type="checkbox" name="optin" value="yes" required aria-label="I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick"> I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick.</label>
       <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
       <button class="cta cta-red" type="submit">Count me in</button>
+      <p class="gnote freeseat-form">${name} can earn a free seat on the tour when people join this group.</p>
       <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
       <p class="gnote">When a departure you picked reaches ${GROUP_MIN}, we&rsquo;ll email you the group code. Already signed up? Use the same email to change your dates.</p>
     </form>

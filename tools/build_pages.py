@@ -177,6 +177,8 @@ EXTRA_CSS = """
   .gform .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
   .gform .field{margin-bottom:1rem}
   .gform label,.gform legend{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);font-size:1.05rem;margin-bottom:.3rem}
+  .gform .req{color:var(--red)}
+  .gform .req-note{font-size:.95rem;margin:0 0 1rem}
   .gform .opt{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);opacity:.7}
   .gform input:not([type=checkbox]),.gform select,.gform textarea{width:100%;font:inherit;font-size:1rem;padding:12px 14px;border:2px solid rgba(150,100,50,.35);border-radius:12px;background:#FFF6E3;color:var(--ink)}
   .gform fieldset{border:2px dashed rgba(150,100,50,.45);border-radius:16px;padding:1rem 1.2rem;margin:0 0 1rem}
@@ -595,7 +597,7 @@ if(!/(^|\\.)route66pickleballtour\\.com$/.test(location.hostname)){Array.prototy
     var msg=f.querySelector("[role=status]"),btn=f.querySelector("button");
     f.addEventListener("submit",function(e){
       e.preventDefault(); msg.textContent="";
-      if(!f.checkValidity()){f.reportValidity();msg.textContent="Please fill in the fields marked as needed.";return;}
+      if(!f.checkValidity()){f.reportValidity();if(f.getAttribute("data-kind")==="block")msg.textContent="Please fill in the fields marked as needed.";return;}
       var kind=f.getAttribute("data-kind"),lines;
       if(kind==="block"){
         var r=rooms(f);
@@ -681,23 +683,24 @@ def groups_page():
       <h2>Get my rally kit</h2>
       <form class="gform" data-kind="leader" method="POST" action="/api/rally/start" novalidate>
         <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="req-note"><span class="req">*</span> Required</p>
         <div class="grid">
-          <div class="field"><label for="l-nm">Your name</label><input id="l-nm" name="name" autocomplete="name" maxlength="120" required></div>
-          <div class="field"><label for="l-em">Email</label><input id="l-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+          <div class="field"><label for="l-nm">Your name <span class="req">*</span></label><input id="l-nm" name="name" autocomplete="name" maxlength="120" required></div>
+          <div class="field"><label for="l-em">Email <span class="req">*</span></label><input id="l-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
         </div>
         <div class="grid">
-          <div class="field"><label for="l-ph">Phone</label><input id="l-ph" name="phone" type="tel" autocomplete="tel" maxlength="40" required></div>
+          <div class="field"><label for="l-ph">Phone <span class="opt">(optional)</span></label><input id="l-ph" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
           <div class="field"><label for="l-sz">Friends you expect <span class="opt">(a guess is fine)</span></label>
             <select id="l-sz" name="size"><option value="">Not sure yet</option><option>1 to 5</option><option>6 to 11</option><option>12 to 23</option><option>24 or more</option></select></div>
         </div>
         <div class="grid">
           <div class="field"><label for="l-dp">Departure you&rsquo;re hoping for <span class="opt">(optional)</span></label>
             <select id="l-dp" name="departure"><option value="">Let my friends decide</option>{opts}</select></div>
-          <div class="field"><label for="l-bk">Booked your own seat?</label>
-            <select id="l-bk" name="booked" required><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
+          <div class="field"><label for="l-bk">Booked your own seat? <span class="opt">(optional)</span></label>
+            <select id="l-bk" name="booked"><option value="">Choose one</option><option>Yes</option><option>Not yet</option></select></div>
         </div>
-        <div class="field"><label for="l-gr">Message for your group&rsquo;s rally page <span class="opt">(optional)</span></label><textarea id="l-gr" name="rally_message" rows="3" maxlength="500" placeholder="e.g. Tuesday night league, who&rsquo;s up for Route 66? Tick the dates you could make."></textarea></div>
-        <label class="check" style="align-items:flex-start"><input type="checkbox" name="terms" value="yes" required> <span>I accept the <a href="https://pickle.tours/group-organizer-terms" target="_blank" rel="noopener">Group Organizer Program Terms</a>.</span></label>
+        <div class="field"><label for="l-gr">Message for your group&rsquo;s rally page <span class="req">*</span></label><textarea id="l-gr" name="rally_message" rows="3" maxlength="500" required placeholder="e.g. Tuesday night league, who&rsquo;s up for Route 66? Tick the dates you could make."></textarea></div>
+        <label class="check" style="align-items:flex-start"><input type="checkbox" name="terms" value="yes" required> <span>I accept the <a href="https://pickle.tours/group-organizer-terms" target="_blank" rel="noopener">Group Organizer Program Terms</a>. <span class="req">*</span></span></label>
         {TURNSTILE}
         <button type="submit">Get my rally kit</button>
         <p role="status" aria-live="polite"></p>
