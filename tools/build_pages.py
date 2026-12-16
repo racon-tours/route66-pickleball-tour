@@ -177,6 +177,9 @@ EXTRA_CSS = """
   .gform .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 1rem}
   .gform .field{margin-bottom:1rem}
   .gform label,.gform legend{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);font-size:1.05rem;margin-bottom:.3rem}
+  .hero-photo.groups-photo img{height:auto;aspect-ratio:3/2;object-position:50% 45%}
+  .sub-hero .groups-cta{margin-top:1.6rem}
+  .sub-hero h1.groups-h1{font-size:clamp(2.2rem,3.6vw,4rem)}
   .gform .req{color:var(--red)}
   .gform .req-note{font-size:.95rem;margin:0 0 1rem}
   .gform .opt{text-transform:none;letter-spacing:0;font-weight:600;color:var(--ink);opacity:.7}
@@ -651,12 +654,15 @@ def groups_page():
     dir_name = lambda c: "Westbound" if is_west(c) else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
-  <div class="wrap">
+  <div class="wrap with-photo">
+    <div>
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
-    <h1>Rally your friends on Route 66, and your own seat could be free.</h1>
+    <h1 class="groups-h1">Rally your friends on Route 66, and your own seat could be free.</h1>
     <p class="lede">Find out if your friends are in, with no risk to anyone. Fill in one short form and get your own rally page, ready-made posts for your socials and a printable flyer, right away.</p>
-    <p><a class="btn optic" href="#start">Get my rally kit</a></p>
+    <p class="groups-cta"><a class="btn optic" href="#start">Get my rally kit</a></p>
+    </div>
+    <figure class="hero-photo groups-photo"><img src="/assets/img/coach-boarding-800.webp" srcset="/assets/img/coach-boarding-400.webp 400w, /assets/img/coach-boarding-800.webp 800w" sizes="(max-width:900px) 90vw, 640px" width="800" height="800" alt="Two players with their paddles stepping aboard the motorcoach"></figure>
   </div>
 </header>
 <section class="guide">
