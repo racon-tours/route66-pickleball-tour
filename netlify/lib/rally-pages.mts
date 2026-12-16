@@ -182,7 +182,7 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
   const when = `${esc(depShort(dep))}, ${esc(d.dir.toLowerCase())}`;
   const wt = bookingPlatform() === "wetravel" ? wetravelUrl(dep) : "";
   const widget = bookingPlatform() === "wetravel"
-    ? `<p><a class="cta cta-red" href="${esc(wt || "/#book")}" target="_blank" rel="noopener">Book ${esc(depShort(dep))}</a></p><p class="gnote">This is the ${when} departure.</p>`
+    ? `<p>${wtButton(wt, `Book ${esc(depShort(dep))}`)}</p><p class="gnote">This is the ${when} departure.</p>`
     : `<p class="gnote">In the list below, choose <strong>${when}</strong>.</p><div class="ta-widget" id="ta-${dep}"></div><p class="gnote">List not showing? <a href="/#book">Book on our booking page</a> and choose the same date.</p>`;
   return `<div class="bookgrp"${i === 0 ? ' id="book-group"' : ""}>
     <h2>${g.status === "confirmed" ? "Confirmed" : "Booking is open"}: ${esc(depShort(dep))}</h2>
@@ -191,6 +191,17 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
     <li><strong>Book with the code</strong> to get the group price, and pay your deposit.</li></ol>
     ${widget}
   </div>`;
+}
+
+/** WeTravel pop-up checkout (Mike, 16 Dec 2026): a Book button opens the checkout over our page instead of
+ *  leaving for the trip page. The trip ID is the 10 digits at the end of the trip's booking link. A link that
+ *  doesn't end that way stays a plain link to it. Needs WT_EMBED_JS on the page. */
+const WT_ORG = "2730022", WT_ENV = "https://pickletours.wetravel.com";
+export const WT_EMBED_JS = `<script src="https://cdn.wetravel.com/widgets/embed_checkout.js" defer></script>`;
+function wtButton(url: string, label: string) {
+  const id = /-(\d{10})\/?$/.exec(url)?.[1];
+  if (!id) return `<a class="cta cta-red" href="${esc(url || "/#book")}" target="_blank" rel="noopener">${label}</a>`;
+  return `<a class="cta cta-red wtrvl-checkout_button" href="${WT_ENV}/checkout_embed?uuid=${id}&amp;wt_org=${WT_ORG}" data-env="${WT_ENV}" data-version="v0.4" data-uid="${WT_ORG}" data-uuid="${id}">${label}</a>`;
 }
 
 function taScript(deps: string[]) {
@@ -340,7 +351,7 @@ ${OTR_SECTION}`;
 ${shareScript(o)}
 ${CLUB_JS}
 <script src="https://pickle.tours/attrib.js" defer></script>
-${openDeps.length && bookingPlatform() !== "wetravel" ? taScript(openDeps) : ""}`;
+${openDeps.length ? (bookingPlatform() === "wetravel" ? WT_EMBED_JS : taScript(openDeps)) : ""}`;
   return page(`Let's rally up on Route 66! ${o.first}'s group`, `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o), image: `${base()}${RALLY_IMG.link}` });
 }
 
