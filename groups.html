@@ -385,7 +385,8 @@
   .gsteps strong{color:var(--blue)}
   .gnote{font-size:.95rem;opacity:.85}
   .guide .wrap.glayout{max-width:1280px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(28px,3.5vw,56px);align-items:start}
-  .gblock{position:sticky;top:24px;background:url(/assets/kimp/paper-plain.webp) center/cover;border:3px solid var(--blue);border-radius:24px;padding:22px 22px 16px;box-shadow:0 10px 24px rgba(120,70,20,.25)}
+  .gside{display:grid;gap:20px}
+  .gblock{background:url(/assets/kimp/paper-plain.webp) center/cover;border:3px solid var(--blue);border-radius:24px;padding:22px 22px 16px;box-shadow:0 10px 24px rgba(120,70,20,.25)}
   .gblock h2{font-size:clamp(1.5rem,1.9vw,1.9rem);margin:0 0 .4rem}
   .gblock .gblock-lede{font-weight:700;color:var(--blue);margin:0 0 1rem}
   .gblock .gform .field{margin-bottom:.7rem}
@@ -396,7 +397,15 @@
   .gblock .rgrid .field{margin:0}
   .gblock .rgrid label{font-size:.8rem;line-height:1.2;min-height:3.6em;display:flex;align-items:flex-end}
   .gblock .rtotal{font-size:.85rem;margin:.4rem 0 0}
-  @media(max-width:960px){.guide .wrap.glayout{grid-template-columns:1fr}.gblock{position:static}}
+  @media(max-width:960px){.guide .wrap.glayout{grid-template-columns:1fr}}
+  /* /groups: On the Road as a small card under the block form (Mike, 16 Dec 2026) */
+  .gotr{background:url(/assets/kimp/paper-plain.webp) center/cover;border:3px solid var(--red);border-radius:24px;padding:18px 20px 14px;box-shadow:0 10px 24px rgba(120,70,20,.25)}
+  .gotr h2{font-size:clamp(1.3rem,1.6vw,1.6rem);margin:0 0 .3rem}
+  .gotr p{font-size:.95rem;line-height:1.45;margin:0 0 .7rem}
+  .gotr input[type=email]{width:100%;font:inherit;font-size:1rem;padding:10px 12px;border:2px solid rgba(150,100,50,.35);border-radius:12px;background:#FFF6E3}
+  .gotr button{margin-top:.6rem;width:100%;background:var(--blue);color:#fff;border:0;border-radius:40px;padding:10px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.05rem}
+  .gotr .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .gotr .fine{font-size:.8rem;margin:.4rem 0 0;text-align:center;opacity:.8}
   .booked{background:var(--optic);color:var(--green);border-radius:24px;padding:1.4rem 1.6rem;margin:2rem 0}
   .booked h2{color:var(--green);font-size:clamp(1.8rem,3vw,2.8rem);margin:0 0 .3rem}
   .gform-card{background:url(/assets/kimp/paper-plain.webp) center/cover;border-radius:24px;padding:clamp(22px,3vw,40px);box-shadow:0 10px 24px rgba(120,70,20,.25);margin:1.6rem 0 2.4rem}
@@ -535,6 +544,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
   </div>
 
+  <div class="gside">
   <aside class="gblock" id="block">
     <h2>Just want to purchase a block of seats for your group?</h2>
     <p class="gblock-lede">Bundled prices available for groups of 8 or more.</p>
@@ -559,6 +569,20 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p role="status" aria-live="polite"></p>
     </form>
   </aside>
+  <div class="gotr" id="on-the-road">
+    <h2>Not quite ready to jump in?</h2>
+    <p>See the whole tour first, in 12 daily emails: one for each day on the road.</p>
+    <form name="on-the-road" method="POST" action="/api/waitlist" data-lead="on-the-road">
+      <input type="hidden" name="kind" value="ontheroad">
+      <p style="display:none"><label>Don't fill this out: <input name="bot-field"></label></p>
+      <input type="hidden" name="club" value="">
+      <label class="sr" for="otr-email">Your email</label>
+      <input id="otr-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>
+      <button type="submit">Show me the tour</button>
+      <p class="fine">Unsubscribe anytime.</p>
+    </form>
+  </div>
+  </div>
   </div>
 </section>
 <script>
@@ -626,31 +650,6 @@ if(!/(^|\.)route66pickleballtour\.com$/.test(location.hostname)){Array.prototype
 })();
 </script>
 <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-<section class="country otr-band">
-  <div class="wrap otr-split" id="on-the-road">
-    <img class="otr-photo" src="/assets/kimp/blue-hole.webp" width="897" height="865" alt="Two swimmers leaping into the Blue Hole in Santa Rosa, New Mexico" loading="lazy">
-    <div class="otr-copy">
-    <span class="script">On the Road</span>
-    <h2>Not Quite Ready to Jump In?</h2>
-    <p class="route-sub">Experience the Route 66 Pickleball Tour by Email</p>
-    <p class="body-lg otr-lede">12 daily emails detailing each day of the Route 66 Pickleball Tour. The hotels, the landmarks, the roadside wonders and posh resorts &mdash; you&rsquo;ll get the day-by-day account of a uniquely stress-free adventure you&rsquo;ll never forget.</p>
-    <div class="form-card">
-    <form name="on-the-road" method="POST" action="/api/waitlist" data-lead="on-the-road">
-      <input type="hidden" name="kind" value="ontheroad">
-      <p style="display:none"><label>Don't fill this out: <input name="bot-field"></label></p>
-      <input type="hidden" name="club" value="">
-      <div class="field">
-        <label for="otr-email">Your email</label>
-        <input id="otr-email" name="email" type="email" autocomplete="email" required>
-      </div>
-      <button class="btn" type="submit">Show Me the Tour</button>
-      <p class="fine">Unsubscribe anytime.</p>
-    </form>
-    </div>
-    <p class="otr-follow">Follow along: <a href="https://www.facebook.com/pickle.tours/" target="_blank" rel="noopener" data-social="facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M22 12a10 10 0 1 0-11.56 9.88v-6.99H7.9V12h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56V12h2.78l-.44 2.89h-2.34v6.99A10 10 0 0 0 22 12z"/></svg><span>Facebook</span></a> <a href="https://www.instagram.com/pickle.dot.tours/" target="_blank" rel="noopener" data-social="instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.21 3.21 0 1 1 0-6.42 3.21 3.21 0 0 1 0 6.42zm5.14-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg><span>Instagram</span></a> <a href="https://www.youtube.com/@pickle-dot-tours" target="_blank" rel="noopener" data-social="youtube"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.07 0 12 0 12s0 3.93.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.93 24 12 24 12s0-3.93-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z"/></svg><span>YouTube</span></a></p>
-    </div>
-  </div>
-</section>
 <section class="live" id="info-session">
   <div class="wrap">
 
