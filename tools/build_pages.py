@@ -92,6 +92,8 @@ EXTRA_CSS = """
   .g-photo figcaption{font-size:.72rem;line-height:1.3;opacity:.7;margin-top:.35rem}
   .g-photo figcaption a{color:inherit}
   .photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.6rem 0}
+  .hotel-gallery h2{font-size:clamp(1.6rem,2.6vw,2.4rem);margin:1.6rem 0 0}
+  .hotel-gallery .photos{margin-top:.8rem}
   .ph-slot{aspect-ratio:4/3;border:2px dashed var(--tan);border-radius:16px;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:.95rem;color:var(--ink);background:rgba(255,240,210,.7)}
   .picks{margin-top:2.4rem}
   .picks h2{font-size:clamp(1.8rem,3vw,2.8rem);border-top:2px dashed rgba(150,100,50,.45);padding-top:1.2rem;margin-bottom:.8rem}
@@ -333,6 +335,15 @@ def city_page(c, i):
             credit = f'<a href="{e(ph["link"])}" rel="nofollow noopener" target="_blank">{credit}</a>'
         slots += (f'<figure class="g-photo"><img src="/assets/cities/guide/{c["slug"]}-{k}.webp" alt="{e(ph["alt"])}" '
                   f'width="1200" height="900" loading="lazy" decoding="async"><figcaption>{credit}</figcaption></figure>')
+    # More hotel photos, sent by each hotel (Dec 2026); keys {slug}-hotel-2, -hotel-3 ... in tools/guide_photos.json
+    more = ""
+    n = 2
+    while (ph := GUIDE_PHOTOS.get(f"{c['slug']}-hotel-{n}")):
+        more += (f'<figure class="g-photo"><img src="/assets/cities/guide/{c["slug"]}-hotel-{n}.webp" alt="{e(ph["alt"])}" '
+                 f'width="1200" height="900" loading="lazy" decoding="async"><figcaption>{e(ph["credit"])}</figcaption></figure>')
+        n += 1
+    gallery = (f'<div class="hotel-gallery"><h2>Inside your hotel{"s" if len(c["hotels"]) > 1 else ""}</h2>'
+               f'<div class="photos">{more}</div></div>') if more else ""
     prev_c = D.CITIES[i - 1] if i > 0 else None
     next_c = D.CITIES[i + 1] if i + 1 < len(D.CITIES) else None
     pager = '<div class="pager">'
@@ -358,6 +369,7 @@ def city_page(c, i):
     </div>
     <p class="checked">Hotels named are those contracted for 2027. Where a property becomes unavailable we substitute one of comparable or superior standard &mdash; see <a href="https://pickle.tours/booking-terms">Terms</a>.</p>
     <div class="photos">{slots}</div>
+    {gallery}
     {play}
 {sections}
     <div class="tips"><h2>Good to know</h2><ul>{tips}</ul></div>
