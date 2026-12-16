@@ -21,7 +21,7 @@ export const RALLY_CSS = `
   .gform .optin input{margin-top:.2rem;flex:none}
   .sub-hero > .wrap.hero-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,4vw,72px);align-items:center}
   .pitch{background:rgba(255,255,255,.08);border:1px solid rgba(254,239,208,.28);border-radius:28px;padding:clamp(22px,2.6vw,40px);color:var(--cream)}
-  .pitch-photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:50% 45%;border-radius:18px;margin:0 0 1.1rem}
+  .pitch-photo{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;object-position:50% 45%;border-radius:18px;margin:0 0 1.1rem}
   .pitch-kicker{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.14em;font-size:.95rem;color:var(--optic);margin-bottom:.5rem}
   .pitch h2{color:#fff;font-size:clamp(1.6rem,2.3vw,2.5rem);line-height:1.08;margin:0 0 .8rem}
   .pitch p{margin:0 0 1rem;font-size:clamp(1rem,1.1vw,1.15rem)}
