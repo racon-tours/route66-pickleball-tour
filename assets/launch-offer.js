@@ -14,10 +14,9 @@
     css.textContent =
       '#launch-offer{background:#E7FB20;color:#04421D;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:16px;line-height:1.35;text-align:center;padding:10px 44px;position:relative;z-index:50}' +
       '#launch-offer b{font-weight:700}' +
-      '#launch-offer .lo-code{font-family:inherit;font-size:inherit;font-weight:700;letter-spacing:.04em;background:#04421D;color:#E7FB20;border:0;border-radius:4px;padding:2px 8px;cursor:pointer}' +
+      '#launch-offer .lo-code{margin:3px 0;font-family:inherit;font-size:inherit;font-weight:700;letter-spacing:.04em;background:#04421D;color:#E7FB20;border:0;border-radius:4px;padding:2px 8px;cursor:pointer}' +
       '#launch-offer a{color:#04421D;font-weight:700;text-decoration:underline;white-space:nowrap}' +
       '#launch-offer .lo-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#04421D;font-size:22px;line-height:1;cursor:pointer;padding:6px}' +
-      '#launch-offer .lo-note{display:block;font-size:13px;opacity:.85;margin-top:2px}' +
       '@media (max-width:600px){#launch-offer{font-size:14px;padding:8px 36px}}';
     document.head.appendChild(css);
     var bar = document.createElement('div');
@@ -25,10 +24,9 @@
     bar.setAttribute('role', 'region');
     bar.setAttribute('aria-label', 'Launch offer');
     bar.innerHTML =
-      '<b>Launch offer:</b> $250 off per person with code ' +
-      '<button type="button" class="lo-code" title="Copy code">' + CODE + '</button> ' +
-      'at checkout. Book by Dec 31. <a href="/#book" data-cta="launch-offer">Pick your dates</a>' +
-      '<span class="lo-note">Comes off your balance, not the $500 deposit. One code per booking.</span>' +
+      '<b>One-time Launch Offer!</b><br>$250 off per person with code<br>' +
+      '<button type="button" class="lo-code" title="Copy code">' + CODE + '</button><br>' +
+      'Book by Dec 31.' +
       '<button type="button" class="lo-x" aria-label="Close launch offer">&times;</button>';
     document.body.insertBefore(bar, document.body.firstChild);
     var codeBtn = bar.querySelector('.lo-code');
