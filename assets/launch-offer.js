@@ -4,8 +4,8 @@
 (function () {
   var END = Date.parse('2027-01-01T06:00:00Z'); // 12:00 AM Central, Jan 1 2027
   if (Date.now() >= END) return;
-  // Not on the groups or club pages (Mike, 17 Dec 2026): clubs and groups keep their own discounts.
-  if (/^\/(groups|clubs?|join|rally)(\/|\.html|$)/i.test(location.pathname)) return;
+  // Not on club or rally pages (Mike, 17 Dec 2026). Groups page shows it again (Mike, 17 Dec 2026, 9:45 AM).
+  if (/^\/(clubs?|join|rally)(\/|\.html|$)/i.test(location.pathname)) return;
   try { if (sessionStorage.getItem('pdt-launch-offer-closed') === '1') return; } catch (e) {}
   var CODE = 'ZEROZERO2';
   function mount() {
