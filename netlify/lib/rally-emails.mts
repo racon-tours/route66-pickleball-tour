@@ -54,7 +54,7 @@ ${share.html}
 <p><strong>Here&rsquo;s how it works from here</strong></p>
 <ol>
 <li>Friends sign up on your page and pick their dates. Nothing to pay until your group reaches ${GROUP_MIN} or more, and we&rsquo;ll email everyone when that happens.</li>
-<li>When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 10 days to book with a refundable deposit.</li>
+<li>When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 3 business days to book with a refundable deposit.</li>
 <li>Once ${GROUP_MIN} have booked, the group is confirmed and we book your free seat. At ${SECOND_SEAT_AT}, you earn a second free seat.</li>
 </ol>
 <p><strong>Your kit</strong></p>
@@ -76,7 +76,7 @@ ${share.text}
 
 How it works from here
 1. Friends sign up on your page and pick their dates. Nothing to pay until your group reaches ${GROUP_MIN} or more, and we'll email everyone when that happens.
-2. When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 10 days to book with a refundable deposit.
+2. When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 3 business days to book with a refundable deposit.
 3. Once ${GROUP_MIN} have booked, the group is confirmed and we book your free seat. At ${SECOND_SEAT_AT}, you earn a second free seat.
 
 Your printable flyer: ${flyerUrl(o)}
@@ -112,9 +112,9 @@ export function friendEmail(o: Organizer, j: Join, waiting: string[] = [], open:
   const list = (ds: string[]) => ds.map(depShort).join("; ");
   const lines: string[] = [];
   if (open.length) lines.push(`<strong>${esc(list(open))}: ${esc(o.first)}&rsquo;s group is already on.</strong> We&rsquo;ve emailed you the group code separately. Book with it by the date in that email.`);
-  if (waiting.length) lines.push(`<strong>${esc(list(waiting))}: the group has reached ${GROUP_MIN}.</strong> We&rsquo;re setting up the group code and will email it to you soon. Then you&rsquo;ll have 10 days to book.`);
+  if (waiting.length) lines.push(`<strong>${esc(list(waiting))}: the group has reached ${GROUP_MIN}.</strong> We&rsquo;re setting up the group code and will email it to you soon. Then you&rsquo;ll have 3 business days to book.`);
   if (shut.length) lines.push(`<strong>${esc(list(shut))}:</strong> booking with ${esc(o.first)}&rsquo;s group code has closed for ${shut.length === 1 ? "this departure" : "these departures"}. You can still book on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.`);
-  if (forming.length) lines.push(`<strong>${esc(list(forming))}: nothing to pay until ${GROUP_MIN} people pick ${forming.length === 1 ? "it" : "the same one"}.</strong> When that happens we&rsquo;ll email you ${esc(o.first)}&rsquo;s group code, and you&rsquo;ll have 10 days to book at the group price with a deposit.`);
+  if (forming.length) lines.push(`<strong>${esc(list(forming))}: nothing to pay until ${GROUP_MIN} people pick ${forming.length === 1 ? "it" : "the same one"}.</strong> When that happens we&rsquo;ll email you ${esc(o.first)}&rsquo;s group code, and you&rsquo;ll have 3 business days to book at the group price with a deposit.`);
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>Thanks for joining ${esc(o.first)}&rsquo;s rally for the Route 66 Pickleball Tour. ${esc(o.first)} can earn a free seat on the tour when people join the group. You picked:</p>
 <ul>${picks}</ul>
@@ -169,14 +169,14 @@ Your own page: ${orgPageUrl(o)}
 export function orgReachedEmail(o: Organizer, dep: string, n: number): Mail {
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>${n} people have picked ${esc(depText(dep))}. Your group has reached ${GROUP_MIN}!</p>
-<p>We&rsquo;re setting up your group code now. When it&rsquo;s ready, we&rsquo;ll email it to everyone who picked this departure, and they&rsquo;ll have 10 days to book with a refundable deposit.</p>
+<p>We&rsquo;re setting up your group code now. When it&rsquo;s ready, we&rsquo;ll email it to everyone who picked this departure, and they&rsquo;ll have 3 business days to book with a refundable deposit.</p>
 <p>Keep sharing your page: more sign-ups make it likelier that ${GROUP_MIN} book in time.</p>
 ${shareBlock(o, "Share your rally page:", "reached").html}`);
   const text = `Hi ${o.first},
 
 ${n} people have picked ${depText(dep)}. Your group has reached ${GROUP_MIN}!
 
-We're setting up your group code now. When it's ready, we'll email it to everyone who picked this departure, and they'll have 10 days to book with a refundable deposit.
+We're setting up your group code now. When it's ready, we'll email it to everyone who picked this departure, and they'll have 3 business days to book with a refundable deposit.
 
 Your rally page: ${rallyUrl(o)}
 `;

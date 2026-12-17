@@ -7,7 +7,7 @@ import { problem } from "../lib/problem.mts";
  * POST /api/rally/code — the club-kit Worker hands back the group code it made in Tour Amigo.
  *   Authorization: Bearer <LEADER_HOOK_KEY>     JSON { slug, departure, code }
  * Does what Send does on the rally admin page: the group is on, everyone who picked the departure gets the code
- * and 10 days to book, and the organizer is told. A repeat with the same code is answered { ok, already } so the
+ * and 3 business days to book, and the organizer is told. A repeat with the same code is answered { ok, already } so the
  * Worker can retry safely. Off (403) while LEADER_HOOK_KEY is unset.
  */
 const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
