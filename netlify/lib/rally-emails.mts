@@ -221,6 +221,7 @@ export function teamNewOrgEmail(o: Organizer): Mail {
 
 /** To everyone who picked the departure, when the code goes out (and to anyone who picks it while it's open). */
 export function codeEmail(o: Organizer, j: Join, dep: string, code: string, bookBy: string): Mail {
+  if (o.groups[dep]?.short) return shortCodeEmail(o, j, dep, code);
   const share = shareBlock(o, "Want more friends along? They can still sign up from your group’s rally page as long as tickets for the departure last!", "code");
   const road = otr("Before you book, see the whole tour day by day.");
   const html = layout(`<p>Hi ${esc(j.first)},</p>
@@ -259,6 +260,7 @@ ${road.text}
 
 /** To the organizer when the code goes out. */
 export function orgCodeSentEmail(o: Organizer, dep: string, sent: number, bookBy: string): Mail {
+  if (o.groups[dep]?.short) return orgShortCodeSentEmail(o, dep, sent);
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>We&rsquo;ve emailed your group code to the ${sent} ${sent === 1 ? "person" : "people"} who picked ${esc(depText(dep))}. They have until ${esc(niceDate(bookBy))} to book.</p>
 <p>A friendly nudge from you helps. When ${GROUP_MIN} have booked, the group is confirmed and we book your free seat.</p>
@@ -272,6 +274,62 @@ A friendly nudge from you helps. When ${GROUP_MIN} have booked, the group is con
 Anyone new who signs up on your rally page and picks this departure gets the code right away: ${rallyUrl(o)}
 `;
   return { to: o.email, subject: `Your group code went out for ${depText(dep).split(",")[0]}`, html, text };
+}
+
+/** Version B of the code email (Mike, 17 Dec 2026): the daily seat check found fewer than 13 seats left on the departure
+ *  before the rally reached 12. Same outcome as a rally that reached 12 ($500 off per person, this departure only),
+ *  different words: first come, first served while seats remain. No book-by date and no refund promise. */
+function shortCodeEmail(o: Organizer, j: Join, dep: string, code: string): Mail {
+  const share = shareBlock(o, "Want more friends along? They can still sign up from your group&rsquo;s rally page and get the code while seats last.", "code");
+  const road = otr("Before you book, see the whole tour day by day.");
+  const html = layout(`<p>Hi ${esc(j.first)},</p>
+<p>Seats on ${esc(depText(dep))} are going fast. Fewer than 13 are left, so ${esc(o.first)}&rsquo;s rally can&rsquo;t reach ${GROUP_MIN} before they&rsquo;re claimed.</p>
+<p>You can still join the trip. Here&rsquo;s a code that takes $500 off per person for everyone in ${esc(o.first)}&rsquo;s rally.</p>
+<p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Please keep it to yourself and don&rsquo;t post it. Anyone who books with it must sign up on ${esc(o.first)}&rsquo;s rally page first.</p>
+<p><strong>Seats are first come, first served.</strong> Enter the code when you book.</p>
+<p>${btn("Book with the group code", `${rallyUrl(o)}#book-group`, "#D40000")}</p>
+<ul>
+<li>The code works on this departure only.</li>
+<li>Your booking follows our standard <a href="${BOOKING_TERMS}">booking terms</a>.</li>
+</ul>
+${j.roommate ? `<p>You asked about a roommate. Matching starts now, and we&rsquo;ll be in touch about possible matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}${share.html}
+${road.html}`);
+  const text = `Hi ${j.first},
+
+Seats on ${depText(dep)} are going fast. Fewer than 13 are left, so ${o.first}'s rally can't reach ${GROUP_MIN} before they're claimed.
+
+You can still join the trip. Here's a code that takes $500 off per person for everyone in ${o.first}'s rally.
+
+Your group code: ${code}
+Please keep it to yourself and don't post it. Anyone who books with it must sign up on ${o.first}'s rally page first.
+
+Seats are first come, first served. Enter the code when you book: ${rallyUrl(o)}#book-group
+
+- The code works on this departure only.
+- Your booking follows our standard booking terms: ${BOOKING_TERMS}
+${j.roommate ? "\nYou asked about a roommate. Matching starts now, and we'll be in touch about possible matches. We'll check with you before we share your name with anyone.\n" : ""}
+${plain(share.text)}
+
+${road.text}
+`;
+  return { to: j.email, subject: `$500 off ${depText(dep).split(",")[0]} for ${o.first}'s rally`, html, text };
+}
+
+/** Version B of the organizer's code-sent email (see shortCodeEmail). */
+function orgShortCodeSentEmail(o: Organizer, dep: string, sent: number): Mail {
+  const html = layout(`<p>Hi ${esc(o.first)},</p>
+<p>Fewer than 13 seats are left on ${esc(depText(dep))}, so your rally can&rsquo;t reach ${GROUP_MIN} before they&rsquo;re claimed.</p>
+<p>Your rally can still go. We&rsquo;ve emailed the ${sent} ${sent === 1 ? "person" : "people"} who picked this departure a code for $500 off per person. Seats are first come, first served, so a nudge from you helps.</p>
+<p>Anyone new who signs up on <a href="${esc(rallyUrl(o))}">your rally page</a> gets the code right away.</p>`);
+  const text = `Hi ${o.first},
+
+Fewer than 13 seats are left on ${depText(dep)}, so your rally can't reach ${GROUP_MIN} before they're claimed.
+
+Your rally can still go. We've emailed the ${sent} ${sent === 1 ? "person" : "people"} who picked this departure a code for $500 off per person. Seats are first come, first served, so a nudge from you helps.
+
+Anyone new who signs up on your rally page gets the code right away: ${rallyUrl(o)}
+`;
+  return { to: o.email, subject: `Your rally's $500 code went out for ${depText(dep).split(",")[0]}`, html, text };
 }
 
 /** To the organizer when the team marks the group confirmed. */

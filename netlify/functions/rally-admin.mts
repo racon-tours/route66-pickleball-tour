@@ -1,10 +1,11 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
-  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode, niceDate,
+  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode, niceDate, isLive,
 } from "../lib/rally.mts";
 import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
+import { fetchSeats, seatCheck } from "../lib/rally-seats.mts";
 
 /**
  * route66pickleballtour.com/rally-admin — the team's view of every rally, and where group codes are sent.
@@ -16,6 +17,7 @@ import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } 
  *   GET  /rally-admin/in?t=…    a button that signs in (a button, so mail scanners that open links can't use it up)
  *   POST /rally-admin/in        sign in
  *   POST /rally-admin/act       confirm | close | hide_msg | show_msg | delete
+ *   POST /rally-admin/seats     the daily seat check by hand: report only on the live site, acts on a test copy
  * Group codes are never typed here: each rally's code is made on the Group Organizers sheet when the rally starts,
  * and the club-kit Worker sends it in (POST /api/rally/code) when a departure reaches 12.
  *   GET  /rally-admin/out       sign out
@@ -83,6 +85,21 @@ export default async (req: Request, ctx: Context) => {
   const me = await session(req, ctx);
   if (!me) return htmlResponse(adminSignInPage(false), 200, { "X-Robots-Tag": "noindex" });
   const csrf = await csrfFor(me.sid);
+
+  if (path === "/rally-admin/seats" && req.method === "POST") {
+    const f = await req.formData().catch(() => null);
+    if (String(f?.get("csrf") ?? "") !== csrf) return redirect("/rally-admin?m=" + encodeURIComponent("That form had expired. Please try again."));
+    let seats: Record<string, number> | null;
+    if (isLive()) seats = await fetchSeats();
+    else {
+      seats = {};
+      for (const [, k, v] of String(f?.get("seats") ?? "").slice(0, 400).matchAll(/([A-Za-z0-9]+)\s*=\s*(\d{1,4})/g)) { const d = depCode(k); if (d) seats[d] = Number(v); }
+    }
+    if (!seats) return redirect("/rally-admin?m=" + encodeURIComponent("Couldn't read seats from WeTravel just now. A problem alert went to the team."));
+    const lines = await seatCheck(ctx, seats, !isLive());
+    const m = lines.length ? lines.join(" | ") : `No rally is short of seats${isLive() ? ` (${Object.keys(seats).length} departures checked)` : ""}.`;
+    return redirect("/rally-admin?m=" + encodeURIComponent(m.slice(0, 1500)));
+  }
 
   if (path === "/rally-admin/act" && req.method === "POST") {
     const f = await req.formData().catch(() => null);

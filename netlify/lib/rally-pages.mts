@@ -186,7 +186,7 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
     : `<p class="gnote">In the list below, choose <strong>${when}</strong>.</p><div class="ta-widget" id="ta-${dep}"></div><p class="gnote">List not showing? <a href="/#book">Book on our booking page</a> and choose the same date.</p>`;
   return `<div class="bookgrp"${i === 0 ? ' id="book-group"' : ""}>
     <h2>${g.status === "confirmed" ? "Confirmed" : "Booking is open"}: ${esc(depShort(dep))}</h2>
-    <p class="when">${esc(depText(dep))}. Book by ${esc(niceDate(g.book_by!))}.</p>
+    <p class="when">${esc(depText(dep))}. ${g.short ? "Seats are first come, first served." : `Book by ${esc(niceDate(g.book_by!))}.`}</p>
     <ol><li><strong>Get the group code.</strong> Sign up below and tick this departure, and we&rsquo;ll email you ${esc(o.first)}&rsquo;s code right away. Already have it? Skip this step.</li>
     <li><strong>Book with the code</strong> to get the group price, and pay your deposit.</li></ol>
     ${widget}
@@ -230,7 +230,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     : `<style>.pill.rally{display:none}</style>`;
   const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d])).sort();
   const openNote = openDeps.length
-    ? `<p class="opengrp">${openDeps.map((d) => `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`).join(" ")} <a href="#book-group">How to book</a></p>` : "";
+    ? `<p class="opengrp">${openDeps.map((d) => (o.groups[d].short ? `${esc(depShort(d))}: $500 off with the group code while seats last.` : `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`)).join(" ")} <a href="#book-group">How to book</a></p>` : "";
   const body = `<header class="sub-hero">
   <div class="wrap hero-grid">
   <div class="hero-main">
@@ -365,7 +365,7 @@ export function organizerPage(o: Organizer, t: Record<string, number>) {
     .sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0))
     .map((d) => {
       const n = t[d.code] ?? 0, g = groupOf(o, d.code);
-      const extra = g.status === "on" && g.book_by ? `<br><small>Book by ${esc(niceDate(g.book_by))}</small>` : "";
+      const extra = g.status === "on" && g.short ? "<br><small>$500 code out, seats first come, first served</small>" : g.status === "on" && g.book_by ? `<br><small>Book by ${esc(niceDate(g.book_by))}</small>` : "";
       return `<tr><td>${esc(depText(d.code))}</td><td><strong>${esc(countText(n))}</strong><div class="bar"><i style="width:${Math.min(100, Math.round((n / GROUP_MIN) * 100))}%"></i></div></td><td>${esc(STATUS_TEXT[g.status] ?? g.status)}${extra}</td></tr>`;
     }).join("");
   const body = `<header class="sub-hero"><div class="wrap">
@@ -511,6 +511,16 @@ ${sent ? `<p class="lede">If that email is on the team list, a sign-in link is o
 
 export interface AdminRow { o: Organizer; joins: Join[]; t: Record<string, number> }
 
+/** Daily seat check, run by hand (Mike, 17 Dec 2026). On the live site it only reports, with WeTravel's real seats.
+ *  On a test copy you type the seats, and it acts for real there (its emails land in the test outbox). */
+function seatCheckForm(csrf: string): string {
+  const test = !isLive();
+  return `<article style="background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0">
+<h3 style="margin:0 0 .4rem">Seat check</h3>
+<p style="margin:0 0 .5rem;font-size:.95rem">Every morning, a rally still short of ${GROUP_MIN} whose departure is down to fewer than 13 seats gets its $500 code anyway, in the &ldquo;didn&rsquo;t reach ${GROUP_MIN}&rdquo; wording. ${test ? "This is a test copy: type seats left (for example R662703=10) and the check acts here, with every email going to the test outbox." : "Here it only shows what it would do today. Nothing changes and nobody is emailed."}</p>
+<form method="POST" action="/rally-admin/seats"><input type="hidden" name="csrf" value="${csrf}">${test ? `<label>Seats left <input name="seats" placeholder="R662703=10, R662705=4" style="width:18rem"></label> ` : ""}<button class="btn" type="submit">${test ? "Run the seat check here" : "Show what it would do"}</button></form></article>`;
+}
+
 export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<string, number>, flash = "", who = "") {
   const blocks = rows.map(({ o, joins, t }) => {
     const deps = DEPARTURES.filter((d) => (t[d.code] ?? 0) > 0 || o.groups[d.code]).sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0));
@@ -522,7 +532,8 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
         act = `Waiting for the group code${g.reached_at ? ` since ${esc(niceDate(g.reached_at))}` : ""}. It goes out on its own, usually within 10 minutes. If it hasn't after an hour, see column E of the Group Organizers tab in the R66-2027 Guests sheet.`;
       } else if (g.status === "on") {
         const seats = seatsUsed[d.code] ?? 0;
-        act = `<p style="margin:0 0 .4rem">Code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Book by ${g.book_by ? esc(niceDate(g.book_by)) : "?"}.</p>
+        act = g.short ? `<p style="margin:0 0 .4rem">$500 code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""} by the seat check (${g.short_seats ?? "?"} seats were left, so the rally couldn't reach ${GROUP_MIN}). Books while seats remain, until the departure.</p>` : `<p style="margin:0 0 .4rem">Code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Book by ${g.book_by ? esc(niceDate(g.book_by)) : "?"}.</p>`;
+        act += `
 <form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="confirm">
 <label>Deposits <input name="deposits" type="number" min="0" max="99" value="${g.deposits ?? ""}" style="width:5rem"></label>
 <label>Free seats to award <select name="seats">${[0, 1, 2].map((k) => `<option value="${k}"${k === (seats >= 2 ? 0 : 1) ? " selected" : ""}>${k}</option>`).join("")}</select></label>
@@ -558,7 +569,7 @@ ${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" :
 ${flash ? `<p class="lede" style="background:#E7FB20;color:#04421D;padding:.5rem .9rem;border-radius:10px;display:inline-block">${esc(flash)}</p>` : ""}
 <p style="font-size:.9rem">Signed in as ${esc(who)}. <a style="color:#fff" href="/rally-admin/out">Sign out</a></p>
 </div></header>
-<section class="guide"><div class="wrap">${blocks || "<p>No organizers yet.</p>"}</div></section>`;
+<section class="guide"><div class="wrap">${seatCheckForm(csrf)}${blocks || "<p>No organizers yet.</p>"}</div></section>`;
   return page("Rally admin", "Rally admin", body, { analytics: false });
 }
 

@@ -1,4 +1,4 @@
-import { type Organizer, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, send, sendBatch, sha256Hex } from "./rally.mts";
+import { type Organizer, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, depStartIso, send, sendBatch, sha256Hex } from "./rally.mts";
 import { codeEmail, orgCodeSentEmail } from "./rally-emails.mts";
 import { problem } from "./problem.mts";
 
@@ -70,7 +70,9 @@ export async function hookKeyOk(req: Request): Promise<boolean> {
 export async function sendGroupCode(ctx: any, o: Organizer, dep: string, code: string): Promise<{ sent: number; total: number }> {
   const grp = groupOf(o, dep);
   const now = new Date();
-  o.groups[dep] = { ...grp, status: "on", code, on_at: now.toISOString(), book_by: bookByFrom(now), reached_at: grp.reached_at ?? now.toISOString() };
+  // A short group (the seat check found fewer than 13 seats left) books while seats remain: until the day before departure.
+  const bookBy = grp.short && depStartIso(dep) ? `${depStartIso(dep)}T05:00:00.000Z` : bookByFrom(now);
+  o.groups[dep] = { ...grp, status: "on", code, on_at: now.toISOString(), book_by: bookBy, reached_at: grp.reached_at ?? now.toISOString() };
   await putOrg(ctx, o);
   const g2 = o.groups[dep];
   const joins = (await listJoins(ctx, o.token)).filter((j) => j.departures.includes(dep) && !j.code_sent?.[dep]);

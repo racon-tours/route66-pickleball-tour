@@ -71,6 +71,11 @@ export interface GroupState {
   confirmed_at?: string;
   closed_at?: string;
   guests_told_confirmed?: number; // how many guests were emailed that the group is confirmed
+  /** Set by the daily seat check (Mike, 17 Dec 2026): fewer than 13 seats were left on this departure before the rally
+   *  reached 12, so the rally gets its $500 code anyway, first come first served on the seats left. Its emails use the
+   *  "didn't reach 12" wording, and it books until the departure, not for 10 days. */
+  short?: boolean;
+  short_seats?: number;  // seats WeTravel showed left when the check ran
 }
 
 export interface Organizer {
@@ -286,6 +291,15 @@ export function depShort(code: string): string {
   if (!d) return code;
   const [sm] = d.start.split(" "), [em, ed] = d.end.split(" ");
   return `${sm === em ? `${d.start}–${ed}` : `${d.start}–${d.end}`}, 2027`;
+}
+
+/** "2027-03-14" for a departure's first day (all departures are in 2027). */
+export function depStartIso(code: string): string {
+  const d = DEP[code];
+  if (!d) return "";
+  const [mon, day] = d.start.split(" ");
+  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(mon) + 1;
+  return m ? `2027-${String(m).padStart(2, "0")}-${String(Number(day)).padStart(2, "0")}` : "";
 }
 
 /** End of the 10th calendar day after `from`, in Central time, as an ISO instant. */
