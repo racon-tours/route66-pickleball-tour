@@ -315,6 +315,13 @@ ${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(B
   </div>
   </div>
 </section>
+<section class="faq" id="faq">
+  <div class="wrap">
+    <span class="script">Before you tick a box</span>
+    <h2>Rally FAQ</h2>
+<div class="faq-group"><details><summary>Does ticking a date commit me to anything?</summary><p>No. It isn't a booking, and it costs nothing. It only tells us which departures you could make.</p></details><details><summary>Can I tick more than one date?</summary><p>Yes, tick every one that works. The group travels together on one departure: the first date to reach 12.</p></details><details><summary>What happens when a date reaches 12?</summary><p>Everyone who picked it gets the group code by email and has 10 days to book at the group price with a deposit. Your deposit stays refundable while the group fills. Once 12 guests have booked and paid deposits, the group is confirmed and deposits become non-refundable.</p></details><details><summary>What if the group doesn't reach 12?</summary><p>Anyone who booked has 3 days to tell us whether to keep their booking. If you don't reply, you get a full refund.</p></details><details><summary>Can I use another code with the group code?</summary><p>No. The group price doesn't combine with any promo code, club code or other offer. One code per booking.</p></details><details><summary>I'm coming on my own. Can I share a room?</summary><p>A solo traveler has a private room and pays the single supplement, unless they choose to share. Tick the roommate box when you sign up and, once the group is on, we can introduce you to other solo travelers on your departure who asked too. We don't screen or vouch for anyone. The details are in section 5.2 of our <a href="https://pickle.tours/booking-terms#s5-2">booking terms</a>.</p></details><details><summary>I already signed up. How do I change my dates?</summary><p>Sign up again with the same email and tick your new dates. We'll update them.</p></details></div>
+  </div>
+</section>
 ${OTR_SECTION}`;
   const tail = `<script>
 (function(){
