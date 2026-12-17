@@ -71,7 +71,7 @@ export async function sendGroupCode(ctx: any, o: Organizer, dep: string, code: s
   const grp = groupOf(o, dep);
   const now = new Date();
   // A short group (the seat check found fewer than 13 seats left) books while seats remain: until the day before departure.
-  const bookBy = grp.short && depStartIso(dep) ? `${depStartIso(dep)}T05:00:00.000Z` : bookByFrom(now);
+  const bookBy = grp.short && depStartIso(dep) ? `${depStartIso(dep)}T05:00:00.000Z` : bookByFrom(now, o.terms_accepted_at ?? o.created_at);
   o.groups[dep] = { ...grp, status: "on", code, on_at: now.toISOString(), book_by: bookBy, reached_at: grp.reached_at ?? now.toISOString() };
   await putOrg(ctx, o);
   const g2 = o.groups[dep];

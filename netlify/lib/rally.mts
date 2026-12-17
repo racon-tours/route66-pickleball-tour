@@ -22,7 +22,11 @@ import { problem } from "./problem.mts";
 
 export const SITE = "https://route66pickleballtour.com";
 export const GROUP_MIN = 12;          // guests on one departure for a group to be on, and deposits to confirm it
-export const BOOK_BUSINESS_DAYS = 3;  // business days to book once the code goes out (Mike, 17 Dec 2026: was 10 calendar days)
+export const BOOK_BUSINESS_DAYS = 3;
+/** Organizers who accepted the Group Organizer Terms before the 17 Dec 2026 version keep the old 10 calendar days
+ *  (terms 11.1 and 3.3, Mike approved the change 17 Dec 2026). */
+export const OLD_TERMS_BEFORE = "2026-12-17T18:00:00.000Z";
+export const OLD_BOOK_DAYS = 10;  // business days to book once the code goes out (Mike, 17 Dec 2026: was 10 calendar days)
 /** US federal holidays (observed dates) that don't count as business days for the booking window. */
 export const HOLIDAYS = new Set([
   "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-05-31", "2027-06-18", "2027-07-05",
@@ -309,7 +313,8 @@ export function depStartIso(code: string): string {
 
 /** End (23:59 Central) of the 3rd business day after `from`: weekdays only, US federal holidays skipped. A code
  *  sent on a Monday books through Thursday; one sent on Friday or the weekend books through Wednesday. */
-export function bookByFrom(from: Date): string {
+export function bookByFrom(from: Date, termsAcceptedAt?: string): string {
+  if (termsAcceptedAt && termsAcceptedAt < OLD_TERMS_BEFORE) return endOfCentralDay(new Date(from.getTime() + OLD_BOOK_DAYS * 86400000));
   const ymdOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
   // Walk calendar days from the Central date of `from`, at noon UTC so a day step never skips or repeats a date.
   let day = new Date(`${ymdOf(from)}T12:00:00Z`);
@@ -320,7 +325,11 @@ export function bookByFrom(from: Date): string {
     const dow = day.getUTCDay();
     if (dow !== 0 && dow !== 6 && !HOLIDAYS.has(ymd)) left--;
   }
-  const ymd = day.toISOString().slice(0, 10);
+  return endOfCentralDay(day);
+}
+/** 23:59 Central on the Central date of `d`. */
+function endOfCentralDay(d0: Date): string {
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d0);
   // 23:59 Central: try both offsets (CDT -5, CST -6) and keep the one that lands on that date.
   for (const off of ["-05:00", "-06:00"]) {
     const d = new Date(`${ymd}T23:59:00${off}`);
