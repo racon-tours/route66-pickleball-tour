@@ -231,7 +231,7 @@ export function codeEmail(o: Organizer, j: Join, dep: string, code: string, book
 <ul>
 <li>${esc(o.first)} can earn a free seat on the tour when people join the group.</li>
 <li>Your deposit stays refundable while the group fills.</li>
-<li>If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.</li>
+<li>If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits by then, we&rsquo;ll email you, and you&rsquo;ll have 3 days to tell us whether you want to keep your booking. If we don&rsquo;t hear from you, we refund your deposit in full.</li>
 <li>Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our <a href="${BOOKING_TERMS}">booking terms</a>.</li>
 </ul>
 ${j.roommate ? `<p>You asked about a roommate. Matching starts now, and we&rsquo;ll be in touch about possible matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}${share.html}
@@ -247,7 +247,7 @@ Book by ${niceDate(bookBy)}. Enter the code when you book to get the group price
 
 - ${o.first} can earn a free seat on the tour when people join the group.
 - Your deposit stays refundable while the group fills.
-- If the group doesn't reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.
+- If the group doesn't reach ${GROUP_MIN} guest deposits by then, we'll email you, and you'll have 3 days to tell us whether you want to keep your booking. If we don't hear from you, we refund your deposit in full.
 - Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our booking terms: ${BOOKING_TERMS}
 ${j.roommate ? "\nYou asked about a roommate. Matching starts now, and we'll be in touch about possible matches. We'll check with you before we share your name with anyone.\n" : ""}
 ${plain(share.text)}
@@ -317,17 +317,17 @@ See you on Route 66!
 }
 
 /** To everyone who got the code, when the team closes the group because it didn't reach 12 deposits in time. */
-export function guestClosedEmail(o: Organizer, j: Join, dep: string): Mail {
+export function guestClosedEmail(o: Organizer, j: Join, dep: string, keepBy: string): Mail {
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>${esc(o.first)}&rsquo;s group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits in time, so the group won&rsquo;t go ahead on that date.</p>
-<p><strong>If you paid a deposit with the group code,</strong> we&rsquo;ll refund it in full and email you when it&rsquo;s done. You don&rsquo;t need to do anything.</p>
+<p><strong>If you paid a deposit with the group code,</strong> you can still go on this departure at the price you booked. Just reply to this email by ${esc(niceDate(keepBy))} to tell us you want to keep your booking. If we don&rsquo;t hear from you by then, we&rsquo;ll cancel your booking, refund everything you&rsquo;ve paid in full, and email you when it&rsquo;s done. Section 6.7 of our <a href="${BOOKING_TERMS}">booking terms</a> explains this.</p>
 <p>Your other dates on ${esc(o.first)}&rsquo;s <a href="${esc(rallyUrl(o))}">rally page</a> still count, and you&rsquo;re welcome to book any departure on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.</p>
 <p>Questions? Just reply, or call or text ${PHONE}.</p>`);
   const text = `Hi ${j.first},
 
 ${o.first}'s group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits in time, so the group won't go ahead on that date.
 
-If you paid a deposit with the group code, we'll refund it in full and email you when it's done. You don't need to do anything.
+If you paid a deposit with the group code, you can still go on this departure at the price you booked. Just reply to this email by ${niceDate(keepBy)} to tell us you want to keep your booking. If we don't hear from you by then, we'll cancel your booking, refund everything you've paid in full, and email you when it's done. Section 6.7 of our booking terms explains this: ${BOOKING_TERMS}
 
 Your other dates on ${o.first}'s rally page still count (${rallyUrl(o)}), and you're welcome to book any departure on your own at ${SITE}/#book
 
@@ -339,11 +339,11 @@ Questions? Just reply, or call or text ${PHONE}.
 /** To the organizer when the team closes a departure's group without confirming it. */
 export function orgClosedEmail(o: Organizer, dep: string, told: number): Mail {
   const html = layout(`<p>Hi ${esc(o.first)},</p>
-<p>Your group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits by the booking deadline, so it won&rsquo;t go ahead on that date. We&rsquo;ve let the ${told} ${told === 1 ? "person" : "people"} who got your code know, and anyone who paid a deposit with it gets a full refund.</p>
+<p>Your group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits by the booking deadline, so it won&rsquo;t go ahead on that date. We&rsquo;ve let the ${told} ${told === 1 ? "person" : "people"} who got your code know. Anyone who paid a deposit with it has 3 days to tell us whether they want to keep their booking, and anyone who doesn&rsquo;t reply gets a full refund.</p>
 <p>Your rally page stays up, and your friends&rsquo; other dates still count. Questions? Just reply, or call or text ${PHONE}.</p>`);
   const text = `Hi ${o.first},
 
-Your group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits by the booking deadline, so it won't go ahead on that date. We've let the ${told} ${told === 1 ? "person" : "people"} who got your code know, and anyone who paid a deposit with it gets a full refund.
+Your group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits by the booking deadline, so it won't go ahead on that date. We've let the ${told} ${told === 1 ? "person" : "people"} who got your code know. Anyone who paid a deposit with it has 3 days to tell us whether they want to keep their booking, and anyone who doesn't reply gets a full refund.
 
 Your rally page stays up, and your friends' other dates still count: ${rallyUrl(o)}
 Questions? Just reply, or call or text ${PHONE}.

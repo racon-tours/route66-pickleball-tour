@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
-  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode,
+  send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode, niceDate,
 } from "../lib/rally.mts";
 import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
@@ -133,9 +133,11 @@ export default async (req: Request, ctx: Context) => {
       await putOrg(ctx, o);
       if (g("notify", 5) === "yes") {
         const told = (await listJoins(ctx, o.token)).filter((j) => j.code_sent?.[dep]);
-        const n = await sendBatch(ctx, told.map((j) => guestClosedEmail(o, j, dep)));
+        // Booking Terms 6.7 (v1.5, Mike 16 Dec 2026): guests who paid a deposit get 3 days to say they're staying.
+        const keepBy = new Date(Date.now() + 3 * 864e5).toISOString();
+        const n = await sendBatch(ctx, told.map((j) => guestClosedEmail(o, j, dep, keepBy)));
         await send(ctx, orgClosedEmail(o, dep, n));
-        flash = `${o.first}'s group for ${dep} is closed. ${o.first} and ${n} guest${n === 1 ? "" : "s"} were emailed. Refund any deposits paid with the code by hand.`;
+        flash = `${o.first}'s group for ${dep} is closed. ${o.first} and ${n} guest${n === 1 ? "" : "s"} were emailed. Guests who paid a deposit have until ${niceDate(keepBy)} to reply that they're staying. After that, refund the others by hand and release their seats in WeTravel.`;
       } else flash = `${o.first}'s group for ${dep} is closed. No email was sent.`;
     }
     return redirect("/rally-admin?m=" + encodeURIComponent(flash || "Nothing changed."));

@@ -269,7 +269,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
       <li><strong>You have 10 days to book.</strong> Everyone who picked that departure gets the group code by email. Book with the code to get the group price, and pay your deposit. Your deposit stays refundable while the group fills.</li>
       <li><strong>At ${GROUP_MIN} deposits, you&rsquo;re going.</strong> Once ${GROUP_MIN} guests have booked, the group is confirmed and deposits become non-refundable under our <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
     </ol>
-    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits within the 10 days, all deposits are refunded.</p>
+    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits within the 10 days, anyone who booked has 3 days to tell us whether to keep their booking. Anyone who doesn&rsquo;t reply gets a full refund.</p>
     <h2>What the tour is.</h2>
     <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
