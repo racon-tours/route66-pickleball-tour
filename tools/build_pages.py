@@ -254,6 +254,7 @@ def page(path, title, desc, body, jsonld, fonts=""):
 {CLUB_JS}
 {WIDGET_JS if ('data-pdt-webinar' in body and 'webinars/widget.js' not in body) else ""}
 <script src="https://pickle.tours/attrib.js" defer></script>
+<script src="/assets/launch-offer.js" defer></script>
 </body>
 </html>
 """
