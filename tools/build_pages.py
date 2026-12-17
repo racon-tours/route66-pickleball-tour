@@ -342,7 +342,8 @@ def city_page(c, i):
         more += (f'<figure class="g-photo"><img src="/assets/cities/guide/{c["slug"]}-hotel-{n}.webp" alt="{e(ph["alt"])}" '
                  f'width="1200" height="900" loading="lazy" decoding="async"><figcaption>{e(ph["credit"])}</figcaption></figure>')
         n += 1
-    gallery = (f'<div class="hotel-gallery"><h2>Inside your hotel{"s" if len(c["hotels"]) > 1 else ""}</h2>'
+    credits = {GUIDE_PHOTOS[f"{c['slug']}-hotel-{k}"]["credit"] for k in range(2, n)}
+    gallery = (f'<div class="hotel-gallery"><h2>Inside your hotel{"s" if len(credits) > 1 else ""}</h2>'
                f'<div class="photos">{more}</div></div>') if more else ""
     prev_c = D.CITIES[i - 1] if i > 0 else None
     next_c = D.CITIES[i + 1] if i + 1 < len(D.CITIES) else None
