@@ -120,27 +120,47 @@
   "link": null
  },
  "chicago-hotel-2": {
-  "alt": "A king guestroom with a lake view at the Chicago Athletic Association",
+  "alt": "The marble grand staircase off the lobby of the Chicago Athletic Association",
   "credit": "Photo courtesy of Chicago Athletic Association",
   "link": null
  },
  "chicago-hotel-3": {
+  "alt": "A king guestroom with a lake view at the Chicago Athletic Association",
+  "credit": "Photo courtesy of Chicago Athletic Association",
+  "link": null
+ },
+ "chicago-hotel-4": {
   "alt": "The living room of a suite at the Chicago Athletic Association",
   "credit": "Photo courtesy of Chicago Athletic Association",
   "link": null
  },
- "st-louis-hotel-2": {
-  "alt": "The Chase Club bar at the Chase Park Plaza",
-  "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
+ "chicago-hotel-5": {
+  "alt": "Green velvet booths in the bar at the Chicago Athletic Association",
+  "credit": "Photo courtesy of Chicago Athletic Association",
   "link": null
  },
- "st-louis-hotel-3": {
+ "st-louis-hotel-2": {
   "alt": "The lobby of the Chase Park Plaza",
   "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
   "link": null
  },
- "st-louis-hotel-4": {
+ "st-louis-hotel-3": {
   "alt": "A king guestroom at the Chase Park Plaza",
+  "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
+  "link": null
+ },
+ "st-louis-hotel-4": {
+  "alt": "The courtyard patio and pool beneath the Chase Park Plaza tower",
+  "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
+  "link": null
+ },
+ "st-louis-hotel-5": {
+  "alt": "The Chase Club bar at the Chase Park Plaza",
+  "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
+  "link": null
+ },
+ "st-louis-hotel-6": {
+  "alt": "The bar at The Preston in the Chase Park Plaza",
   "credit": "Photo courtesy of Royal Sonesta Chase Park Plaza",
   "link": null
  },
@@ -151,6 +171,11 @@
  },
  "grand-lake-hotel-3": {
   "alt": "A boat crossing Grand Lake at sunset near Shangri-La Resort",
+  "credit": "Photo courtesy of Shangri-La Resort",
+  "link": null
+ },
+ "grand-lake-hotel-4": {
+  "alt": "Billiards and shuffleboard in the game room at Shangri-La Resort",
   "credit": "Photo courtesy of Shangri-La Resort",
   "link": null
  },
@@ -165,6 +190,11 @@
   "link": null
  },
  "amarillo-hotel-4": {
+  "alt": "The library lounge at The Barfield",
+  "credit": "Photo courtesy of The Barfield",
+  "link": null
+ },
+ "amarillo-hotel-5": {
   "alt": "The Paramount Recreation Club bar at The Barfield",
   "credit": "Photo courtesy of The Barfield",
   "link": null
@@ -175,11 +205,16 @@
   "link": null
  },
  "flagstaff-hotel-3": {
-  "alt": "The restaurant at Little America Flagstaff, with windows onto the pines",
+  "alt": "A king room with a balcony onto the pines at Little America Flagstaff",
   "credit": "Photo courtesy of Little America Flagstaff",
   "link": null
  },
  "flagstaff-hotel-4": {
+  "alt": "The restaurant at Little America Flagstaff, with windows onto the pines",
+  "credit": "Photo courtesy of Little America Flagstaff",
+  "link": null
+ },
+ "flagstaff-hotel-5": {
   "alt": "The garden patio at Little America Flagstaff",
   "credit": "Photo courtesy of Little America Flagstaff",
   "link": null
@@ -190,6 +225,11 @@
   "link": null
  },
  "la-quinta-hotel-3": {
+  "alt": "The lounge at Morgan's in the Desert, La Quinta Resort & Club",
+  "credit": "Photo courtesy of La Quinta Resort & Club",
+  "link": null
+ },
+ "la-quinta-hotel-4": {
   "alt": "Players meeting at the net on the La Quinta Resort & Club courts",
   "credit": "Photo courtesy of La Quinta Resort & Club",
   "link": null
@@ -200,11 +240,21 @@
   "link": null
  },
  "santa-monica-hotel-3": {
-  "alt": "The pool and cabanas at The Eden",
+  "alt": "An ocean-view room at The Eden",
   "credit": "Photo courtesy of The Eden",
   "link": null
  },
  "santa-monica-hotel-4": {
+  "alt": "The pool and cabanas at The Eden",
+  "credit": "Photo courtesy of The Eden",
+  "link": null
+ },
+ "santa-monica-hotel-5": {
+  "alt": "The sunny lounge and café at The Eden",
+  "credit": "Photo courtesy of The Eden",
+  "link": null
+ },
+ "santa-monica-hotel-6": {
   "alt": "The view up Ocean Avenue toward the mountains from The Eden",
   "credit": "Photo courtesy of The Eden",
   "link": null
