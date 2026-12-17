@@ -13,7 +13,7 @@
     var css = document.createElement('style');
     css.textContent =
       '#launch-offer{background:#E7FB20;color:#04421D;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:16px;line-height:1.35;text-align:center;padding:10px 44px;position:-webkit-sticky;position:sticky;top:0;z-index:1000;box-shadow:0 2px 6px rgba(0,0,0,.15)}' +
-      '.gblock{top:calc(var(--lo-h,0px) + 24px)!important}.host-photo{top:calc(var(--lo-h,0px) + 24px)!important}' +
+      '.gblock{top:calc(var(--lo-h,0px) + 24px)!important}.host-photo{top:calc(var(--lo-h,72px) + 24px)!important}' +
       '#launch-offer b{font-weight:700}' +
       '#launch-offer .lo-code{margin:3px 0;font-family:inherit;font-size:inherit;font-weight:700;letter-spacing:.04em;background:#04421D;color:#E7FB20;border:0;border-radius:4px;padding:2px 8px;cursor:pointer}' +
       '#launch-offer a{color:#04421D;font-weight:700;text-decoration:underline;white-space:nowrap}' +
