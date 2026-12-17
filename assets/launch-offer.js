@@ -12,7 +12,7 @@
     if (document.getElementById('launch-offer')) return;
     var css = document.createElement('style');
     css.textContent =
-      '#launch-offer{background:#E7FB20;color:#04421D;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:16px;line-height:1.35;text-align:center;padding:10px 44px;position:relative;z-index:50}' +
+      '#launch-offer{background:#E7FB20;color:#04421D;font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;font-size:16px;line-height:1.35;text-align:center;padding:10px 44px;position:-webkit-sticky;position:sticky;top:0;z-index:1000;box-shadow:0 2px 6px rgba(0,0,0,.15)}' +
       '#launch-offer b{font-weight:700}' +
       '#launch-offer .lo-code{margin:3px 0;font-family:inherit;font-size:inherit;font-weight:700;letter-spacing:.04em;background:#04421D;color:#E7FB20;border:0;border-radius:4px;padding:2px 8px;cursor:pointer}' +
       '#launch-offer a{color:#04421D;font-weight:700;text-decoration:underline;white-space:nowrap}' +
@@ -29,6 +29,12 @@
       'Book by Dec 31.' +
       '<button type="button" class="lo-x" aria-label="Close launch offer">&times;</button>';
     document.body.insertBefore(bar, document.body.firstChild);
+    // Sticky (Mike, 17 Dec 2026): keep in-page jumps (#book, #faq) from landing under the banner.
+    var root = document.documentElement;
+    function pad() { if (bar.isConnected) root.style.scrollPaddingTop = bar.offsetHeight + 'px'; }
+    pad();
+    window.addEventListener('resize', pad);
+    window.addEventListener('load', pad);
     var codeBtn = bar.querySelector('.lo-code');
     codeBtn.addEventListener('click', function () {
       try {
@@ -40,6 +46,7 @@
     });
     bar.querySelector('.lo-x').addEventListener('click', function () {
       bar.remove();
+      root.style.scrollPaddingTop = '';
       try { sessionStorage.setItem('pdt-launch-offer-closed', '1'); } catch (e) {}
     });
   }
