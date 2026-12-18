@@ -1,11 +1,11 @@
 import type { Context, Config } from "@netlify/functions";
 import { useBase,
   Organizer, store, putOrg, getOrg, randomToken, slugSuffix, emailKey, validEmail, cleanMessage, firstName, depCode, isDep,
-  turnstileOk, clientIp, send, NOTIFY_TO, rallyUrl, hasLink,
+  turnstileOk, clientIp, send, NOTIFY_TO, rallyUrl, hasLink, isRateRally,
 } from "../lib/rally.mts";
 import { kitEmail, kitAgainEmail, teamNewOrgEmail } from "../lib/rally-emails.mts";
 import { messagePage } from "../lib/rally-pages.mts";
-import { registerRally } from "../lib/rally-code.mts";
+import { registerRally, lockRateDeparture } from "../lib/rally-code.mts";
 import { trap, ok } from "../lib/problem.mts";
 
 /**
@@ -42,6 +42,11 @@ export default async (req: Request, ctx: Context) => {
   }
   // Several dates may be ticked (Mike, 15 Dec 2026); a single "departure" from an older copy of the form still counts.
   const deps = [...new Set([...form.getAll("departures"), form.get("departure")].map((x) => depCode(String(x ?? "").slice(0, 10))).filter(isDep))].sort();
+  // Someone who has already booked can start a rally on their own departure (Mike, 18 Dec 2026: "we can onboard new
+  // bookings to start a rally also"); the rally then travels on that one date.
+  if (s("booked", 20) === "Yes" && deps.length !== 1) {
+    return reply(req, { ok: false, error: "Since you've already booked, please tick just the departure you booked. Your rally travels on that date." }, 400);
+  }
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) {
     return reply(req, { ok: false, error: "The spam check didn't pass. Please try again." }, 400);
   }
@@ -79,7 +84,10 @@ export default async (req: Request, ctx: Context) => {
   await st.set(`orgmail/${ek}`, o.token);
 
   await registerRally(o); // the organizer's row and group code on the Group Organizers sheet
+  // A rate rally with one date travels on it from the start, so everyone can go ahead and book: the organizer gets
+  // their own code now (none if they've already booked), and every friend gets one when they sign up.
   const sent = await send(ctx, kitEmail(o));
+  if (isRateRally(o) && deps.length === 1) await lockRateDeparture(ctx, o, deps[0], "");
   await send(ctx, { ...teamNewOrgEmail(o), to: NOTIFY_TO() });
   return reply(req, { ok: true, url: rallyUrl(o), emailed: sent });
 };

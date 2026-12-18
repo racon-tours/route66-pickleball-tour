@@ -11,17 +11,20 @@
  * /rally-admin) the group is confirmed and the organizer earns a free seat (a second at 24). The daily seat check
  * (rally-seats.mts) gives a short rally its $500 code anyway.
  *
- * Rate rallies (started on or after RATE_TERMS_FROM; Mike, 17 Dec 2026). No minimum, no booking window, no free seats,
- * no clawback, no seat check. The group discount is RATE_STEP per person for creating the rally plus RATE_STEP per
- * person for each guest who has booked with the rally's code and paid a deposit, up to RATE_CAP (groupRate). The
- * rally's departure is the first date anyone on the page asks to book ("Book this date" on the rally page, handled by
- * /api/rally/join with a `book` field): that locks the rally to the date and asks for a RATE_STEP code (automatically
- * only when RALLY_RATE_CODES=on, otherwise the team makes it in WeTravel and sends it from /rally-admin). The code
- * takes RATE_STEP off per person at checkout and is emailed to everyone who picked the date, who can book until the
- * departure. The rest of the discount comes off each booking's balance on the balance date, 75 days before departure,
- * once the count is final; after that the code is raised to the final rate for later bookings, which don't change it.
- * The team does the balance-date steps by hand in WeTravel; /rally-admin says what to do. A rally with no deposits
- * can be released from /rally-admin so it can pick again.
+ * Rate rallies (started on or after RATE_TERMS_FROM; Mike, 17-18 Dec 2026). No minimum, no booking window, no free
+ * seats, no clawback, no seat check. The group discount is RATE_STEP per person for creating the rally plus RATE_STEP
+ * per person for each guest who books and pays a deposit, up to RATE_CAP (groupRate; Mike, 18 Dec 2026: "we only
+ * increment the discount with bookings", "up to 1k pp"). Bookings are counted by hand in /rally-admin. The rally's one
+ * departure is the organizer's date when they picked only one, otherwise the first date anyone asks to book ("Book this
+ * date" on the rally page, handled by /api/rally/join with a `book` field). From then on everyone on that date gets a
+ * code of their own (Mike, 18 Dec 2026: "a code unique to the user - so we can issue a new code with a higher discount
+ * to the next person to join the rally"): one use (two for a couple), on that departure's WeTravel trip only, worth the
+ * group discount at the moment it is made. The club-kit Worker makes it when RALLY_RATE_CODES=on; otherwise the team
+ * makes it in WeTravel and sends it from /rally-admin. On the balance date, 75 days before departure, the count is
+ * final, and everyone gets the group's final discount before their balance is due: the team takes the difference
+ * between each person's code and the final discount off their booking by hand (Mike, 18 Dec 2026: "they will receive
+ * the group's final discount before the balance is due"); /rally-admin lists it. A rally with no bookings can be
+ * released from /rally-admin so it can pick again.
  *
  * Storage: Netlify Blobs. Production uses store "rally"; every other deploy context uses "rally-preview", so
  * testing never touches real records. Group codes live only here (never in git: this repo is public).
@@ -74,7 +77,8 @@ export function currentRate(o: Organizer): number {
  *  per-person discount. $100 when the rally starts, $900 at two paid guests, $2,500 at four. */
 export const groupSavings = (count: number, rate = groupRate(count)) => rate * (1 + Math.max(0, Math.floor(count || 0)));
 export const currentSavings = (o: Organizer) => groupSavings(rateCount(o), currentRate(o));
-/** Paid guests counted on a rate rally's departure (entered by hand in /rally-admin). */
+/** Guests who booked and paid a deposit on a rate rally's departure, the organizer not counted (they earned the first
+ *  step by starting the rally). Entered by hand in /rally-admin; a couple who book counts as two. */
 export function rateCount(o: Organizer): number {
   const held = rallyDeparture(o);
   return held ? o.groups[held]?.deposits ?? 0 : 0;
@@ -88,6 +92,15 @@ export function balanceDateIso(dep: string): string {
 /** "Thursday, January 28" for the balance date (noon UTC keeps it on the same day in Central time). */
 export const balanceDateText = (dep: string) => (balanceDateIso(dep) ? niceDate(`${balanceDateIso(dep)}T12:00:00Z`) : "");
 /** True once the balance date is over in Central time: the count is final. */
+/** True from the balance date itself: the day the team settles each rally booking's final discount, before balances
+ *  are taken (Mike, 18 Dec 2026: "they will receive the group's final discount before the balance is due"). */
+export function balanceReached(dep: string): boolean {
+  const b = balanceDateIso(dep);
+  if (!b) return false;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return today >= b;
+}
+
 export function pastBalance(dep: string): boolean {
   const b = balanceDateIso(dep);
   if (!b) return false;
@@ -103,9 +116,10 @@ export const validCode = (c: string) => /^[A-Z0-9]{6,20}$/.test(c);
 /** Free organizer seats a group has earned: one at GROUP_MIN deposits, two at SECOND_SEAT_AT. */
 export const seatsEarned = (deposits: number) => (deposits >= SECOND_SEAT_AT ? 2 : deposits >= GROUP_MIN ? 1 : 0);
 
-/** True while a departure's group code is out and its booking window hasn't closed (on or confirmed). */
-export function bookingOpen(g: GroupState): boolean {
-  return (g.status === "on" || g.status === "confirmed") && !!g.code && !!g.book_by && Date.parse(g.book_by) > Date.now();
+/** True while a departure's group code is out and its booking window hasn't closed (on or confirmed). Rate
+ *  rallies (personCodes) have no group code: each guest gets their own, so only the date and window count. */
+export function bookingOpen(g: GroupState, personCodes = false): boolean {
+  return (g.status === "on" || g.status === "confirmed") && (personCodes || !!g.code) && !!g.book_by && Date.parse(g.book_by) > Date.now();
 }
 
 /** "12 of 12" up to the goal, then "14 (reached 12)". */
@@ -150,6 +164,17 @@ export interface GroupState {
   trued_up_at?: string;  // when the team marked the balance-date steps done in WeTravel
 }
 
+/** A rate rally's code for one person (or a couple booking together), made on the rally's one departure. */
+export interface PersonCode {
+  code: string;
+  dep: string;
+  amount: number;     // dollars per person, the group discount when it was made
+  uses: number;       // WeTravel use limit: 1, or 2 for a couple
+  asked_at: string;   // when it was made up here
+  made_at?: string;   // when it was live in WeTravel (the Worker said so, or the team pressed Codes made)
+  sent_at?: string;   // when it was emailed
+}
+
 export interface Organizer {
   token: string;
   slug: string;
@@ -169,6 +194,7 @@ export interface Organizer {
   /** When they ticked the box accepting the Group Organizer Program Terms (accepting online counts as their signature). */
   terms_accepted_at?: string;
   groups: Record<string, GroupState>;
+  my_code?: PersonCode;  // rate rallies: the organizer's own code
   created_at: string;
   updated_at: string;
 }
@@ -186,6 +212,7 @@ export interface Join {
   optin_at?: string;
   via?: string;
   code_sent?: Record<string, string>; // departure -> when its code email went out
+  my_code?: PersonCode;  // rate rallies: this sign-up's own code
   created_at: string;
   updated_at: string;
 }
@@ -222,6 +249,13 @@ export function slugSuffix(n = 4): string {
   const a = new Uint8Array(n);
   crypto.getRandomValues(a);
   return [...a].map((b) => SLUG_CHARS[b % SLUG_CHARS.length]).join("");
+}
+
+/** A new personal code name: up to 10 letters and digits of the rally's address, then 5 random ones (6 to 15 in all,
+ *  so it passes validCode). Random enough that a code can't be guessed from another guest's. */
+export function personCodeName(o: Organizer): string {
+  const head = (o.slug.replace(/[^a-z0-9]/gi, "").toUpperCase() || "RALLY").slice(0, 10);
+  return head + slugSuffix(5).toUpperCase();
 }
 
 export const emailKey = async (email: string) => sha256Hex(email.trim().toLowerCase());

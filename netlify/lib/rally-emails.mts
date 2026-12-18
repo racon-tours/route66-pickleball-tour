@@ -4,7 +4,7 @@
 import {
   Organizer, Join, Mail, SITE, GROUP_MIN, SECOND_SEAT_AT, esc, depText, niceDate, rallyUrl, orgPageUrl, flyerUrl,
   tagged, shareText, postText, base, countText, depShort, groupOf, orgDates, isRateRally, rallyDeparture, currentRate,
-  RATE_STEP, RATE_CAP, balanceDateText, pastBalance,
+  RATE_STEP, RATE_CAP, balanceDateText, type PersonCode,
 } from "./rally.mts";
 
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
@@ -107,12 +107,17 @@ function rateKitEmail(o: Organizer): Mail {
   const scope = n === 1 ? "the departure you picked" : n ? `the ${n} departures you picked` : "any 2027 departure they could make";
   const share = shareBlock(o, "Send it to your friends now:", "kit");
   const road = otr("While your friends sign up, see the whole tour day by day.");
+  // A rally started with one date travels on it from the start (rally-start locks it right after this email).
+  const held = rallyDeparture(o) || (orgDates(o).length === 1 ? orgDates(o)[0] : "");
   const steps = [
-    "Friends sign up on your page and tick the dates they could make. Ticking a date isn&rsquo;t a booking, and it costs nothing.",
-    "Your rally travels together on one departure: the first of your dates that anyone books. Whoever&rsquo;s ready presses Book this date on your page. That can be you.",
-    `Everyone who picked that date gets your group code by email. It takes ${STEP} off per person at checkout. Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
-    `You&rsquo;ve already earned your group its first ${STEP} off per person, just by starting this rally. Every guest who books with the code and pays a deposit adds another ${STEP} off for everyone, up to ${CAP} per person. Book with the code yourself and your booking counts too.`,
-    "We count on the balance date, 75 days before departure, and take the rest of the discount off everyone&rsquo;s balance then.",
+    held
+      ? `Your rally travels together on ${esc(depText(held))}. Friends sign up on your page, and each of them gets a code of their own by email to book with. There&rsquo;s no need to wait for anyone: everyone can book as soon as they have their code.`
+      : "Friends sign up on your page and tick the dates they could make. Your rally travels together on one departure: the first of your dates that anyone books. Whoever&rsquo;s ready presses Book this date on your page. That can be you.",
+    ...(held ? [] : ["From then on, everyone on that date gets a code of their own by email, and can go ahead and book. There&rsquo;s no need to wait for anyone."]),
+    `Each code is worth the group discount at the time we send it, taken off per person at checkout. Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
+    `You&rsquo;ve already earned your group its first ${STEP} off per person, just by starting this rally. Every guest who books and pays a deposit adds another ${STEP} off per person for everyone, up to ${CAP} per person.`,
+    `We count the bookings on the balance date, 75 days before departure. Everyone in your group gets the group&rsquo;s final discount before their balance is due: we take whatever more the group earned off each booking then. So nobody loses out by booking early.`,
+    ...(o.booked === "Yes" && held ? ["You told us you&rsquo;ve already booked this departure, so you don&rsquo;t need a code. You get the group&rsquo;s final discount on your booking the same way."] : []),
   ];
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>Your rally page is live: <a href="${esc(rallyUrl(o))}">${esc(rallyUrl(o))}</a>. It shows your note at the top, then lets friends sign up for ${scope}.</p>
@@ -211,7 +216,7 @@ ${road.text}
 
 /** The group discount, said the same way in every rate-rally email. */
 function rateLine(o: Organizer): string {
-  return `The group discount grows with every booking: ${STEP} off per person for ${esc(o.first)} starting the rally, plus ${STEP} for each guest who books with the group code and pays a deposit, up to ${CAP} per person. Right now it&rsquo;s <strong>${usd(currentRate(o))} per person</strong>.`;
+  return `The group discount grows with every booking: ${STEP} off per person for ${esc(o.first)} starting the rally, plus ${STEP} for each guest who books and pays a deposit, up to ${CAP} per person. Right now it&rsquo;s <strong>${usd(currentRate(o))} per person</strong>. Everyone in the group gets the group&rsquo;s final discount before their balance is due, so there&rsquo;s no reason to wait.`;
 }
 
 /** Rate rallies: to a friend, right after Count me in (or Book this date). */
@@ -223,10 +228,10 @@ function rateFriendEmail(o: Organizer, j: Join, waiting: string[], open: string[
   const road = otr("While you wait, see the whole tour day by day.");
   const list = (ds: string[]) => ds.map(depShort).join("; ");
   const lines: string[] = [];
-  if (open.length) lines.push(`<strong>${esc(list(open))}: ${esc(o.first)}&rsquo;s group is on.</strong> We&rsquo;ve emailed you the group code separately. Book with it any time before the departure.`);
-  if (waiting.length) lines.push(`<strong>${esc(list(waiting))} is the rally&rsquo;s departure.</strong> Someone has asked to book it. We&rsquo;re setting up the group code and will email it to you soon.`);
+  if (open.length) lines.push(`<strong>${esc(list(open))} is ${esc(o.first)}&rsquo;s departure.</strong> We&rsquo;ve emailed you your own code separately. Go ahead and book with it whenever you&rsquo;re ready.`);
+  if (waiting.length) lines.push(`<strong>${esc(list(waiting))} is ${esc(o.first)}&rsquo;s departure.</strong> We&rsquo;re setting up your own code and will email it to you soon. Then you can go ahead and book.`);
   if (other.length && held) lines.push(`<strong>${esc(list(other))}:</strong> ${esc(o.first)}&rsquo;s rally now travels on ${esc(depShort(held))}, so ${other.length === 1 ? "this date is" : "these dates are"} no longer part of it. You can still book any departure on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.`);
-  else if (other.length) lines.push(`<strong>${esc(list(other))}: nothing to pay yet.</strong> The first of the rally&rsquo;s dates that anyone books becomes its one departure. Ready to go? Press Book this date on <a href="${esc(rallyUrl(o))}">the rally page</a>.`);
+  else if (other.length) lines.push(`<strong>${esc(list(other))}: nothing to pay yet.</strong> The first of the rally&rsquo;s dates that anyone books becomes its one departure. Ready to go? Press Book this date on <a href="${esc(rallyUrl(o))}">the rally page</a> and we&rsquo;ll email you your own code.`);
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>Thanks for joining ${esc(o.first)}&rsquo;s rally for the Route 66 Pickleball Tour. You picked:</p>
 <ul>${picks}</ul>
@@ -326,7 +331,7 @@ export function teamNewOrgEmail(o: Organizer): Mail {
     `Organizer's dates: ${orgDates(o).length ? orgDates(o).map(depText).join("; ") : "let friends decide"}`,
     `Own seat booked: ${o.booked || "not said"}`, `Friends expected: ${o.size || "not sure yet"}`,
     `Rally page message: ${o.message || "none"}`, `Rally page: ${rallyUrl(o)}`,
-    `Program: ${isRateRally(o) ? `rate rally (${STEP} steps up to ${CAP}, first date booked is the departure)` : "12-guest rally (free seat)"}`,
+    `Program: ${isRateRally(o) ? `rate rally (${STEP} steps per booking up to ${CAP}, a code for each person; ${rallyDeparture(o) ? `departure ${rallyDeparture(o)}` : "first date booked is the departure"})` : "12-guest rally (free seat)"}`,
   ];
   return {
     to: "", subject: `NEW GROUP ORGANIZER: ${o.name}`, reply_to: o.email,
@@ -336,7 +341,6 @@ export function teamNewOrgEmail(o: Organizer): Mail {
 
 /** To everyone who picked the departure, when the code goes out (and to anyone who picks it while it's open). */
 export function codeEmail(o: Organizer, j: Join, dep: string, code: string, bookBy: string): Mail {
-  if (isRateRally(o)) return rateCodeEmail(o, j, dep, code);
   if (o.groups[dep]?.short) return shortCodeEmail(o, j, dep, code);
   const share = shareBlock(o, "Want more friends along? They can still sign up from your group’s rally page as long as tickets for the departure last!", "code");
   const road = otr("Before you book, see the whole tour day by day.");
@@ -376,7 +380,6 @@ ${road.text}
 
 /** To the organizer when the code goes out. */
 export function orgCodeSentEmail(o: Organizer, dep: string, sent: number, bookBy: string): Mail {
-  if (isRateRally(o)) return orgRateCodeSentEmail(o, dep, sent, o.groups[dep]?.code ?? "");
   if (o.groups[dep]?.short) return orgShortCodeSentEmail(o, dep, sent);
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>We&rsquo;ve emailed your group code to the ${sent} ${sent === 1 ? "person" : "people"} who picked ${esc(depText(dep))}. They have until ${esc(niceDate(bookBy))} to book.</p>
@@ -393,82 +396,44 @@ Anyone new who signs up on your rally page and picks this departure gets the cod
   return { to: o.email, subject: `Your group code went out for ${depText(dep).split(",")[0]}`, html, text };
 }
 
-/** Rate rallies: what the code does at checkout and how the rest of the discount comes off, as list items. Before the
- *  balance date the code takes RATE_STEP off. After it the count is final; once the team has raised the code in WeTravel
- *  (trued_up_at) it takes the final rate off, and until then the rest comes off the booking by hand. */
-function rateTerms(o: Organizer, dep: string): { lead: string; items: string[] } {
-  const terms = `Your booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`;
-  if (pastBalance(dep)) {
-    const fin = usd(currentRate(o));
-    return o.groups[dep]?.trued_up_at || currentRate(o) <= RATE_STEP
-      ? { lead: `It takes <strong>${fin} off per person</strong> at checkout, the group&rsquo;s final discount. Book with it any time before the departure, while seats last.`, items: [terms] }
-      : { lead: `The group&rsquo;s final discount is <strong>${fin} per person</strong>. The code takes ${STEP} off at checkout, and we take the rest off your booking. Book with it any time before the departure, while seats last.`, items: [terms] };
-  }
-  return {
-    lead: `It takes <strong>${STEP} off per person</strong> at checkout. Book with it any time before the departure, while seats last.`,
-    items: [
-      `The group discount is ${usd(currentRate(o))} per person right now.`,
-      `Every guest who books with the code and pays a deposit adds ${STEP} off for everyone, up to ${CAP} per person.`,
-      `We count on the balance date, ${esc(balanceDateText(dep))}, and take the rest off everyone&rsquo;s balance then.`,
-      terms,
-    ],
-  };
-}
 const textOf = (h: string) => plain(h.replace(/<a href="([^"]+)">([^<]+)<\/a>/g, "$2 ($1)").replace(/<[^>]+>/g, ""));
 
-/** Rate rallies: to everyone who picked the rally's departure when its code goes out (and to anyone who picks it later). */
-function rateCodeEmail(o: Organizer, j: Join, dep: string, code: string): Mail {
-  const share = shareBlock(o, "Want more friends along? They can still sign up from the rally page and get the code. Every booking adds to everyone&rsquo;s discount.", "code");
+/** Rate rallies: a person's own code (Mike, 18 Dec 2026). `j` is null for the organizer's. */
+export function personCodeEmail(o: Organizer, j: Join | null, pc: PersonCode): Mail {
+  const first = j ? j.first : o.first;
+  const couple = (j?.party ?? 1) === 2;
+  const share = shareBlock(o, j ? "Know someone who&rsquo;d come? Every booking adds to everyone&rsquo;s discount, yours included." : "Keep sharing your rally page. Every booking adds to everyone&rsquo;s discount, yours included:", "code");
   const road = otr("Before you book, see the whole tour day by day.");
-  const r = rateTerms(o, dep);
-  const html = layout(`<p>Hi ${esc(j.first)},</p>
-<p>${esc(o.first)}&rsquo;s group is on for ${esc(depText(dep))}.</p>
-<p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Please keep it to yourself and don&rsquo;t post it. Anyone who books with it must sign up on ${esc(o.first)}&rsquo;s rally page first.</p>
-<p>${r.lead}</p>
-<p>${btn("Book with the group code", `${rallyUrl(o)}#book-group`, "#D40000")}</p>
-<ul>${r.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-${j.roommate ? `<p>You asked about a roommate. Matching starts now, and we&rsquo;ll be in touch about possible matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}${share.html}
+  const bal = balanceDateText(pc.dep);
+  const items = [
+    `It works for ${couple ? "you and the person coming with you, in one booking" : "you"}, on ${esc(depShort(pc.dep))} only. Please keep it to yourself: everyone on ${j ? `${esc(o.first)}&rsquo;s` : "your"} rally gets a code of their own.`,
+    `It takes the group discount as it stands today. Every guest who books and pays a deposit adds ${STEP} off per person for everyone, up to ${CAP} per person.`,
+    `You get the group&rsquo;s final discount before your balance is due. We count the bookings on the balance date${bal ? `, ${esc(bal)}` : ""}, and take whatever more the group earned off your booking then. So go ahead and book now: waiting won&rsquo;t get you more.`,
+    `Your booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
+  ];
+  const html = layout(`<p>Hi ${esc(first)},</p>
+<p>${j ? `${esc(o.first)}&rsquo;s rally` : "Your rally"} travels together on ${esc(depText(pc.dep))}. Here&rsquo;s your own code to book with.</p>
+<p>Your code: <strong style="font-size:20px;letter-spacing:.05em">${esc(pc.code)}</strong><br>It takes <strong>${usd(pc.amount)} off per person</strong> at checkout.</p>
+<p>${btn("Book now with your code", `${rallyUrl(o)}#book-group`, "#D40000")}</p>
+<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>
+${j?.roommate ? `<p>You asked about a roommate. Matching starts now, and we&rsquo;ll be in touch about possible matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}${share.html}
 ${road.html}`);
-  const text = `Hi ${j.first},
+  const text = `Hi ${first},
 
-${o.first}'s group is on for ${depText(dep)}.
+${j ? `${o.first}'s rally` : "Your rally"} travels together on ${depText(pc.dep)}. Here's your own code to book with.
 
-Your group code: ${code}
-Please keep it to yourself and don't post it. Anyone who books with it must sign up on ${o.first}'s rally page first.
+Your code: ${pc.code}
+It takes ${usd(pc.amount)} off per person at checkout.
 
-${textOf(r.lead)}
-Book here: ${rallyUrl(o)}#book-group
+Book now: ${rallyUrl(o)}#book-group
 
-${r.items.map((i) => "- " + textOf(i)).join("\n")}
-${j.roommate ? "\nYou asked about a roommate. Matching starts now, and we'll be in touch about possible matches. We'll check with you before we share your name with anyone.\n" : ""}
+${items.map((i) => "- " + textOf(i)).join("\n")}
+${j?.roommate ? "\nYou asked about a roommate. Matching starts now, and we'll be in touch about possible matches. We'll check with you before we share your name with anyone.\n" : ""}
 ${plain(share.text)}
 
 ${road.text}
 `;
-  return { to: j.email, subject: `${o.first}'s group is on for ${depText(dep).split(",")[0]}`, html, text };
-}
-
-/** Rate rallies: to the organizer when the code goes out. The organizer isn't a sign-up, so the code is in here too. */
-function orgRateCodeSentEmail(o: Organizer, dep: string, sent: number, code: string): Mail {
-  const r = rateTerms(o, dep);
-  const html = layout(`<p>Hi ${esc(o.first)},</p>
-<p>Your group is on for ${esc(depText(dep))}. We&rsquo;ve emailed your group code to the ${sent} ${sent === 1 ? "person" : "people"} who picked this date.</p>
-${code ? `<p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Book with it too if you&rsquo;re coming. Your booking counts toward the discount like everyone else&rsquo;s.</p>` : ""}
-<p>${r.lead}</p>
-<ul>${r.items.map((i) => `<li>${i}</li>`).join("")}</ul>
-<p>A friendly nudge from you helps. Anyone new who signs up on <a href="${esc(rallyUrl(o))}">your rally page</a> gets the code right away. <a href="${esc(orgPageUrl(o))}">Your own page</a> shows your group discount as bookings come in.</p>`);
-  const text = `Hi ${o.first},
-
-Your group is on for ${depText(dep)}. We've emailed your group code to the ${sent} ${sent === 1 ? "person" : "people"} who picked this date.
-${code ? `\nYour group code: ${code}\nBook with it too if you're coming. Your booking counts toward the discount like everyone else's.\n` : ""}
-${textOf(r.lead)}
-
-${r.items.map((i) => "- " + textOf(i)).join("\n")}
-
-A friendly nudge from you helps. Anyone new who signs up on your rally page gets the code right away: ${rallyUrl(o)}
-Your own page: ${orgPageUrl(o)}
-`;
-  return { to: o.email, subject: `Your group code went out for ${depText(dep).split(",")[0]}`, html, text };
+  return { to: j ? j.email : o.email, subject: `Your Route 66 code for ${depText(pc.dep).split(",")[0]}`, html, text };
 }
 
 /** Rate rallies: to the organizer when someone presses Book this date and the rally gets its one departure. */
@@ -476,14 +441,14 @@ export function orgRateLockedEmail(o: Organizer, dep: string, by: string): Mail 
   const who = by.toLowerCase() === o.email.toLowerCase() ? "You" : "Someone on your rally";
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>${who} asked to book ${esc(depText(dep))}, so that&rsquo;s now your rally&rsquo;s one departure. Your rally page shows only this date from now on.</p>
-<p>We&rsquo;re setting up your group code. When it&rsquo;s ready, we&rsquo;ll email it to you and to everyone who picked this date.</p>
+<p>Everyone who picked this date, you included, gets a code of their own by email and can go ahead and book. Anyone who signs up from now on gets their code when they do.</p>
 <p>${rateLine(o)}</p>
 ${shareBlock(o, "Keep sharing your rally page. Every booking adds to everyone&rsquo;s discount:", "locked").html}`);
   const text = `Hi ${o.first},
 
 ${who} asked to book ${depText(dep)}, so that's now your rally's one departure. Your rally page shows only this date from now on.
 
-We're setting up your group code. When it's ready, we'll email it to you and to everyone who picked this date.
+Everyone who picked this date, you included, gets a code of their own by email and can go ahead and book. Anyone who signs up from now on gets their code when they do.
 
 ${plain(rateLine(o).replace(/<[^>]+>/g, ""))}
 
@@ -492,17 +457,18 @@ Your rally page: ${rallyUrl(o)}
   return { to: o.email, subject: `Your Route 66 rally is going on ${depText(dep).split(",")[0]}`, html, text };
 }
 
-/** Rate rallies: to the team when a rally gets its departure and its $100 code has to be made by hand. */
-export function teamRateLockedEmail(o: Organizer, dep: string, by: string, autoFailed = false): Mail {
+/** Rate rallies: to the team when personal codes have to be made by hand in WeTravel. */
+export function teamPersonCodesEmail(o: Organizer, dep: string, codes: { name: string; pc: PersonCode }[], autoFailed = false): Mail {
   const lines = [
-    `${o.name}'s rally (${o.slug}, a rate rally) now travels on ${depText(dep)} (${dep}). ${by} asked to book it.`,
-    ...(autoFailed ? ["Automatic rate codes are on, but asking the club-kit Worker for this code failed, so it needs doing by hand."] : []),
-    `Please make a ${STEP} per person discount code on that departure's WeTravel trip, named with this rally's code from column E of the Group Organizers tab in the R66-2027 Guests sheet. If the rally has no code there, make one with 6 to 20 letters and digits.`,
-    `Then type the code into Send on the rally admin page (${base()}/rally-admin). That emails it to everyone who picked the date and to ${o.first}.`,
-    `Organizer: ${o.name}, ${o.email}${o.phone ? `, ${o.phone}` : ""}. Rally page: ${rallyUrl(o)}`,
+    `${o.name}'s rally (${o.slug}) travels on ${depText(dep)} (${dep}). ${codes.length === 1 ? "One person needs a code" : `${codes.length} people need codes`}.`,
+    ...(autoFailed ? ["Automatic rally codes are on, but the club-kit Worker couldn't make these, so they need doing by hand."] : []),
+    `Please make each one on that departure's WeTravel trip only, as a fixed amount per person, with the use limit shown:`,
+    ...codes.map((c) => `${c.pc.code}: $${c.pc.amount} per person, use limit ${c.pc.uses} (${c.name})`),
+    `Then press Codes made, send them for ${o.first}'s rally on the rally admin page (${base()}/rally-admin). That emails each person their code.`,
+    `Rally page: ${rallyUrl(o)}`,
   ];
   return {
-    to: "", subject: `Rally booked: make a ${STEP} code for ${o.name}, ${dep}`, reply_to: o.email,
+    to: "", subject: `Rally codes to make: ${o.name}, ${dep}`, reply_to: o.email,
     text: lines.join("\n\n") + "\n", html: layout(lines.map((l) => `<p>${esc(l)}</p>`).join("\n")),
   };
 }

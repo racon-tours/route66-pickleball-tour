@@ -1,16 +1,16 @@
 import {
-  type Organizer, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, depStartIso, send, sendBatch, sha256Hex,
-  isRateRally, getOrg, rallyDeparture, RATE_STEP, NOTIFY_TO,
+  type Organizer, type Join, type PersonCode, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, depStartIso, send,
+  sendBatch, sha256Hex, isRateRally, getOrg, rallyDeparture, currentRate, personCodeName, NOTIFY_TO,
 } from "./rally.mts";
-import { codeEmail, orgCodeSentEmail, orgRateLockedEmail, teamRateLockedEmail } from "./rally-emails.mts";
+import { codeEmail, orgCodeSentEmail, orgRateLockedEmail, personCodeEmail, teamPersonCodesEmail } from "./rally-emails.mts";
 import { problem } from "./problem.mts";
 
 /**
  * Group codes: sending one (by hand from rally admin, or automatically from the club-kit Worker), and asking the
  * Worker to make one when a departure reaches 12 (a rate rally: when someone presses "Book this date"). Automatic codes
- * are on only when LEADER_HOOK_KEY is set; with it unset nothing is asked. Rate rallies also need RALLY_RATE_CODES=on
- * before the Worker is asked for their $100 code; until then the team makes it in WeTravel and sends it from rally admin.
- * Codes live only in Netlify Blobs.
+ * are on only when LEADER_HOOK_KEY is set; with it unset nothing is asked. Rate rallies have no group code: each person
+ * gets their own (issuePersonCodes), made by the Worker only when RALLY_RATE_CODES=on as well; until then the team
+ * makes them in WeTravel and sends them from rally admin. Codes live only in Netlify Blobs.
  */
 /** Rate rallies' codes are asked of the Worker only when RALLY_RATE_CODES is "on" (the Worker must know the amount field). */
 export const rateCodesOn = () => (Netlify.env.get("RALLY_RATE_CODES") || "").trim().toLowerCase() === "on";
@@ -77,11 +77,11 @@ export async function hookKeyOk(req: Request): Promise<boolean> {
  * and tell the organizer. The caller checks the group is forming or waiting for its code.
  */
 export async function sendGroupCode(ctx: any, o: Organizer, dep: string, code: string): Promise<{ sent: number; total: number }> {
+  if (isRateRally(o)) return { sent: 0, total: 0 }; // rate rallies use personal codes (issuePersonCodes)
   const grp = groupOf(o, dep);
   const now = new Date();
   // A short group (the seat check found fewer than 13 seats left) books while seats remain: until the day before departure.
-  // So does every rate rally: there is no booking window.
-  const bookBy = (grp.short || isRateRally(o)) && depStartIso(dep) ? `${depStartIso(dep)}T05:00:00.000Z` : bookByFrom(now, o.terms_accepted_at ?? o.created_at);
+  const bookBy = grp.short && depStartIso(dep) ? `${depStartIso(dep)}T05:00:00.000Z` : bookByFrom(now, o.terms_accepted_at ?? o.created_at);
   o.groups[dep] = { ...grp, status: "on", code, on_at: now.toISOString(), book_by: bookBy, reached_at: grp.reached_at ?? now.toISOString() };
   await putOrg(ctx, o);
   const g2 = o.groups[dep];
@@ -94,22 +94,110 @@ export async function sendGroupCode(ctx: any, o: Organizer, dep: string, code: s
   return { sent: n, total: joins.length };
 }
 
+/** Where the club-kit Worker makes a personal code: LEADER_PERSON_URL, else the leader-signup address's sibling. */
+const personUrl = () => Netlify.env.get("LEADER_PERSON_URL") || hookUrl().replace(/\/leader-signup$/, "/person-code");
+
+/** Ask the Worker to make one personal code live in WeTravel. Answers only once it is live. Never throws. */
+async function makePersonCode(o: Organizer, pc: PersonCode): Promise<boolean> {
+  if (!autoCodesOn() || !rateCodesOn()) return false;
+  try {
+    const r = await fetch(personUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${leaderHookKey()}` },
+      body: JSON.stringify({ code: pc.code, depart: depStartIso(pc.dep), amount: pc.amount, uses: pc.uses }),
+      signal: AbortSignal.timeout(20000),
+    });
+    const b = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+    if (!r.ok || !b?.ok) await problem(`rally personal code ${o.slug} ${pc.code}: HTTP ${r.status} ${String(b?.error ?? "").slice(0, 200)}`);
+    return r.ok && !!b?.ok;
+  } catch (e) {
+    await problem(`rally personal code ${o.slug} ${pc.code}: ${(e as Error).message}`);
+    return false;
+  }
+}
+
+export type CodeHolder = { kind: "org" } | { kind: "join"; j: Join };
+const holderOf = (o: Organizer, h: CodeHolder) => (h.kind === "org" ? o.my_code : h.j.my_code);
+
 /**
- * Rate rallies: someone on the rally page pressed "Book this date" while the rally had no departure. Locks the rally to
- * that date, asks for its RATE_STEP code (the Worker when RALLY_RATE_CODES=on, otherwise the team by email), and tells
- * the organizer. Re-reads the rally first so two presses at once can't lock two dates. Returns the rally's departure
- * afterwards ("" if it couldn't be locked) and whether this call did the locking.
+ * Rate rallies: give everyone on the rally's departure who has no code yet their own (the organizer, and each sign-up
+ * who picked the date; `only` limits it to one sign-up). Each code is worth the group discount right now. With
+ * automatic codes on, the Worker makes each one and it is emailed straight away; any it couldn't make (or all, with
+ * automatic codes off) go to the team in one email to make in WeTravel and send from /rally-admin. Saves the rally and
+ * the sign-ups. Returns how many were emailed and how many wait for the team.
+ */
+export async function issuePersonCodes(ctx: any, o: Organizer, dep: string, only?: Join): Promise<{ sent: number; pending: number }> {
+  const holders: CodeHolder[] = [];
+  // An organizer who started the rally after booking this departure needs no code: the team settles their discount on
+  // their booking (Mike, 18 Dec 2026: "we can onboard new bookings to start a rally also").
+  if (!only && !o.my_code && o.booked !== "Yes") holders.push({ kind: "org" });
+  const joins = only ? [only] : await listJoins(ctx, o.token);
+  for (const j of joins) if (j.departures.includes(dep) && !j.my_code) holders.push({ kind: "join", j });
+  const amount = currentRate(o);
+  const used = new Set<string>([o.my_code?.code ?? "", ...joins.map((j) => j.my_code?.code ?? "")]);
+  let sent = 0;
+  const waiting: { name: string; pc: PersonCode }[] = [];
+  for (const h of holders) {
+    let code = personCodeName(o);
+    while (used.has(code)) code = personCodeName(o);
+    used.add(code);
+    const pc: PersonCode = { code, dep, amount, uses: h.kind === "org" ? 1 : h.j.party, asked_at: new Date().toISOString() };
+    if (h.kind === "org") o.my_code = pc; else h.j.my_code = pc;
+    if (await makePersonCode(o, pc)) {
+      pc.made_at = new Date().toISOString();
+      if (await send(ctx, personCodeEmail(o, h.kind === "org" ? null : h.j, pc))) { pc.sent_at = new Date().toISOString(); sent++; }
+    } else waiting.push({ name: h.kind === "org" ? `${o.name} (organizer)` : h.j.name, pc });
+    if (h.kind === "join") await putJoin(ctx, h.j);
+  }
+  if (holders.some((h) => h.kind === "org")) await putOrg(ctx, o);
+  if (waiting.length) await send(ctx, { ...teamPersonCodesEmail(o, dep, waiting, rateCodesOn() && autoCodesOn()), to: NOTIFY_TO() });
+  return { sent, pending: waiting.length };
+}
+
+/** Rate rallies: the team made the waiting codes in WeTravel. Emails each one that hasn't gone out. */
+export async function sendMadeCodes(ctx: any, o: Organizer): Promise<{ sent: number; total: number }> {
+  const now = new Date().toISOString();
+  let sent = 0, total = 0;
+  if (o.my_code && !o.my_code.sent_at) {
+    total++;
+    o.my_code.made_at ??= now;
+    if (await send(ctx, personCodeEmail(o, null, o.my_code))) { o.my_code.sent_at = now; sent++; }
+    await putOrg(ctx, o);
+  }
+  for (const j of await listJoins(ctx, o.token)) {
+    if (!j.my_code || j.my_code.sent_at) continue;
+    total++;
+    j.my_code.made_at ??= now;
+    if (await send(ctx, personCodeEmail(o, j, j.my_code))) { j.my_code.sent_at = now; sent++; }
+    await putJoin(ctx, j);
+  }
+  return { sent, total };
+}
+
+/** Every personal code on a rally, the organizer's first, for /rally-admin. */
+export async function allPersonCodes(ctx: any, o: Organizer, joins?: Join[]): Promise<{ name: string; email: string; pc: PersonCode }[]> {
+  const out = o.my_code ? [{ name: `${o.name} (organizer)`, email: o.email, pc: o.my_code }] : [];
+  for (const j of joins ?? (await listJoins(ctx, o.token))) if (j.my_code) out.push({ name: j.name, email: j.email, pc: j.my_code });
+  return out;
+}
+
+/**
+ * Rate rallies: set the rally's one departure, either when it starts with a single date picked or when someone presses
+ * "Book this date" while it has none. The departure goes straight to "on" (there is no group code: everyone gets their
+ * own), bookable until the departure, and everyone on the date gets their code. Re-reads the rally first so two presses
+ * at once can't lock two dates. Returns the rally's departure afterwards ("" if it couldn't be locked) and whether this
+ * call did the locking. `by` is the email of whoever asked, or "" when the rally started with one date.
  */
 export async function lockRateDeparture(ctx: any, o0: Organizer, dep: string, by: string): Promise<{ dep: string; locked: boolean }> {
   const o = (await getOrg(ctx, o0.token)) ?? o0;
   const held = rallyDeparture(o);
-  if (held) return { dep: held, locked: false };
-  if (!isRateRally(o) || groupOf(o, dep).status !== "forming") return { dep: "", locked: false };
-  o.groups[dep] = { ...groupOf(o, dep), status: "waiting_code", reached_at: new Date().toISOString(), locked_by: by };
+  if (held) { o0.groups = o.groups; return { dep: held, locked: false }; }
+  if (!isRateRally(o) || groupOf(o, dep).status !== "forming" || !depStartIso(dep)) return { dep: "", locked: false };
+  const now = new Date().toISOString();
+  o.groups[dep] = { ...groupOf(o, dep), status: "on", reached_at: now, on_at: now, book_by: `${depStartIso(dep)}T05:00:00.000Z`, locked_by: by || undefined };
   await putOrg(ctx, o);
-  o0.groups = o.groups;
-  const auto = rateCodesOn() && (await requestGroupCode(o, dep, RATE_STEP));
-  if (!auto) await send(ctx, { ...teamRateLockedEmail(o, dep, by, rateCodesOn()), to: NOTIFY_TO() });
-  await send(ctx, orgRateLockedEmail(o, dep, by));
+  await issuePersonCodes(ctx, o, dep);
+  Object.assign(o0, o);
+  if (by) await send(ctx, orgRateLockedEmail(o, dep, by));
   return { dep, locked: true };
 }

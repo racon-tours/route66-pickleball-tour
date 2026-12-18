@@ -3,7 +3,7 @@ import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, 
 import {
   type GroupState, Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
   isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText, orgDates, joinableDates,
-  isRateRally, rallyDeparture, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance,
+  isRateRally, rallyDeparture, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance, balanceReached,
 } from "./rally.mts";
 import { rateCodesOn } from "./rally-code.mts";
 
@@ -199,8 +199,10 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
   return `<div class="bookgrp"${i === 0 ? ' id="book-group"' : ""}>
     <h2>${g.status === "confirmed" ? "Confirmed" : "Booking is open"}: ${esc(depShort(dep))}</h2>
     <p class="when">${esc(depText(dep))}. ${isRateRally(o) ? "Book any time before the departure, while seats last." : g.short ? "Seats are first come, first served." : `Book by ${esc(niceDate(g.book_by!))}.`}</p>
-    <ol><li><strong>Get the group code.</strong> Sign up below and tick this departure, and we&rsquo;ll email you ${esc(o.first)}&rsquo;s code right away. Already have it? Skip this step.</li>
-    <li><strong>Book with the code</strong> ${isRateRally(o) ? `to get ${g.trued_up_at ? usd(currentRate(o)) : usd(RATE_STEP)} off per person at checkout` : "to get the group price"}, and pay your deposit.</li></ol>
+    ${isRateRally(o) ? `<ol><li><strong>Get your own code.</strong> Sign up below and tick this departure, and we&rsquo;ll email you a code that&rsquo;s yours alone. Already have it? Skip this step.</li>
+    <li><strong>Book with your code</strong> to take its discount off at checkout, and pay your deposit. There&rsquo;s no reason to wait: everyone in the group gets the group&rsquo;s final discount before their balance is due.</li></ol>`
+    : `<ol><li><strong>Get the group code.</strong> Sign up below and tick this departure, and we&rsquo;ll email you ${esc(o.first)}&rsquo;s code right away. Already have it? Skip this step.</li>
+    <li><strong>Book with the code</strong> to get the group price, and pay your deposit.</li></ol>`}
     ${widget}
   </div>`;
 }
@@ -227,10 +229,10 @@ ${deps.map((d) => `initDeparturesWidget('#ta-${d}',{supplier:'pickledottours',su
 function rateSteps(name: string, held: string) {
   return `<ol class="gsteps">
       <li><strong>Pick every departure you could make.</strong> Tick all the dates that work for you. It&rsquo;s not a booking, and it costs nothing.</li>
-      <li><strong>The first date anyone books is the one.</strong> ${held ? `${name}&rsquo;s rally travels on ${esc(depShort(held))}.` : "Ready to go? Press Book this date under the sign-up form."} A rally travels together on one departure, and everyone who picked it gets the group code by email.</li>
-      <li><strong>Book with the group code.</strong> It takes ${usd(RATE_STEP)} off per person at checkout. Pay your deposit like any booking under our <a href="${BOOKING_TERMS}">booking terms</a>. Book any time before the departure, while seats last.</li>
-      <li><strong>Every booking makes the discount bigger.</strong> ${name} earned the group its first ${usd(RATE_STEP)} off per person by starting the rally. Each guest who books with the code and pays a deposit adds another ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person.</li>
-      <li><strong>We count on the balance date.</strong> That&rsquo;s 75 days before departure${held ? `, ${esc(balanceDateText(held))}` : ""}. We take the rest of the discount off everyone&rsquo;s balance then.</li>
+      <li><strong>The first date anyone books is the one.</strong> ${held ? `${name}&rsquo;s rally travels on ${esc(depShort(held))}.` : "Ready to go? Press Book this date under the sign-up form."} A rally travels together on one departure.</li>
+      <li><strong>Go ahead and book.</strong> Everyone on the rally&rsquo;s date gets their own code by email. It takes the group&rsquo;s current discount off at checkout. Pay your deposit like any booking under our <a href="${BOOKING_TERMS}">booking terms</a>, any time before the departure, while seats last.</li>
+      <li><strong>Every booking makes the discount bigger.</strong> ${name} earned the group its first ${usd(RATE_STEP)} off per person by starting the rally. Each guest who books and pays a deposit adds another ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person.</li>
+      <li><strong>Everyone gets the final discount.</strong> On the balance date, 75 days before departure${held ? ` (${esc(balanceDateText(held))})` : ""}, we count the bookings and take the difference off each guest&rsquo;s balance before it&rsquo;s due. Booking early never costs you.</li>
     </ol>`;
 }
 
@@ -240,11 +242,13 @@ function rateFaq(o: Organizer) {
   return `<div class="faq-group">${[
     q("Does ticking a date commit me to anything?", "No. It isn't a booking, and it costs nothing. It only tells us which departures you could make."),
     q("Can I tick more than one date?", "Yes, tick every one that works. The group travels together on one departure: the first date anyone books."),
-    q("How much is the group discount?", `${usd(RATE_STEP)} off per person for ${esc(o.first)} starting the rally, plus ${usd(RATE_STEP)} for each guest who books with the group code and pays a deposit, up to ${usd(RATE_CAP)} per person. It&rsquo;s ${usd(currentRate(o))} per person right now, so the group is saving ${usd(currentSavings(o))} in all.`),
-    q("When does the discount come off?", `The group code takes ${usd(RATE_STEP)} off per person when you book. On the balance date, 75 days before departure, we count the bookings and take the rest off everyone&rsquo;s balance. After that the discount is final, and anyone who books later gets the final discount with the code.`),
+    q("How much is the group discount?", `${usd(RATE_STEP)} off per person for ${esc(o.first)} starting the rally, plus ${usd(RATE_STEP)} for each guest who books and pays a deposit, up to ${usd(RATE_CAP)} per person. It&rsquo;s ${usd(currentRate(o))} per person right now, so the group is saving ${usd(currentSavings(o))} in all.`),
+    q("Should I wait for the discount to grow?", "No, go ahead and book. Everyone in the group gets the group&rsquo;s final discount before their balance is due, however early they booked."),
+    q("When does the discount come off?", `Your own code takes the group&rsquo;s discount at the time off at checkout. On the balance date, 75 days before departure, we count the bookings and take any difference off your balance before it&rsquo;s due. After that the discount is final, and anyone who books later gets the final discount with their code.`),
+    q("Why do I get my own code?", "Each code carries the discount at the moment it&rsquo;s made, and works once for you, or for you and one more, on the rally&rsquo;s date. Please keep it to yourself. Anyone else who wants to come can sign up on this page and get their own."),
     q("Is there a minimum group size or a deadline?", "No. There&rsquo;s no minimum, and you can book with the code any time before the departure, while seats last."),
     q("What kind of booking is it?", `An ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>, with the usual deposit, balance and cancellation rules.`),
-    q("Can I use another code with the group code?", "No. The group price doesn't combine with any promo code, club code or other offer. One code per booking."),
+    q("Can I use another code with my rally code?", "No. The rally discount doesn't combine with any promo code, club code or other offer. One code per booking."),
     q("I'm coming on my own. Can I share a room?", `A solo traveler has a private room and pays the single supplement, unless they choose to share. Tick the roommate box when you sign up and, once the group is on, we can introduce you to other solo travelers on your departure who asked too. We don't screen or vouch for anyone. The details are in section 5.2 of our <a href="${BOOKING_TERMS}#s5-2">booking terms</a>.`),
     q("I already signed up. How do I change my dates?", "Sign up again with the same email and tick your new dates. We'll update them. Once the rally has its departure, that's the only date on the page."),
   ].join("")}</div>`;
@@ -269,18 +273,18 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
   const ownCta = offered <= 4
     ? `<p class="owncta">${offered === 1 ? "This date doesn&rsquo;t work for you?" : "None of these dates work for you?"} <a href="/groups#start" data-cta="rally-own">Start your own rally</a> and pick the dates that suit you and your friends.</p>`
     : `<style>.pill.rally{display:none}</style>`;
-  const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d])).sort();
+  const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d], rate)).sort();
   const openNote = openDeps.length
-    ? `<p class="opengrp">${openDeps.map((d) => (rate ? `${esc(depShort(d))} is on! Book with the group code any time before the departure.` : o.groups[d].short ? `${esc(depShort(d))}: $500 off with the group code while seats last.` : `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`)).join(" ")} <a href="#book-group">How to book</a></p>` : "";
+    ? `<p class="opengrp">${openDeps.map((d) => (rate ? `${esc(depShort(d))} is on! Go ahead and book with your own code any time before the departure.` : o.groups[d].short ? `${esc(depShort(d))}: $500 off with the group code while seats last.` : `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`)).join(" ")} <a href="#book-group">How to book</a></p>` : "";
   // Rate rallies: the group discount, which this page may show in dollars (rally pages are noindex; Mike: "rally
   // discounts aren't public", so never on /groups or in share posts).
   const rateNote = !rate ? "" : held && pastBalance(held)
     ? `<p class="ratenote">Final group discount: <strong>${usd(currentRate(o))} per person</strong>, so the group is saving <strong>${usd(currentSavings(o))}</strong> in all.</p>`
-    : `<p class="ratenote">The group is saving <strong>${usd(currentSavings(o))}</strong> in all so far: <strong>${usd(currentRate(o))} per person</strong>. ${currentRate(o) >= RATE_CAP ? `That's the top rate, and each guest who books adds ${usd(RATE_CAP)} more to the group's total.` : `Each guest who books adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)}.`}</p>`;
+    : `<p class="ratenote">The group is saving <strong>${usd(currentSavings(o))}</strong> in all so far: <strong>${usd(currentRate(o))} per person</strong>. ${currentRate(o) >= RATE_CAP ? `That's the top rate, and each guest who books adds ${usd(RATE_CAP)} more to the group's total.` : `Each guest who books adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)}.`} Everyone gets the group&rsquo;s final discount before their balance is due.</p>`;
   // Rate rallies with no departure yet: a Book button per date. The first date anyone books is the rally's departure.
   const bookDates = rate && !held ? `<div class="bookdate" id="book-date">
         <h3>Ready to book?</h3>
-        <p>The first date anyone books becomes ${name}&rsquo;s one departure, and everyone who picked it gets the group code. Already signed up? Your email is all we need. New here? Fill in the form above first.</p>
+        <p>The first date anyone books becomes ${name}&rsquo;s one departure, and everyone who picked it gets their own code by email. Already signed up? Your email is all we need. New here? Fill in the form above first.</p>
         <ul class="bookdates">
 ${joinableDates(o).map((d) => `          <li><span>${esc(depShort(d))}, ${esc(DEP[d].dir.toLowerCase())}</span> <button type="button" class="shb bookbtn" data-book="${d}">Book this date</button></li>`).join("\n")}
         </ul>
@@ -359,7 +363,7 @@ ${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(B
       ${rate ? "" : `<p class="gnote freeseat-form">${name} can earn a free seat on the tour when people join this group.</p>`}
       <input type="hidden" name="book" value="">
       <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
-      <p class="gnote">${rate ? "When someone books one of your dates, we&rsquo;ll email you the group code." : `When a departure you picked reaches ${GROUP_MIN}, we&rsquo;ll email you the group code.`} Already signed up? Use the same email to change your dates.</p>
+      <p class="gnote">${rate ? (held ? "Tick the rally&rsquo;s date and we&rsquo;ll email you your own code to book with." : "When someone books one of your dates, we&rsquo;ll email you your own code.") : `When a departure you picked reaches ${GROUP_MIN}, we&rsquo;ll email you the group code.`} Already signed up? Use the same email to change your dates.</p>
       ${bookDates}
     </form>
     <div class="rshare" id="rshare" data-share="after" hidden>
@@ -404,7 +408,7 @@ ${OTR_SECTION}`;
       .then(function(r){return r.json().catch(function(){return {ok:false};});})
       .then(function(d){
         if(d.ok&&book){
-          msg.textContent=d.booked===book?(d.locked?'Thanks! This date is now the rally\u2019s departure. We\u2019ll email you the group code soon.':'This is the rally\u2019s departure. Check your email for the group code.'):'That date is no longer open. Please reload the page.';
+          msg.textContent=d.booked===book?(d.locked?'Thanks! This date is now the rally\u2019s departure. We\u2019ll email you your own code soon.':'This is the rally\u2019s departure. Check your email for your code.'):'That date is no longer open. Please reload the page.';
           var bd=document.getElementById('book-date');if(bd&&d.booked)bd.hidden=true;
           try{(window.dataLayer=window.dataLayer||[]).push({event:'generate_lead',lead_source:'group_rally_book'});}catch(_){}}
         else if(d.ok){msg.textContent=d.updated?'Your dates are updated. Check your email.':'You\\u2019re in. Check your email.';
@@ -433,7 +437,7 @@ const STATUS_TEXT: Record<string, string> = {
   forming: "Forming", waiting_code: "Reached 12: code on its way", on: "On: booking open", confirmed: "Confirmed", closed: "Closed",
 };
 const RATE_STATUS_TEXT: Record<string, string> = {
-  forming: "Open", waiting_code: "Booked: code on its way", on: "On: booking open", confirmed: "Confirmed", closed: "Closed",
+  forming: "Open", waiting_code: "Booked: codes on their way", on: "On: booking open", confirmed: "Confirmed", closed: "Closed",
 };
 const statusText = (o: Organizer, s: string) => (isRateRally(o) ? RATE_STATUS_TEXT : STATUS_TEXT)[s] ?? s;
 
@@ -454,12 +458,13 @@ export function organizerPage(o: Organizer, t: Record<string, number>) {
   // Rate rallies: bookings counted and the group discount instead of "n of 12" bars.
   const rateBox = !rate ? "" : `<dl class="ainfo">
     <div><dt>Your rally&rsquo;s departure</dt><dd>${held ? esc(depText(held)) : "Not yet: the first of your dates that anyone books"}</dd></div>
-    <div><dt>Bookings counted</dt><dd>${rateCount(o)}</dd></div>
+    <div><dt>Guest bookings counted</dt><dd>${rateCount(o)}</dd></div>
     <div><dt>Group discount${held && pastBalance(held) ? " (final)" : " now"}</dt><dd><strong>${usd(currentRate(o))} per person</strong></dd></div>
     <div><dt>Group saving in all</dt><dd><strong>${usd(currentSavings(o))}</strong></dd></div>
     ${held ? `<div><dt>Balance date</dt><dd>${esc(balanceDateText(held))}</dd></div>` : ""}
   </dl>
-  <p class="gnote">You earned the first ${usd(RATE_STEP)} per person by starting the rally. Each guest who books with your group code and pays a deposit adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person. Book with the code yourself and your booking counts too. We count bookings by hand as deposits come in, and the count is final on the balance date, 75 days before departure.</p>`;
+  <p class="gnote">You earned the first ${usd(RATE_STEP)} per person by starting the rally. Each guest who books and pays a deposit adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person. Everyone on your rally&rsquo;s date gets their own code by email, worth the group&rsquo;s discount at the time, so tell your friends to go ahead and book. On the balance date, 75 days before departure, we count the bookings and take any difference off each guest&rsquo;s balance, yours included, before it&rsquo;s due.</p>
+  ${o.my_code ? `<p class="gnote">Your own code is <strong>${esc(o.my_code.code)}</strong>, worth ${usd(o.my_code.amount)} off per person. It&rsquo;s in your email too.</p>` : /^yes/i.test(o.booked ?? "") ? `<p class="gnote">You&rsquo;ve already booked, so you don&rsquo;t need a code. We&rsquo;ll take the group&rsquo;s final discount off your balance before it&rsquo;s due.</p>` : ""}`;
   const body = `<header class="sub-hero"><div class="wrap">
   <span class="label">Your rally</span>
   <h1>${esc(o.first)}&rsquo;s group</h1>
@@ -471,7 +476,7 @@ export function organizerPage(o: Organizer, t: Record<string, number>) {
   ${rateBox}
   ${rows ? `<table class="tally"><thead><tr><th>Departure</th><th>Signed up</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`
     : "<p>No one has signed up yet. Share your rally page to get things going.</p>"}
-  <p class="gnote">Each sign-up counts as one or two guests, as they told us. ${rate ? "When someone books one of your dates, we email your group code to everyone who picked it, and to you." : `When ${GROUP_MIN} pick the same departure, we email them all your group code.`}</p>
+  <p class="gnote">Each sign-up counts as one or two guests, as they told us. ${rate ? (held ? "Everyone who ticks your rally&rsquo;s date gets their own code by email right away." : "When someone books one of your dates, it becomes your rally&rsquo;s departure, and everyone who picked it gets their own code by email.") : `When ${GROUP_MIN} pick the same departure, we email them all your group code.`}</p>
   <h2>Your kit.</h2>
   <p><a class="btn" href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">Open your printable flyer</a></p>
   <p>A ready-made post for Facebook, a club newsletter or a group chat:</p>
@@ -617,32 +622,50 @@ function seatCheckForm(csrf: string): string {
 <form method="POST" action="/rally-admin/seats"><input type="hidden" name="csrf" value="${csrf}">${test ? `<label>Seats left <input name="seats" placeholder="R662703=10, R662705=4" style="width:18rem"></label> ` : ""}<button class="btn" type="submit">${test ? "Run the seat check here" : "Show what it would do"}</button></form></article>`;
 }
 
-/** Rate rallies: the "Next step" cell on the admin page. Free seats, Mark confirmed and Close don't apply to them. */
-function rateAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string): string {
+/** Rate rallies: the "Next step" cell on the admin page. Free seats, Mark confirmed and Close don't apply to them.
+ *  Each guest on the rally's date has their own code (Mike, 18 Dec 2026), listed here with what to settle by hand. */
+function rateAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string, joins: Join[]): string {
   const n = g.deposits ?? 0;
+  const codes = [
+    ...(o.my_code?.dep === dep ? [{ name: `${o.name} (organizer)`, pc: o.my_code }] : []),
+    ...joins.filter((j) => j.my_code?.dep === dep).map((j) => ({ name: j.name, pc: j.my_code! })),
+  ];
+  const missing = joins.filter((j) => j.departures.includes(dep) && !j.my_code).length + (!o.my_code && o.booked !== "Yes" ? 1 : 0);
+  const unsent = codes.filter((c) => !c.pc.sent_at);
   const release = n === 0 && (g.status === "waiting_code" || g.status === "on")
-    ? `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem" onsubmit="return confirm('Release this departure so the rally can pick a date again? No email is sent.')">${hidden}<input type="hidden" name="action" value="release"><button class="btn" type="submit" style="background:#888">Release departure</button> <small>Sets the rally back to picking a date. No one is emailed. If a code was made in WeTravel, delete it there by hand.</small></form>`
+    ? `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem" onsubmit="return confirm('Release this departure so the rally can pick a date again? No email is sent.')">${hidden}<input type="hidden" name="action" value="release"><button class="btn" type="submit" style="background:#888">Release departure</button> <small>Sets the rally back to picking a date and clears everyone&rsquo;s code. No one is emailed. Delete the codes in WeTravel by hand.</small></form>`
     : "";
+  const issue = (label: string) => `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="issue_codes"><button class="btn" type="submit">${label}</button> <small>Makes a code at the current discount for each person on this date who has none. ${rateCodesOn() ? "Automatic codes are on, so each goes out on its own." : "Automatic codes are off (RALLY_RATE_CODES), so the team gets a list to make in WeTravel."}</small></form>`;
   if (g.status === "waiting_code") {
-    return `<p style="margin:0 0 .4rem">Booked${g.reached_at ? ` ${esc(niceDate(g.reached_at))}` : ""}${g.locked_by ? ` by ${esc(g.locked_by)}` : ""}. Waiting for the ${usd(RATE_STEP)} group code. ${rateCodesOn() ? "Automatic rate codes are on, so it usually goes out on its own." : "Automatic rate codes are off (RALLY_RATE_CODES), so make it by hand."}</p>
-<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="send_code"><label>Code <input name="code" maxlength="20" pattern="[A-Za-z0-9]{6,20}" required style="width:10rem"></label> <button class="btn" type="submit">Send</button>
-<br><small>First make a ${usd(RATE_STEP)} per person discount code with this name on the departure&rsquo;s WeTravel trip. Send emails it to everyone who picked the date and to ${esc(o.first)}.</small></form>${release}`;
+    return `<p style="margin:0 0 .4rem">Booked${g.reached_at ? ` ${esc(niceDate(g.reached_at))}` : ""}${g.locked_by ? ` by ${esc(g.locked_by)}` : ""}, from before personal codes. Nobody has a code yet.</p>${issue("Give everyone their code")}${release}`;
   }
   if (g.status === "on") {
-    const rate = g.final_rate ?? groupRate(n), past = pastBalance(dep), code = esc(g.code ?? "");
-    let s = `<p style="margin:0 0 .4rem">Code <strong>${code}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Books until the departure.</p>
-<p style="margin:0 0 .4rem">Paid guests counted: <strong>${n}</strong>. Group discount: <strong>${usd(rate)} per person</strong>. Balance date: ${esc(balanceDateText(dep))}.</p>`;
-    if (!g.trued_up_at) {
-      s += `<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="save_count"><label>Paid guests on the code <input name="deposits" type="number" min="0" max="99" value="${n}" style="width:5rem"></label> <button class="btn" type="submit">Save count</button>
-<br><small>Every guest who booked with code ${code} and paid a deposit${past ? " by the balance date" : ""}, the organizer included. Each one adds ${usd(RATE_STEP)} per person, up to ${usd(RATE_CAP)}.</small></form>`;
+    const rate = g.final_rate ?? groupRate(n), past = balanceReached(dep);
+    let s = `<p style="margin:0 0 .4rem">On since ${g.on_at ? esc(niceDate(g.on_at)) : "?"}. Books until the departure.${g.code ? ` Older group code <strong>${esc(g.code)}</strong> is also out.` : ""}</p>
+<p style="margin:0 0 .4rem">Guest bookings counted: <strong>${n}</strong>. Group discount: <strong>${usd(rate)} per person</strong>. Balance date: ${esc(balanceDateText(dep))}.</p>`;
+    if (codes.length) {
+      s += `<details${unsent.length ? " open" : ""}><summary>${codes.length} personal code${codes.length === 1 ? "" : "s"}${unsent.length ? `, ${unsent.length} not sent yet` : ""}</summary><ul style="margin:.3rem 0">${codes.map((c) =>
+        `<li><strong>${esc(c.pc.code)}</strong>: ${usd(c.pc.amount)} per person, use limit ${c.pc.uses}, ${esc(c.name)}. ${c.pc.sent_at ? `Sent ${esc(niceDate(c.pc.sent_at))}.` : "Not sent: make it in WeTravel first."}</li>`).join("")}</ul></details>`;
     }
-    if (past && !g.trued_up_at) {
-      s += `<p style="margin:.5rem 0 .4rem"><strong>Final group discount ${usd(rate)} per person.</strong> ${rate > RATE_STEP
-        ? `In WeTravel, add a custom discount of ${usd(rate - RATE_STEP)} per person to each booking made with code ${code}, and raise the code to ${usd(rate)} for later bookings.`
-        : `The code&rsquo;s ${usd(RATE_STEP)} is the whole discount, so no booking needs a custom discount.`}</p>
-<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="trued_up"><button class="btn" type="submit">Mark done</button></form>`;
+    if (unsent.length) {
+      s += `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="codes_made"><button class="btn" type="submit">Codes made, send them</button> <small>First make each unsent code above in WeTravel, on this departure&rsquo;s trip, for its amount and use limit. This emails each person their code.</small></form>`;
+    }
+    if (missing) s += issue(`Give ${missing} more ${missing === 1 ? "person" : "people"} a code`);
+    if (!g.trued_up_at) {
+      s += `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="save_count"><label>Guests who booked <input name="deposits" type="number" min="0" max="99" value="${n}" style="width:5rem"></label> <button class="btn" type="submit">Save count</button>
+<br><small>Every guest on this rally who booked this departure and paid a deposit${past ? " by today" : ""}, not counting the organizer. A couple counts as 2. Each one adds ${usd(RATE_STEP)} per person, up to ${usd(RATE_CAP)}. New codes take the new discount.</small></form>`;
+    }
+    if (!g.trued_up_at) {
+      const owed = codes.filter((c) => rate > c.pc.amount).map((c) => `<li>${esc(c.name)} (code ${esc(c.pc.code)}): take ${usd(rate - c.pc.amount)} per person off the balance, if they booked with the code.</li>`);
+      if (o.booked === "Yes" && !o.my_code) owed.unshift(`<li>${esc(o.name)} (organizer, booked before the rally): take ${usd(rate)} per person off the balance.</li>`);
+      s += past
+        ? `<p style="margin:.5rem 0 .4rem"><strong>Balance date: final group discount ${usd(rate)} per person.</strong> ${owed.length
+          ? "Today, before balances are taken, add a custom discount in WeTravel to each of these bookings:"
+          : "Every code already carries the final discount, so no booking needs a custom discount."}</p>${owed.length ? `<ul style="margin:.3rem 0">${owed.join("")}</ul>` : ""}
+<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="trued_up"><button class="btn" type="submit">Mark done</button></form>`
+        : owed.length ? `<details style="margin-top:.4rem"><summary>At today&rsquo;s count, what each booking would get off its balance</summary><ul style="margin:.3rem 0">${owed.join("")}</ul><small>Nothing to do yet. On the balance date, ${esc(balanceDateText(dep))}, this list is final.</small></details>` : "";
     } else if (g.trued_up_at) {
-      s += `<p style="margin:.4rem 0 0">Balance-date steps marked done ${esc(niceDate(g.trued_up_at))}. Final discount ${usd(rate)} per person.</p>`;
+      s += `<p style="margin:.4rem 0 0">Balance-date steps marked done ${esc(niceDate(g.trued_up_at))}. Final discount ${usd(rate)} per person, and new codes carry it.</p>`;
     }
     return s + release;
   }
@@ -657,7 +680,7 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
       const n = t[d.code] ?? 0, g = groupOf(o, d.code);
       const hidden = `<input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="dep" value="${d.code}">`;
       let act = "";
-      if (isRateRally(o)) act = rateAdminAct(o, d.code, g, hidden);
+      if (isRateRally(o)) act = rateAdminAct(o, d.code, g, hidden, joins);
       else if (g.status === "waiting_code" || (g.status === "forming" && n >= GROUP_MIN)) {
         act = `Waiting for the group code${g.reached_at ? ` since ${esc(niceDate(g.reached_at))}` : ""}. It goes out on its own, usually within 10 minutes. If it hasn't after an hour, see column E of the Group Organizers tab in the R66-2027 Guests sheet.`;
       } else if (g.status === "on") {
@@ -695,7 +718,7 @@ ${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" :
 </article>`;
   }).join("");
   const body = `<header class="sub-hero"><div class="wrap"><span class="label">Team only</span><h1>Rally admin</h1>
-<p class="lede">${rows.length} organizer${rows.length === 1 ? "" : "s"}. Each rally&rsquo;s group code is made on the Group Organizers sheet when the rally starts. When a departure reaches ${GROUP_MIN}, the code goes out on its own to everyone who picked it, with 10 days to book. Rate rallies (started from 11 pm Central on 17 Dec 2026) work differently: the first date anyone books is the departure, its ${usd(RATE_STEP)} code goes to everyone who picked it, and the discount grows by ${usd(RATE_STEP)} per paid guest up to ${usd(RATE_CAP)}, settled by hand on the balance date.</p>
+<p class="lede">${rows.length} organizer${rows.length === 1 ? "" : "s"}. Each rally&rsquo;s group code is made on the Group Organizers sheet when the rally starts. When a departure reaches ${GROUP_MIN}, the code goes out on its own to everyone who picked it, with 10 days to book. Rate rallies (started from 11 pm Central on 17 Dec 2026) work differently: the rally&rsquo;s one departure is the organizer&rsquo;s single date or the first date anyone books, everyone on it gets their own code worth the discount at the time, and the discount grows by ${usd(RATE_STEP)} per guest who books, up to ${usd(RATE_CAP)}. You count bookings here, and settle the difference by hand on the balance date.</p>
 ${flash ? `<p class="lede" style="background:#E7FB20;color:#04421D;padding:.5rem .9rem;border-radius:10px;display:inline-block">${esc(flash)}</p>` : ""}
 <p style="font-size:.9rem">Signed in as ${esc(who)}. <a style="color:#fff" href="/rally-admin/out">Sign out</a></p>
 </div></header>

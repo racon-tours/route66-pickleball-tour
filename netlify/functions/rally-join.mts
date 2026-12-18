@@ -4,7 +4,7 @@ import { roommateOn, useBase,
   depCode, normJoin, turnstileOk, send, NOTIFY_TO, bookingOpen, isRateRally, depShort,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
-import { requestGroupCode, lockRateDeparture } from "../lib/rally-code.mts";
+import { requestGroupCode, lockRateDeparture, issuePersonCodes } from "../lib/rally-code.mts";
 import { trap, ok } from "../lib/problem.mts";
 
 /**
@@ -19,7 +19,8 @@ import { trap, ok } from "../lib/problem.mts";
  * with `book=<departure>`: the first such press locks the rally to that date (lockRateDeparture). A book press needs
  * only the email and the spam check when the email is already signed up on this rally or is the organizer's; a new
  * email signs up in the same step and needs the usual name, who's coming and the opt-in box. The booked date is added
- * to the sign-up's dates.
+ * to the sign-up's dates. Once a rate rally has its departure, each sign-up on it gets a code of their own
+ * (issuePersonCodes) to go ahead and book with.
  */
 const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 
@@ -90,6 +91,12 @@ export default async (req: Request, ctx: Context) => {
   await putJoin(ctx, j);
 
   const lock = book ? await lockRateDeparture(ctx, o, book, email) : null;
+  // The lock may have given this sign-up its code: read it back so nothing below writes over it.
+  if (lock?.locked) j = normJoin((await store(ctx).get(`join/${o.token}/${await emailKey(j.email)}`, { type: "json" })) as Join | null) ?? j;
+  // Rate rallies: once the rally has its departure, everyone on it gets a code of their own (the lock above already
+  // gave one to everyone who had picked the date, this sign-up included).
+  const heldNow = isRateRally(o) ? rallyDeparture(o) : "";
+  if (heldNow && j.departures.includes(heldNow) && !j.my_code) await issuePersonCodes(ctx, o, heldNow, j);
 
   const joins = await listJoins(ctx, o.token);
   if (!joins.some((x) => x.email === j.email)) joins.push(j); // in case the list lags the write
@@ -122,6 +129,7 @@ export default async (req: Request, ctx: Context) => {
   if (joinChanged) await putJoin(ctx, j);
 
   const waiting = j.departures.filter((d) => groupOf(o, d).status === "waiting_code");
+  if (heldNow && j.my_code) (j.my_code.sent_at ? open : waiting).push(heldNow);
   // A book press from someone already signed up whose dates didn't change only needs the lock (and the organizer's
   // email about it), not another confirmation and count.
   if (!book || !prev || changed) {
