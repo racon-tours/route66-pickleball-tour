@@ -487,12 +487,12 @@ export const flyerUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/flyer`;
 export const tagged = (o: Organizer, via: string) => `${rallyUrl(o)}?via=${encodeURIComponent(via)}`;
 
 export function shareText(o: Organizer, url: string) {
-  if (isRateRally(o)) return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking, and the more of us who book, the bigger the group discount for everyone: ${url}`;
+  if (isRateRally(o)) return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Sign up for the dates you could make and you'll get a code of your own to book with. The more of us who book, the bigger the group discount for everyone: ${url}`;
   return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing: ${url}`;
 }
 /** Goes to social media and club newsletters, so a rate rally's post names no dollar amounts. */
 export function postText(o: Organizer) {
-  if (isRateRally(o)) return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Tick the dates you could make on my rally page. It's not a booking, and the more of us who book, the bigger the group discount for everyone: ${tagged(o, "post")}`;
+  if (isRateRally(o)) return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Sign up on my rally page for the dates you could make, and you'll get a code of your own to book with whenever you're ready. The more of us who book, the bigger the group discount for everyone, and we all get the group's final discount before our balances are due: ${tagged(o, "post")}`;
   return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Tick the dates you could make on my rally page. It's not a booking and there's nothing to pay unless 12 of us pick the same dates: ${tagged(o, "post")}`;
 }
 

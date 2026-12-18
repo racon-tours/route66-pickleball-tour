@@ -4,7 +4,7 @@
 import {
   Organizer, Join, Mail, SITE, GROUP_MIN, SECOND_SEAT_AT, esc, depText, niceDate, rallyUrl, orgPageUrl, flyerUrl,
   tagged, shareText, postText, base, countText, depShort, groupOf, orgDates, isRateRally, rallyDeparture, currentRate,
-  RATE_STEP, RATE_CAP, balanceDateText, type PersonCode,
+  RATE_STEP, RATE_CAP, balanceDateText, launchOn, LAUNCH_OFF, type PersonCode,
 } from "./rally.mts";
 
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
@@ -114,7 +114,7 @@ function rateKitEmail(o: Organizer): Mail {
       ? `Your rally travels together on ${esc(depText(held))}. Friends sign up on your page, and each of them gets a code of their own by email to book with. There&rsquo;s no need to wait for anyone: everyone can book as soon as they have their code.`
       : "Friends sign up on your page and tick the dates they could make. Your rally travels together on one departure: the first of your dates that anyone books. Whoever&rsquo;s ready presses Book this date on your page. That can be you.",
     ...(held ? [] : ["From then on, everyone on that date gets a code of their own by email, and can go ahead and book. There&rsquo;s no need to wait for anyone."]),
-    `Each code is worth the group discount at the time we send it, taken off per person at checkout. Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
+    `Each code is worth the group discount at the time we send it, taken off per person at checkout.${launchOn() ? ` Codes we send by December 31 also include our ${usd(LAUNCH_OFF)} launch discount, up to ${CAP} per person in all.` : ""} Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
     `You&rsquo;ve already earned your group its first ${STEP} off per person, just by starting this rally. Every guest who books and pays a deposit adds another ${STEP} off per person for everyone, up to ${CAP} per person.`,
     `We count the bookings on the balance date, 75 days before departure. Everyone in your group gets the group&rsquo;s final discount before their balance is due: we take whatever more the group earned off each booking then. So nobody loses out by booking early.`,
     ...(o.booked === "Yes" && held ? ["You told us you&rsquo;ve already booked this departure, so you don&rsquo;t need a code. You get the group&rsquo;s final discount on your booking the same way."] : []),

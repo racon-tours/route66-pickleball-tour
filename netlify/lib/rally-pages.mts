@@ -430,7 +430,9 @@ ${shareScript(o)}
 ${CLUB_JS}
 <script src="https://pickle.tours/attrib.js" defer></script>
 ${openDeps.length ? (bookingPlatform() === "wetravel" ? WT_EMBED_JS : taScript(openDeps)) : ""}`;
-  return page(`Let's rally up on Route 66! ${o.first}'s group`, `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o), image: `${base()}${RALLY_IMG.link}` });
+  return page(`Let's rally up on Route 66! ${o.first}'s group`, isRateRally(o)
+    ? `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Sign up for the dates you could make, then book with your own code. The more who book, the bigger the group discount.`
+    : `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o), image: `${base()}${RALLY_IMG.link}` });
 }
 
 const STATUS_TEXT: Record<string, string> = {
@@ -552,7 +554,7 @@ h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:54
 .lede{font-size:19px;max-width:6in;margin:0}
 .fnote{font-size:18px;font-style:italic;max-width:5.8in;margin:0;background:#fff;border-radius:16px;padding:.14in .2in;border-left:6px solid #D40000}
 .fnote span{font-style:normal;font-weight:700}
-.qr{width:2.6in;height:2.6in;background:#fff;padding:.12in;border-radius:14px;border:3px solid #2E2925}
+.qr{width:2.4in;height:2.4in;background:#fff;padding:.12in;border-radius:14px;border:3px solid #2E2925}
 .qr svg{width:100%;height:100%;display:block}
 .steps{font-size:17px;margin:0;text-align:left;max-width:6in}
 .steps li{margin:.04in 0}
@@ -572,9 +574,9 @@ h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:54
   <div class="qr" role="img" aria-label="QR code to ${esc(o.first)}'s rally page">${qrSvg}</div>
   <p class="url">${esc(rallyUrl(o).replace("https://", ""))}</p>
   <ol class="steps">${isRateRally(o) ? `
-    <li>Scan the code and tick every departure you could make.</li>
-    <li>It&rsquo;s not a booking, and ticking a date costs nothing.</li>
-    <li>The more of us who book, the bigger the group discount for everyone.</li>` : `
+    <li>Scan the code and sign up for the dates you could make. It costs nothing.</li>
+    <li>You get your own code by email. Book whenever you&rsquo;re ready.</li>
+    <li>The more of us who book, the bigger the group discount. Everyone gets the final discount before their balance is due.</li>` : `
     <li>Scan the code and tick every departure you could make.</li>
     <li>It&rsquo;s not a booking: nothing to pay unless ${GROUP_MIN} of us pick the same dates.</li>
     <li>When ${GROUP_MIN} do, we all get the group code and 3 business days to book.</li>`}
