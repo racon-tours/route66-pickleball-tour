@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import {
   ClubRecord, putClub, store, isProduction, isFree, slugProblem, codeProblem, normCodePrefix, SITE,
-  CODE_SUFFIX, TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES, PICKLE, clientIp,
+  TERMS_VERSION, html, STATES, BLOCKED_STATES, HELD_STATES, BENEFIT_ONLY_STATES, PLANS, type Plan, PICKLE, clientIp,
 } from "../lib/clubs.mts";
 import { registerPage, registeredPage, notFound } from "../lib/pages.mts";
 import { problem, trap, ok } from "../lib/problem.mts";
@@ -92,12 +92,12 @@ async function ensureField() {
 
 export interface Signup {
   club_name: string; short: string; contact_name: string; contact_title: string; email: string; phone: string;
-  address_1: string; city: string; state: string; zip: string; website: string;
+  address_1: string; city: string; state: string; zip: string; website: string; plan: string;
 }
 
 const blank = (email = "", short = ""): Signup => ({
   club_name: "", short, contact_name: "", contact_title: "", email, phone: "",
-  address_1: "", city: "", state: "", zip: "", website: "",
+  address_1: "", city: "", state: "", zip: "", website: "", plan: "",
 });
 
 async function submit(req: Request, ctx: Context) {
@@ -109,7 +109,7 @@ async function submit(req: Request, ctx: Context) {
     club_name: s("club_name", 120), short: s("short", 30), contact_name: s("contact_name", 120),
     contact_title: s("contact_title", 120), email: s("email", 200).toLowerCase(), phone: s("phone", 40),
     address_1: s("address_1", 200), city: s("city", 80), state: s("state", 2).toUpperCase(), zip: s("zip", 10),
-    website: s("website", 200),
+    website: s("website", 200), plan: s("plan", 20),
   };
   const fromPickle = s("from", 20) === "pickle.tours";
   const open = registrationOpen(ctx);
@@ -117,7 +117,9 @@ async function submit(req: Request, ctx: Context) {
   const fail = (msg: string) => html(registerPage(v, true, msg), 422);
 
   if (!v.club_name) return fail("Please add your club's name.");
-  // No state on the form (Mike, 30 Nov 2026): a club's state says nothing about where its members live.
+  // The state is back on the pickle.tours form (18 Dec 2026) only to apply the Florida plan rule below.
+  if (v.state && !STATES[v.state]) return fail("Please pick your club's state.");
+  if (fromPickle && !v.state) return fail("Please pick your club's state.");
   if (v.state && BLOCKED_STATES.has(v.state)) {
     await alertMike(ctx, `Club registration from ${STATES[v.state]} needs you: ${v.club_name || "(no name)"}`,
       `${v.club_name} (${v.state}) tried to register for the club referral program. Registration is closed in ${STATES[v.state]}, so nothing was saved and they were told we'll be in touch.\n\n` +
@@ -125,9 +127,16 @@ async function submit(req: Request, ctx: Context) {
     return html(registerPage(v, true, undefined, true), 200);
   }
   const held = !!v.state && HELD_STATES.has(v.state);
+  // Plan choice (Mike, 18 Dec 2026). Older forms with no plan field register as referral, as before.
+  if (fromPickle && !v.plan) return fail("Please choose your club's plan.");
+  const plan: Plan = v.plan === "benefit" ? "benefit" : "referral";
+  if (v.state && BENEFIT_ONLY_STATES.has(v.state) && plan !== "benefit") {
+    return fail(`Clubs in ${STATES[v.state]} can choose the $750 member benefit only, with no referral fee.`);
+  }
+  const P = PLANS[plan];
   const pre = normCodePrefix(v.short);
   const slug = pre.toLowerCase();
-  const code = pre + CODE_SUFFIX;
+  const code = pre + P.suffix;
   const cp = codeProblem(pre) ?? slugProblem(slug);
   if (cp) return fail(`Short name: ${cp}`);
   if (!v.contact_name || !v.contact_title) return fail("Please add your name and title.");
@@ -151,7 +160,7 @@ async function submit(req: Request, ctx: Context) {
     registration: {
       slug, code, terms_version: TERMS_VERSION, signer_name: v.contact_name, signer_title: v.contact_title,
       signer_email: v.email, agreed_at: now, agreed_ip: clientIp(req),
-      mailerlite_optin: true,
+      mailerlite_optin: true, plan,
     },
   };
   const st = store(ctx);
@@ -182,13 +191,15 @@ async function submit(req: Request, ctx: Context) {
     `**${v.club_name}** · self-signup ${now.slice(0, 10)}`,
     ``,
     `**Link:** route66pickleballtour.com/${slug}`,
-    `**Code to create in Tour Amigo:** ${code} ($500 off per person)`,
+    `**Plan:** ${plan === "benefit" ? "Member benefit only" : "Referral"} (${P.label})`,
+    `**Code:** ${code} ($${P.amount} off per person)`,
     ``,
     `**Contact:** ${v.contact_name}, ${v.contact_title}`,
     `**Email:** ${v.email}`,
     `**Phone:** ${v.phone}`,
     `**Address:** take from the club's website`,
     `**Website:** ${website || "(none given)"}`,
+    `**State:** ${v.state ? STATES[v.state] : "(not given)"}`,
     ``,
     `Agreed to the Club Referral Agreement v${TERMS_VERSION} on ${now.slice(0, 16).replace("T", " ")} UTC.`,
     `MailerLite tag: ${rec.registration!.mailerlite_ok ? "done" : "FAILED — check"}`,
@@ -197,7 +208,7 @@ async function submit(req: Request, ctx: Context) {
     ``,
     held
       ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac.`
-      : `**Next:** nothing. The nightly Tour Amigo task creates ${code} ($500 off per person) within 24 hours.`,
+      : `**Next:** nothing. Once they confirm their email, the club-kit Worker makes the kit and creates ${code} ($${P.amount} off per person) in WeTravel.`,
   ].join("\n");
   if (tk && tt && isProduction(ctx)) {
     try {
@@ -228,7 +239,7 @@ async function submit(req: Request, ctx: Context) {
   await alertMike(ctx, `New club affiliate${held ? ` (on hold, ${v.state})` : ""}: ${v.club_name} (${code})`, desc.replace(/\*\*/g, ""), v.email);
 
   // Signed up from the pickle.tours/clubs landing page: send them back to that site's thank-you page.
-  if (fromPickle) return redirect(`${PICKLE_THANKS}?code=${encodeURIComponent(code)}${held ? "&held=1" : ""}`);
+  if (fromPickle) return redirect(`${PICKLE_THANKS}?code=${encodeURIComponent(code)}&plan=${plan}${held ? "&held=1" : ""}`);
   return html(registeredPage(v.club_name, v.email, held ? STATES[v.state] : undefined));
 }
 

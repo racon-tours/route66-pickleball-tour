@@ -23,6 +23,19 @@ export function clientIp(req: Request): string | undefined {
 }
 export const CODE_SUFFIX = "500"; // e.g. ABQE500. Was "MEMBER500" (Nov 2026) and "FAM" before that — never use FAM: travel advisors read it as "familiarization trip"
 const LEGACY_SUFFIXES = ["MEMBER500", "FAM"]; // checked before CODE_SUFFIX so MPCMEMBER500 -> MPC
+
+/**
+ * Two club plans (Mike, 18 Dec 2026). The plan is chosen on the sign-up form and shows in the code's last digits.
+ *   referral: members save $500 per person (<SHORT>500) and the club earns a $500 referral fee per booking.
+ *   benefit:  members save $750 per person (<SHORT>750); no referral fee, nothing to disclose.
+ * Clubs in BENEFIT_ONLY_STATES (FL) can only choose the benefit plan.
+ */
+export type Plan = "referral" | "benefit";
+export const PLANS: Record<Plan, { suffix: string; amount: number; label: string }> = {
+  referral: { suffix: "500", amount: 500, label: "$500 off per person for members, $500 referral fee per booking for the club" },
+  benefit: { suffix: "750", amount: 750, label: "$750 off per person for members, no referral fee" },
+};
+export const planOf = (code: string): Plan => (/750$/.test(String(code).toUpperCase()) ? "benefit" : "referral");
 export const SITE = "https://route66pickleballtour.com";
 
 export const RESERVED = new Set([
@@ -65,6 +78,7 @@ export interface ClubRecord {
     agreed_at: string;
     agreed_ip?: string;
     mailerlite_optin: boolean;
+    plan?: Plan;                 // missing on clubs registered before 18 Dec 2026 = referral
     mailerlite_ok?: boolean;
   };
 }
@@ -93,6 +107,9 @@ export const BLOCKED_STATES = stateSet("CLUB_BLOCKED_STATES", "HI");
  * Release with clubs.py release.
  */
 export const HELD_STATES = stateSet("CLUB_HELD_STATES", "");
+
+/** Clubs in these states can only choose the $750 member-benefit plan, with no referral fee (Mike, 18 Dec 2026: FL). Env: CLUB_BENEFIT_ONLY_STATES. */
+export const BENEFIT_ONLY_STATES = stateSet("CLUB_BENEFIT_ONLY_STATES", "FL");
 
 export function isProduction(ctx: any): boolean {
   return ctx?.deploy?.context === "production";
@@ -163,7 +180,7 @@ export function slugProblem(slug: string): string | null {
 
 export function normCodePrefix(v: string): string {
   let p = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  for (const sfx of [...LEGACY_SUFFIXES, CODE_SUFFIX]) {
+  for (const sfx of [...LEGACY_SUFFIXES, CODE_SUFFIX, "750"]) {
     if (p.endsWith(sfx) && p.length > sfx.length) { p = p.slice(0, -sfx.length); break; }
   }
   return p;

@@ -61,9 +61,13 @@ async function check(ctx: Context, url: URL) {
   if (kind === "code") {
     const pre = normCodePrefix(raw);
     const p = codeProblem(pre);
-    const v = pre + CODE_SUFFIX;
+    // Plans (18 Dec 2026): ?plan=benefit shows the $750 code. A short name is free only if neither plan's code
+    // nor its link is taken, so two clubs never share one short name.
+    const v = pre + (url.searchParams.get("plan") === "benefit" ? "750" : CODE_SUFFIX);
     if (p) return json({ ok: false, value: v, message: p });
-    return json((await isFree(ctx, "code", v, token)) ? { ok: true, value: v } : { ok: false, value: v, message: `${v} is taken. Try another.` });
+    const free = (await isFree(ctx, "code", pre + CODE_SUFFIX, token)) && (await isFree(ctx, "code", pre + "750", token))
+      && (await isFree(ctx, "slug", pre.toLowerCase(), token));
+    return json(free ? { ok: true, value: v } : { ok: false, value: v, message: `${pre} is taken. Try another short name.` });
   }
   return json({ ok: false, message: "bad request" });
 }
