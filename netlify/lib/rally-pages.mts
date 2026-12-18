@@ -3,7 +3,7 @@ import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, 
 import {
   type GroupState, Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
   isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText, orgDates, joinableDates,
-  isRateRally, rallyDeparture, currentRate, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance,
+  isRateRally, rallyDeparture, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance,
 } from "./rally.mts";
 import { rateCodesOn } from "./rally-code.mts";
 
@@ -240,7 +240,7 @@ function rateFaq(o: Organizer) {
   return `<div class="faq-group">${[
     q("Does ticking a date commit me to anything?", "No. It isn't a booking, and it costs nothing. It only tells us which departures you could make."),
     q("Can I tick more than one date?", "Yes, tick every one that works. The group travels together on one departure: the first date anyone books."),
-    q("How much is the group discount?", `${usd(RATE_STEP)} off per person for ${esc(o.first)} starting the rally, plus ${usd(RATE_STEP)} for each guest who books with the group code and pays a deposit, up to ${usd(RATE_CAP)} per person. It&rsquo;s ${usd(currentRate(o))} per person right now.`),
+    q("How much is the group discount?", `${usd(RATE_STEP)} off per person for ${esc(o.first)} starting the rally, plus ${usd(RATE_STEP)} for each guest who books with the group code and pays a deposit, up to ${usd(RATE_CAP)} per person. It&rsquo;s ${usd(currentRate(o))} per person right now, so the group is saving ${usd(currentSavings(o))} in all.`),
     q("When does the discount come off?", `The group code takes ${usd(RATE_STEP)} off per person when you book. On the balance date, 75 days before departure, we count the bookings and take the rest off everyone&rsquo;s balance. After that the discount is final, and anyone who books later gets the final discount with the code.`),
     q("Is there a minimum group size or a deadline?", "No. There&rsquo;s no minimum, and you can book with the code any time before the departure, while seats last."),
     q("What kind of booking is it?", `An ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>, with the usual deposit, balance and cancellation rules.`),
@@ -275,8 +275,8 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
   // Rate rallies: the group discount, which this page may show in dollars (rally pages are noindex; Mike: "rally
   // discounts aren't public", so never on /groups or in share posts).
   const rateNote = !rate ? "" : held && pastBalance(held)
-    ? `<p class="ratenote">Final group discount: <strong>${usd(currentRate(o))} per person</strong>.</p>`
-    : `<p class="ratenote">Group discount now <strong>${usd(currentRate(o))} per person</strong>. Each guest who books adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)}.</p>`;
+    ? `<p class="ratenote">Final group discount: <strong>${usd(currentRate(o))} per person</strong>, so the group is saving <strong>${usd(currentSavings(o))}</strong> in all.</p>`
+    : `<p class="ratenote">The group is saving <strong>${usd(currentSavings(o))}</strong> in all so far: <strong>${usd(currentRate(o))} per person</strong>. Each guest who books adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)}.</p>`;
   // Rate rallies with no departure yet: a Book button per date. The first date anyone books is the rally's departure.
   const bookDates = rate && !held ? `<div class="bookdate" id="book-date">
         <h3>Ready to book?</h3>
@@ -456,6 +456,7 @@ export function organizerPage(o: Organizer, t: Record<string, number>) {
     <div><dt>Your rally&rsquo;s departure</dt><dd>${held ? esc(depText(held)) : "Not yet: the first of your dates that anyone books"}</dd></div>
     <div><dt>Bookings counted</dt><dd>${rateCount(o)}</dd></div>
     <div><dt>Group discount${held && pastBalance(held) ? " (final)" : " now"}</dt><dd><strong>${usd(currentRate(o))} per person</strong></dd></div>
+    <div><dt>Group saving in all</dt><dd><strong>${usd(currentSavings(o))}</strong></dd></div>
     ${held ? `<div><dt>Balance date</dt><dd>${esc(balanceDateText(held))}</dd></div>` : ""}
   </dl>
   <p class="gnote">You earned the first ${usd(RATE_STEP)} per person by starting the rally. Each guest who books with your group code and pays a deposit adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person. Book with the code yourself and your booking counts too. We count bookings by hand as deposits come in, and the count is final on the balance date, 75 days before departure.</p>`;

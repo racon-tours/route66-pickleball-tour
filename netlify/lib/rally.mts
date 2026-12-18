@@ -70,6 +70,10 @@ export function currentRate(o: Organizer): number {
   const g = held ? o.groups[held] : undefined;
   return g?.final_rate ?? groupRate(g?.deposits ?? 0);
 }
+/** What the whole group is saving in all (Mike, 17 Dec 2026): the organizer plus each paid guest counted, times the
+ *  per-person discount. $100 when the rally starts, $900 at two paid guests, $2,500 at four. */
+export const groupSavings = (count: number, rate = groupRate(count)) => rate * (1 + Math.max(0, Math.floor(count || 0)));
+export const currentSavings = (o: Organizer) => groupSavings(rateCount(o), currentRate(o));
 /** Paid guests counted on a rate rally's departure (entered by hand in /rally-admin). */
 export function rateCount(o: Organizer): number {
   const held = rallyDeparture(o);
