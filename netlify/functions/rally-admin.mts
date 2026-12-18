@@ -10,9 +10,12 @@ import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } 
 import { fetchSeats, seatCheck } from "../lib/rally-seats.mts";
 
 /**
- * route66pickleballtour.com/rally-admin — the team's view of every rally, and where group codes are sent.
- * Sign-in is by emailed link, only for addresses in RALLY_ADMIN_EMAILS (default mike@pickle.tours), so no
- * password or key passes through anyone. The link works once, for 15 minutes; the session lasts 7 days.
+ * Rally admin: the team's view of every rally, and where group codes are sent.
+ * On the live site it's reached only through work.pickle.tours/rally-admin (Mike, 18 Dec 2026: "our backend admin
+ * should all be accessible from work.pickle.tours, never route66pickleballtour.com"). The pdt-work Worker signs the
+ * person in (texted link, Mike or Trina) and forwards each request here with X-Work-Key, whose SHA-256 must match
+ * WORK_ADMIN_KEY_SHA256, and X-Work-Who. Any other request for /rally-admin on the live site is sent to
+ * work.pickle.tours. Test copies keep the emailed sign-in link below (RALLY_ADMIN_EMAILS), so testing still works.
  *
  *   GET  /rally-admin           list (or the sign-in form)
  *   POST /rally-admin/link      email a sign-in link
@@ -46,11 +49,38 @@ async function session(req: Request, ctx: Context): Promise<{ email: string; sid
 
 const csrfFor = async (sid: string) => (await sha256Hex(`${sid}:csrf`)).slice(0, 32);
 
+export const WORK_ADMIN = "https://work.pickle.tours/rally-admin";
+/** A request forwarded by work.pickle.tours, with who is signed in there. */
+async function fromWork(req: Request): Promise<{ email: string; sid: string } | null> {
+  const want = (Netlify.env.get("WORK_ADMIN_KEY_SHA256") || "").trim().toLowerCase();
+  const key = (req.headers.get("x-work-key") || "").trim();
+  const who = (req.headers.get("x-work-who") || "").trim();
+  if (!/^[a-f0-9]{64}$/.test(want) || key.length < 32 || !/^(Mike|Trina)$/.test(who)) return null;
+  const got = await sha256Hex(key);
+  let d = 0;
+  for (let i = 0; i < 64; i++) d |= got.charCodeAt(i) ^ want.charCodeAt(i);
+  return d === 0 ? { email: who, sid: `${got}:${who}` } : null;
+}
+/** On work.pickle.tours the page's own images come from this site, and Sign out is the dashboard's. */
+async function viaWork(res: Response): Promise<Response> {
+  const body = (await res.text())
+    .replaceAll('="/assets/', '="https://route66pickleballtour.com/assets/')
+    .replace('href="/rally-admin/out">Sign out</a>', 'href="/">Work dashboard</a> · <a style="color:#fff" href="/logout">Sign out</a>');
+  return new Response(body, { status: res.status, headers: res.headers });
+}
+
 export default async (req: Request, ctx: Context) => {
   useBase(req, ctx);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "");
   const st = store(ctx);
+  const work = await fromWork(req);
+  // Live site: only through work.pickle.tours.
+  if (isLive() && !work) return redirect(WORK_ADMIN);
+  if (work) {
+    if (path === "/rally-admin/link" || path === "/rally-admin/in") return redirect("/rally-admin");
+    if (path === "/rally-admin/out") return redirect("/logout");
+  }
 
   if (path === "/rally-admin/link" && req.method === "POST") {
     const f = await req.formData().catch(() => null);
@@ -86,7 +116,7 @@ export default async (req: Request, ctx: Context) => {
     return redirect("/rally-admin", { "Set-Cookie": `${COOKIE}=; Path=/rally-admin; HttpOnly; Secure; SameSite=Lax; Max-Age=0` });
   }
 
-  const me = await session(req, ctx);
+  const me = work ?? (await session(req, ctx));
   if (!me) return htmlResponse(adminSignInPage(false), 200, { "X-Robots-Tag": "noindex" });
   const csrf = await csrfFor(me.sid);
 
@@ -241,7 +271,8 @@ export default async (req: Request, ctx: Context) => {
     rows.push({ o, joins, t: tally(joins) });
     for (const [d, g] of Object.entries(o.groups)) if (g.status === "confirmed") seatsUsed[d] = (seatsUsed[d] ?? 0) + (g.seats_awarded ?? 0);
   }
-  return htmlResponse(adminPage(rows, csrf, seatsUsed, url.searchParams.get("m") ?? "", me.email), 200, { "X-Robots-Tag": "noindex" });
+  const page = htmlResponse(adminPage(rows, csrf, seatsUsed, url.searchParams.get("m") ?? "", me.email), 200, { "X-Robots-Tag": "noindex" });
+  return work ? viaWork(page) : page;
 };
 
 export const config: Config = { path: ["/rally-admin", "/rally-admin/:step"] };

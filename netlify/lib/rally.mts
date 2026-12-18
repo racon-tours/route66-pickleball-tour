@@ -507,6 +507,8 @@ export const isLive = () => PROD;
 /** Cloudflare's public always-pass test sitekey, used on test copies (the live key only works on the live domain). */
 export const TEST_SITEKEY = "1x00000000000000000000AA";
 export const base = () => BASE;
+/** Rally admin: on work.pickle.tours for the live site (Mike, 18 Dec 2026); a test copy keeps its own. */
+export const adminUrl = () => (PROD ? "https://work.pickle.tours/rally-admin" : `${BASE}/rally-admin`);
 export const rallyUrl = (o: Organizer) => `${BASE}/rally/${o.slug}`;
 export const orgPageUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/me?k=${o.token}`;
 export const flyerUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/flyer`;
