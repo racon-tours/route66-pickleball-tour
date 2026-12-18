@@ -3,7 +3,7 @@
  * right away; friends tick every 2027 departure they could make. When 12 guests pick the same departure the
  * group is on: the club-kit Worker sets up the rally's code (made on the Group Organizers sheet when the rally
  * started) in the booking system and sends it back here, and everyone who picked that departure gets the code by
- * email with 10 days to book. At 12 deposits the group is confirmed.
+ * email with 3 business days to book (Mike, 17 Dec 2026; it was 10 calendar days). At 12 deposits the group is confirmed.
  *
  * Storage: Netlify Blobs. Production uses store "rally"; every other deploy context uses "rally-preview", so
  * testing never touches real records. Group codes live only here (never in git: this repo is public).
@@ -22,7 +22,16 @@ import { problem } from "./problem.mts";
 
 export const SITE = "https://route66pickleballtour.com";
 export const GROUP_MIN = 12;          // guests on one departure for a group to be on, and deposits to confirm it
-export const BOOK_DAYS = 10;          // calendar days to book once the code goes out (Mike, 13 Dec 2026)
+export const BOOK_BUSINESS_DAYS = 3;
+/** Organizers who accepted the Group Organizer Terms before the 17 Dec 2026 version keep the old 10 calendar days
+ *  (terms 11.1 and 3.3, Mike approved the change 17 Dec 2026). */
+export const OLD_TERMS_BEFORE = "2026-12-17T18:00:00.000Z";
+export const OLD_BOOK_DAYS = 10;  // business days to book once the code goes out (Mike, 17 Dec 2026: was 10 calendar days)
+/** US federal holidays (observed dates) that don't count as business days for the booking window. */
+export const HOLIDAYS = new Set([
+  "2026-12-25", "2027-01-01", "2027-01-18", "2027-02-15", "2027-05-31", "2027-06-18", "2027-07-05",
+  "2027-09-06", "2027-10-11", "2027-11-11", "2027-11-25", "2027-12-24", "2027-12-31",
+]);
 export const SECOND_SEAT_AT = 24;     // deposits for the organizer's second free seat
 export const SEATS_PER_DEPARTURE = 2; // free organizer seats on each departure, first groups to 12 deposits
 export const TZ = "America/Chicago";
@@ -71,6 +80,11 @@ export interface GroupState {
   confirmed_at?: string;
   closed_at?: string;
   guests_told_confirmed?: number; // how many guests were emailed that the group is confirmed
+  /** Set by the daily seat check (Mike, 17 Dec 2026): fewer than 13 seats were left on this departure before the rally
+   *  reached 12, so the rally gets its $500 code anyway, first come first served on the seats left. Its emails use the
+   *  "didn't reach 12" wording, and it books until the departure, not for 3 business days. */
+  short?: boolean;
+  short_seats?: number;  // seats WeTravel showed left when the check ran
 }
 
 export interface Organizer {
@@ -288,10 +302,34 @@ export function depShort(code: string): string {
   return `${sm === em ? `${d.start}–${ed}` : `${d.start}–${d.end}`}, 2027`;
 }
 
-/** End of the 10th calendar day after `from`, in Central time, as an ISO instant. */
-export function bookByFrom(from: Date): string {
-  const day = new Date(from.getTime() + BOOK_DAYS * 86400000);
-  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(day);
+/** "2027-03-14" for a departure's first day (all departures are in 2027). */
+export function depStartIso(code: string): string {
+  const d = DEP[code];
+  if (!d) return "";
+  const [mon, day] = d.start.split(" ");
+  const m = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"].indexOf(mon) + 1;
+  return m ? `2027-${String(m).padStart(2, "0")}-${String(Number(day)).padStart(2, "0")}` : "";
+}
+
+/** End (23:59 Central) of the 3rd business day after `from`: weekdays only, US federal holidays skipped. A code
+ *  sent on a Monday books through Thursday; one sent on Friday or the weekend books through Wednesday. */
+export function bookByFrom(from: Date, termsAcceptedAt?: string): string {
+  if (termsAcceptedAt && termsAcceptedAt < OLD_TERMS_BEFORE) return endOfCentralDay(new Date(from.getTime() + OLD_BOOK_DAYS * 86400000));
+  const ymdOf = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+  // Walk calendar days from the Central date of `from`, at noon UTC so a day step never skips or repeats a date.
+  let day = new Date(`${ymdOf(from)}T12:00:00Z`);
+  let left = BOOK_BUSINESS_DAYS;
+  while (left > 0) {
+    day = new Date(day.getTime() + 86400000);
+    const ymd = day.toISOString().slice(0, 10);
+    const dow = day.getUTCDay();
+    if (dow !== 0 && dow !== 6 && !HOLIDAYS.has(ymd)) left--;
+  }
+  return endOfCentralDay(day);
+}
+/** 23:59 Central on the Central date of `d`. */
+function endOfCentralDay(d0: Date): string {
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(d0);
   // 23:59 Central: try both offsets (CDT -5, CST -6) and keep the one that lands on that date.
   for (const off of ["-05:00", "-06:00"]) {
     const d = new Date(`${ymd}T23:59:00${off}`);

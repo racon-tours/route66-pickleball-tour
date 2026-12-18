@@ -54,7 +54,7 @@ ${share.html}
 <p><strong>Here&rsquo;s how it works from here</strong></p>
 <ol>
 <li>Friends sign up on your page and pick their dates. Nothing to pay until your group reaches ${GROUP_MIN} or more, and we&rsquo;ll email everyone when that happens.</li>
-<li>When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 10 days to book with a refundable deposit.</li>
+<li>When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 3 business days to book with a refundable deposit.</li>
 <li>Once ${GROUP_MIN} have booked, the group is confirmed and we book your free seat. At ${SECOND_SEAT_AT}, you earn a second free seat.</li>
 </ol>
 <p><strong>Your kit</strong></p>
@@ -76,7 +76,7 @@ ${share.text}
 
 How it works from here
 1. Friends sign up on your page and pick their dates. Nothing to pay until your group reaches ${GROUP_MIN} or more, and we'll email everyone when that happens.
-2. When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 10 days to book with a refundable deposit.
+2. When ${GROUP_MIN} people pick the same departure, everyone who picked it gets your group code and has 3 business days to book with a refundable deposit.
 3. Once ${GROUP_MIN} have booked, the group is confirmed and we book your free seat. At ${SECOND_SEAT_AT}, you earn a second free seat.
 
 Your printable flyer: ${flyerUrl(o)}
@@ -112,9 +112,9 @@ export function friendEmail(o: Organizer, j: Join, waiting: string[] = [], open:
   const list = (ds: string[]) => ds.map(depShort).join("; ");
   const lines: string[] = [];
   if (open.length) lines.push(`<strong>${esc(list(open))}: ${esc(o.first)}&rsquo;s group is already on.</strong> We&rsquo;ve emailed you the group code separately. Book with it by the date in that email.`);
-  if (waiting.length) lines.push(`<strong>${esc(list(waiting))}: the group has reached ${GROUP_MIN}.</strong> We&rsquo;re setting up the group code and will email it to you soon. Then you&rsquo;ll have 10 days to book.`);
+  if (waiting.length) lines.push(`<strong>${esc(list(waiting))}: the group has reached ${GROUP_MIN}.</strong> We&rsquo;re setting up the group code and will email it to you soon. Then you&rsquo;ll have 3 business days to book.`);
   if (shut.length) lines.push(`<strong>${esc(list(shut))}:</strong> booking with ${esc(o.first)}&rsquo;s group code has closed for ${shut.length === 1 ? "this departure" : "these departures"}. You can still book on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.`);
-  if (forming.length) lines.push(`<strong>${esc(list(forming))}: nothing to pay until ${GROUP_MIN} people pick ${forming.length === 1 ? "it" : "the same one"}.</strong> When that happens we&rsquo;ll email you ${esc(o.first)}&rsquo;s group code, and you&rsquo;ll have 10 days to book at the group price with a deposit.`);
+  if (forming.length) lines.push(`<strong>${esc(list(forming))}: nothing to pay until ${GROUP_MIN} people pick ${forming.length === 1 ? "it" : "the same one"}.</strong> When that happens we&rsquo;ll email you ${esc(o.first)}&rsquo;s group code, and you&rsquo;ll have 3 business days to book at the group price with a deposit.`);
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>Thanks for joining ${esc(o.first)}&rsquo;s rally for the Route 66 Pickleball Tour. ${esc(o.first)} can earn a free seat on the tour when people join the group. You picked:</p>
 <ul>${picks}</ul>
@@ -169,14 +169,14 @@ Your own page: ${orgPageUrl(o)}
 export function orgReachedEmail(o: Organizer, dep: string, n: number): Mail {
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>${n} people have picked ${esc(depText(dep))}. Your group has reached ${GROUP_MIN}!</p>
-<p>We&rsquo;re setting up your group code now. When it&rsquo;s ready, we&rsquo;ll email it to everyone who picked this departure, and they&rsquo;ll have 10 days to book with a refundable deposit.</p>
+<p>We&rsquo;re setting up your group code now. When it&rsquo;s ready, we&rsquo;ll email it to everyone who picked this departure, and they&rsquo;ll have 3 business days to book with a refundable deposit.</p>
 <p>Keep sharing your page: more sign-ups make it likelier that ${GROUP_MIN} book in time.</p>
 ${shareBlock(o, "Share your rally page:", "reached").html}`);
   const text = `Hi ${o.first},
 
 ${n} people have picked ${depText(dep)}. Your group has reached ${GROUP_MIN}!
 
-We're setting up your group code now. When it's ready, we'll email it to everyone who picked this departure, and they'll have 10 days to book with a refundable deposit.
+We're setting up your group code now. When it's ready, we'll email it to everyone who picked this departure, and they'll have 3 business days to book with a refundable deposit.
 
 Your rally page: ${rallyUrl(o)}
 `;
@@ -221,6 +221,7 @@ export function teamNewOrgEmail(o: Organizer): Mail {
 
 /** To everyone who picked the departure, when the code goes out (and to anyone who picks it while it's open). */
 export function codeEmail(o: Organizer, j: Join, dep: string, code: string, bookBy: string): Mail {
+  if (o.groups[dep]?.short) return shortCodeEmail(o, j, dep, code);
   const share = shareBlock(o, "Want more friends along? They can still sign up from your group’s rally page as long as tickets for the departure last!", "code");
   const road = otr("Before you book, see the whole tour day by day.");
   const html = layout(`<p>Hi ${esc(j.first)},</p>
@@ -231,7 +232,7 @@ export function codeEmail(o: Organizer, j: Join, dep: string, code: string, book
 <ul>
 <li>${esc(o.first)} can earn a free seat on the tour when people join the group.</li>
 <li>Your deposit stays refundable while the group fills.</li>
-<li>If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.</li>
+<li>If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits by then, we&rsquo;ll email you, and you&rsquo;ll have 3 days to tell us whether you want to keep your booking. If we don&rsquo;t hear from you, we refund your deposit in full.</li>
 <li>Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our <a href="${BOOKING_TERMS}">booking terms</a>.</li>
 </ul>
 ${j.roommate ? `<p>You asked about a roommate. Matching starts now, and we&rsquo;ll be in touch about possible matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}${share.html}
@@ -247,7 +248,7 @@ Book by ${niceDate(bookBy)}. Enter the code when you book to get the group price
 
 - ${o.first} can earn a free seat on the tour when people join the group.
 - Your deposit stays refundable while the group fills.
-- If the group doesn't reach ${GROUP_MIN} guest deposits by then, all deposits are refunded.
+- If the group doesn't reach ${GROUP_MIN} guest deposits by then, we'll email you, and you'll have 3 days to tell us whether you want to keep your booking. If we don't hear from you, we refund your deposit in full.
 - Once ${GROUP_MIN} have booked, the group is confirmed and deposits become non-refundable under our booking terms: ${BOOKING_TERMS}
 ${j.roommate ? "\nYou asked about a roommate. Matching starts now, and we'll be in touch about possible matches. We'll check with you before we share your name with anyone.\n" : ""}
 ${plain(share.text)}
@@ -259,6 +260,7 @@ ${road.text}
 
 /** To the organizer when the code goes out. */
 export function orgCodeSentEmail(o: Organizer, dep: string, sent: number, bookBy: string): Mail {
+  if (o.groups[dep]?.short) return orgShortCodeSentEmail(o, dep, sent);
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>We&rsquo;ve emailed your group code to the ${sent} ${sent === 1 ? "person" : "people"} who picked ${esc(depText(dep))}. They have until ${esc(niceDate(bookBy))} to book.</p>
 <p>A friendly nudge from you helps. When ${GROUP_MIN} have booked, the group is confirmed and we book your free seat.</p>
@@ -272,6 +274,62 @@ A friendly nudge from you helps. When ${GROUP_MIN} have booked, the group is con
 Anyone new who signs up on your rally page and picks this departure gets the code right away: ${rallyUrl(o)}
 `;
   return { to: o.email, subject: `Your group code went out for ${depText(dep).split(",")[0]}`, html, text };
+}
+
+/** Version B of the code email (Mike, 17 Dec 2026): the daily seat check found fewer than 13 seats left on the departure
+ *  before the rally reached 12. Same outcome as a rally that reached 12 ($500 off per person, this departure only),
+ *  different words: first come, first served while seats remain. No book-by date and no refund promise. */
+function shortCodeEmail(o: Organizer, j: Join, dep: string, code: string): Mail {
+  const share = shareBlock(o, "Want more friends along? They can still sign up from your group&rsquo;s rally page and get the code while seats last.", "code");
+  const road = otr("Before you book, see the whole tour day by day.");
+  const html = layout(`<p>Hi ${esc(j.first)},</p>
+<p>Seats on ${esc(depText(dep))} are going fast. Fewer than 13 are left, so ${esc(o.first)}&rsquo;s rally can&rsquo;t reach ${GROUP_MIN} before they&rsquo;re claimed.</p>
+<p>You can still join the trip. Here&rsquo;s a code that takes $500 off per person for everyone in ${esc(o.first)}&rsquo;s rally.</p>
+<p>Your group code: <strong style="font-size:20px;letter-spacing:.05em">${esc(code)}</strong><br>Please keep it to yourself and don&rsquo;t post it. Anyone who books with it must sign up on ${esc(o.first)}&rsquo;s rally page first.</p>
+<p><strong>Seats are first come, first served.</strong> Enter the code when you book.</p>
+<p>${btn("Book with the group code", `${rallyUrl(o)}#book-group`, "#D40000")}</p>
+<ul>
+<li>The code works on this departure only.</li>
+<li>Your booking follows our standard <a href="${BOOKING_TERMS}">booking terms</a>.</li>
+</ul>
+${j.roommate ? `<p>You asked about a roommate. Matching starts now, and we&rsquo;ll be in touch about possible matches. We&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}${share.html}
+${road.html}`);
+  const text = `Hi ${j.first},
+
+Seats on ${depText(dep)} are going fast. Fewer than 13 are left, so ${o.first}'s rally can't reach ${GROUP_MIN} before they're claimed.
+
+You can still join the trip. Here's a code that takes $500 off per person for everyone in ${o.first}'s rally.
+
+Your group code: ${code}
+Please keep it to yourself and don't post it. Anyone who books with it must sign up on ${o.first}'s rally page first.
+
+Seats are first come, first served. Enter the code when you book: ${rallyUrl(o)}#book-group
+
+- The code works on this departure only.
+- Your booking follows our standard booking terms: ${BOOKING_TERMS}
+${j.roommate ? "\nYou asked about a roommate. Matching starts now, and we'll be in touch about possible matches. We'll check with you before we share your name with anyone.\n" : ""}
+${plain(share.text)}
+
+${road.text}
+`;
+  return { to: j.email, subject: `$500 off ${depText(dep).split(",")[0]} for ${o.first}'s rally`, html, text };
+}
+
+/** Version B of the organizer's code-sent email (see shortCodeEmail). */
+function orgShortCodeSentEmail(o: Organizer, dep: string, sent: number): Mail {
+  const html = layout(`<p>Hi ${esc(o.first)},</p>
+<p>Fewer than 13 seats are left on ${esc(depText(dep))}, so your rally can&rsquo;t reach ${GROUP_MIN} before they&rsquo;re claimed.</p>
+<p>Your rally can still go. We&rsquo;ve emailed the ${sent} ${sent === 1 ? "person" : "people"} who picked this departure a code for $500 off per person. Seats are first come, first served, so a nudge from you helps.</p>
+<p>Anyone new who signs up on <a href="${esc(rallyUrl(o))}">your rally page</a> gets the code right away.</p>`);
+  const text = `Hi ${o.first},
+
+Fewer than 13 seats are left on ${depText(dep)}, so your rally can't reach ${GROUP_MIN} before they're claimed.
+
+Your rally can still go. We've emailed the ${sent} ${sent === 1 ? "person" : "people"} who picked this departure a code for $500 off per person. Seats are first come, first served, so a nudge from you helps.
+
+Anyone new who signs up on your rally page gets the code right away: ${rallyUrl(o)}
+`;
+  return { to: o.email, subject: `Your rally's $500 code went out for ${depText(dep).split(",")[0]}`, html, text };
 }
 
 /** To the organizer when the team marks the group confirmed. */
@@ -317,17 +375,17 @@ See you on Route 66!
 }
 
 /** To everyone who got the code, when the team closes the group because it didn't reach 12 deposits in time. */
-export function guestClosedEmail(o: Organizer, j: Join, dep: string): Mail {
+export function guestClosedEmail(o: Organizer, j: Join, dep: string, keepBy: string): Mail {
   const html = layout(`<p>Hi ${esc(j.first)},</p>
 <p>${esc(o.first)}&rsquo;s group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits in time, so the group won&rsquo;t go ahead on that date.</p>
-<p><strong>If you paid a deposit with the group code,</strong> we&rsquo;ll refund it in full and email you when it&rsquo;s done. You don&rsquo;t need to do anything.</p>
+<p><strong>If you paid a deposit with the group code,</strong> you can still go on this departure at the price you booked. Just reply to this email by ${esc(niceDate(keepBy))} to tell us you want to keep your booking. If we don&rsquo;t hear from you by then, we&rsquo;ll cancel your booking, refund everything you&rsquo;ve paid in full, and email you when it&rsquo;s done. Section 6.7 of our <a href="${BOOKING_TERMS}">booking terms</a> explains this.</p>
 <p>Your other dates on ${esc(o.first)}&rsquo;s <a href="${esc(rallyUrl(o))}">rally page</a> still count, and you&rsquo;re welcome to book any departure on your own at <a href="${SITE}/#book">route66pickleballtour.com</a>.</p>
 <p>Questions? Just reply, or call or text ${PHONE}.</p>`);
   const text = `Hi ${j.first},
 
 ${o.first}'s group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits in time, so the group won't go ahead on that date.
 
-If you paid a deposit with the group code, we'll refund it in full and email you when it's done. You don't need to do anything.
+If you paid a deposit with the group code, you can still go on this departure at the price you booked. Just reply to this email by ${niceDate(keepBy)} to tell us you want to keep your booking. If we don't hear from you by then, we'll cancel your booking, refund everything you've paid in full, and email you when it's done. Section 6.7 of our booking terms explains this: ${BOOKING_TERMS}
 
 Your other dates on ${o.first}'s rally page still count (${rallyUrl(o)}), and you're welcome to book any departure on your own at ${SITE}/#book
 
@@ -339,11 +397,11 @@ Questions? Just reply, or call or text ${PHONE}.
 /** To the organizer when the team closes a departure's group without confirming it. */
 export function orgClosedEmail(o: Organizer, dep: string, told: number): Mail {
   const html = layout(`<p>Hi ${esc(o.first)},</p>
-<p>Your group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits by the booking deadline, so it won&rsquo;t go ahead on that date. We&rsquo;ve let the ${told} ${told === 1 ? "person" : "people"} who got your code know, and anyone who paid a deposit with it gets a full refund.</p>
+<p>Your group for ${esc(depText(dep))} didn&rsquo;t reach ${GROUP_MIN} deposits by the booking deadline, so it won&rsquo;t go ahead on that date. We&rsquo;ve let the ${told} ${told === 1 ? "person" : "people"} who got your code know. Anyone who paid a deposit with it has 3 days to tell us whether they want to keep their booking, and anyone who doesn&rsquo;t reply gets a full refund.</p>
 <p>Your rally page stays up, and your friends&rsquo; other dates still count. Questions? Just reply, or call or text ${PHONE}.</p>`);
   const text = `Hi ${o.first},
 
-Your group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits by the booking deadline, so it won't go ahead on that date. We've let the ${told} ${told === 1 ? "person" : "people"} who got your code know, and anyone who paid a deposit with it gets a full refund.
+Your group for ${depText(dep)} didn't reach ${GROUP_MIN} deposits by the booking deadline, so it won't go ahead on that date. We've let the ${told} ${told === 1 ? "person" : "people"} who got your code know. Anyone who paid a deposit with it has 3 days to tell us whether they want to keep their booking, and anyone who doesn't reply gets a full refund.
 
 Your rally page stays up, and your friends' other dates still count: ${rallyUrl(o)}
 Questions? Just reply, or call or text ${PHONE}.

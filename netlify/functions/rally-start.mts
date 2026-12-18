@@ -32,8 +32,9 @@ export default async (req: Request, ctx: Context) => {
   if (s("bot-field")) { trap("rally-start"); return reply(req, { ok: true }); } // honeypot, logged
 
   const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase(), phone = s("phone", 40);
-  if (!name || !validEmail(email) || phone.replace(/\D/g, "").length < 7) {
-    return reply(req, { ok: false, error: "Please add your name, a valid email and a phone number." }, 400);
+  // Only name, email and the rally-page message are required of an organizer (Mike, 16 Dec 2026); phone is optional.
+  if (!name || !validEmail(email) || !s("rally_message", 600)) {
+    return reply(req, { ok: false, error: "Please add your name, a valid email and a message for your rally page." }, 400);
   }
   if (s("terms", 5) !== "yes") return reply(req, { ok: false, error: "Please tick the box to accept the Group Organizer Program Terms." }, 400);
   if (hasLink(s("rally_message", 600))) {

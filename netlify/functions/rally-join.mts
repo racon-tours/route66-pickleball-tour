@@ -13,7 +13,7 @@ import { trap, ok } from "../lib/problem.mts";
  * running count. When a departure first reaches 12 guests it waits for the group code: the organizer and the team
  * are told. With automatic codes on, the club-kit Worker is asked to make the code in Tour Amigo and hands it back
  * to /api/rally/code; otherwise (or if that fails) the team sends the code from /rally-admin. Anyone who picks a departure whose code already went
- * out (and whose 10 days aren't up) gets the code right away.
+ * out (and whose 3 business days aren't up) gets the code right away.
  */
 const json = (body: Record<string, unknown>, status = 200) => Response.json(body, { status, headers: { "cache-control": "no-store" } });
 

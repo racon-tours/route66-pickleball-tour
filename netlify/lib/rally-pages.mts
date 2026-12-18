@@ -182,15 +182,26 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
   const when = `${esc(depShort(dep))}, ${esc(d.dir.toLowerCase())}`;
   const wt = bookingPlatform() === "wetravel" ? wetravelUrl(dep) : "";
   const widget = bookingPlatform() === "wetravel"
-    ? `<p><a class="cta cta-red" href="${esc(wt || "/#book")}" target="_blank" rel="noopener">Book ${esc(depShort(dep))}</a></p><p class="gnote">This is the ${when} departure.</p>`
+    ? `<p>${wtButton(wt, `Book ${esc(depShort(dep))}`)}</p><p class="gnote">This is the ${when} departure.</p>`
     : `<p class="gnote">In the list below, choose <strong>${when}</strong>.</p><div class="ta-widget" id="ta-${dep}"></div><p class="gnote">List not showing? <a href="/#book">Book on our booking page</a> and choose the same date.</p>`;
   return `<div class="bookgrp"${i === 0 ? ' id="book-group"' : ""}>
     <h2>${g.status === "confirmed" ? "Confirmed" : "Booking is open"}: ${esc(depShort(dep))}</h2>
-    <p class="when">${esc(depText(dep))}. Book by ${esc(niceDate(g.book_by!))}.</p>
+    <p class="when">${esc(depText(dep))}. ${g.short ? "Seats are first come, first served." : `Book by ${esc(niceDate(g.book_by!))}.`}</p>
     <ol><li><strong>Get the group code.</strong> Sign up below and tick this departure, and we&rsquo;ll email you ${esc(o.first)}&rsquo;s code right away. Already have it? Skip this step.</li>
     <li><strong>Book with the code</strong> to get the group price, and pay your deposit.</li></ol>
     ${widget}
   </div>`;
+}
+
+/** WeTravel pop-up checkout (Mike, 16 Dec 2026): a Book button opens the checkout over our page instead of
+ *  leaving for the trip page. The trip ID is the 10 digits at the end of the trip's booking link. A link that
+ *  doesn't end that way stays a plain link to it. Needs WT_EMBED_JS on the page. */
+const WT_ORG = "2730022", WT_ENV = "https://pickletours.wetravel.com";
+export const WT_EMBED_JS = `<script src="https://cdn.wetravel.com/widgets/embed_checkout.js" defer></script>`;
+function wtButton(url: string, label: string) {
+  const id = /-(\d{10})\/?$/.exec(url)?.[1];
+  if (!id) return `<a class="cta cta-red" href="${esc(url || "/#book")}" target="_blank" rel="noopener">${label}</a>`;
+  return `<a class="cta cta-red wtrvl-checkout_button" href="${WT_ENV}/checkout_embed?uuid=${id}&amp;wt_org=${WT_ORG}" data-env="${WT_ENV}" data-version="v0.4" data-uid="${WT_ORG}" data-uuid="${id}">${label}</a>`;
 }
 
 function taScript(deps: string[]) {
@@ -219,7 +230,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     : `<style>.pill.rally{display:none}</style>`;
   const openDeps = Object.keys(o.groups).filter((d) => DEP[d] && bookingOpen(o.groups[d])).sort();
   const openNote = openDeps.length
-    ? `<p class="opengrp">${openDeps.map((d) => `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`).join(" ")} <a href="#book-group">How to book</a></p>` : "";
+    ? `<p class="opengrp">${openDeps.map((d) => (o.groups[d].short ? `${esc(depShort(d))}: $500 off with the group code while seats last.` : `${esc(depShort(d))} is on! Book by ${esc(niceDate(o.groups[d].book_by!))}.`)).join(" ")} <a href="#book-group">How to book</a></p>` : "";
   const body = `<header class="sub-hero">
   <div class="wrap hero-grid">
   <div class="hero-main">
@@ -228,7 +239,6 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     <p class="lede">${name} is getting a group together for the Route 66 Pickleball Tour in 2027. Tell us which departures you could make, and we&rsquo;ll find the one that works for the most of you.</p>
     ${note}${pref}${openNote}
     <p><a class="cta" href="#rally">Count me in <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
-    <p class="freeseat">${name} can earn a free seat on the tour when people join this group.</p>
     <div class="share-strip" data-share="hero"><span class="share-lead">Know someone who&rsquo;d come? Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
   </div>
   <aside class="pitch" aria-labelledby="pitch-h">
@@ -255,11 +265,11 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
     <h2>From maybe to on the road.</h2>
     <ol class="gsteps">
       <li><strong>Pick every departure you could make.</strong> Tick all the dates that work for you. It&rsquo;s not a booking, and it costs nothing. Know someone who&rsquo;d come? Pass the page on: everyone who signs up counts toward the ${GROUP_MIN}.</li>
-      <li><strong>We count heads.</strong> When ${GROUP_MIN} guests have picked the same departure, ${name}&rsquo;s group is on for that date.</li>
-      <li><strong>You have 10 days to book.</strong> Everyone who picked that departure gets the group code by email. Book with the code to get the group price, and pay your deposit. Your deposit stays refundable while the group fills.</li>
+      <li><strong>We count heads.</strong> When ${GROUP_MIN} guests have picked the same departure, ${name}&rsquo;s group is on for that date. Everyone gets a discounted group rate, and ${name} earns their seat when the group finalizes booking.</li>
+      <li><strong>You have 3 business days to book.</strong> Everyone who picked that departure gets the group code by email. Book with the code to get the group price, and pay your deposit. Your deposit stays refundable while the group fills.</li>
       <li><strong>At ${GROUP_MIN} deposits, you&rsquo;re going.</strong> Once ${GROUP_MIN} guests have booked, the group is confirmed and deposits become non-refundable under our <a href="https://pickle.tours/booking-terms">booking terms</a>.</li>
     </ol>
-    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits within the 10 days, all deposits are refunded.</p>
+    <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits within the 3 business days, anyone who booked has 3 days to tell us whether to keep their booking. Anyone who doesn&rsquo;t reply gets a full refund.</p>
     <h2>What the tour is.</h2>
     <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
@@ -272,7 +282,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
       <input type="hidden" name="slug" value="${esc(o.slug)}">
       <input type="hidden" name="via" value="">
       <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <div class="grid">
+      <div>
         <div class="field"><label for="r-nm">Your name</label><input id="r-nm" name="name" autocomplete="name" maxlength="120" required></div>
         <div class="field"><label for="r-em">Email</label><input id="r-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
       </div>
@@ -292,6 +302,7 @@ ${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(B
       <label class="dep optin"><input type="checkbox" name="optin" value="yes" required aria-label="I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick"> I agree that Pickle Dot Tours may email me about ${name}&rsquo;s group, and that ${name} will see my first name and the departures I tick.</label>
       <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtRallyCheckFailed"></div>
       <button class="cta cta-red" type="submit">Count me in</button>
+      <p class="gnote freeseat-form">${name} can earn a free seat on the tour when people join this group.</p>
       <p class="rmsg" id="rmsg" role="status" aria-live="polite"></p>
       <p class="gnote">When a departure you picked reaches ${GROUP_MIN}, we&rsquo;ll email you the group code. Already signed up? Use the same email to change your dates.</p>
     </form>
@@ -302,6 +313,13 @@ ${["Westbound", "Eastbound"].map((dir) => boxes(dir, joinableDates(o))).filter(B
       <p class="rmsg sh-msg" role="status" aria-live="polite"></p>
     </div>
   </div>
+  </div>
+</section>
+<section class="faq" id="faq">
+  <div class="wrap">
+    <span class="script">Before you tick a box</span>
+    <h2>Rally FAQ</h2>
+<div class="faq-group"><details><summary>Does ticking a date commit me to anything?</summary><p>No. It isn't a booking, and it costs nothing. It only tells us which departures you could make.</p></details><details><summary>Can I tick more than one date?</summary><p>Yes, tick every one that works. The group travels together on one departure: the first date to reach 12.</p></details><details><summary>How much is the group discount?</summary><p>$500 off per person when you book with the group code.</p></details><details><summary>What happens when a date reaches 12?</summary><p>Everyone who picked it gets the group code by email and has 3 business days (Monday to Friday, not counting federal holidays) to book at the group price with a deposit. Your deposit stays refundable while the group fills. Once 12 guests have booked and paid deposits, the group is confirmed and deposits become non-refundable.</p></details><details><summary>What if the group doesn't reach 12?</summary><p>Anyone who booked has 3 days to tell us whether to keep their booking. If you don't reply, you get a full refund.</p></details><details><summary>Can I use another code with the group code?</summary><p>No. The group price doesn't combine with any promo code, club code or other offer. One code per booking.</p></details><details><summary>I'm coming on my own. Can I share a room?</summary><p>A solo traveler has a private room and pays the single supplement, unless they choose to share. Tick the roommate box when you sign up and, once the group is on, we can introduce you to other solo travelers on your departure who asked too. We don't screen or vouch for anyone. The details are in section 5.2 of our <a href="https://pickle.tours/booking-terms#s5-2">booking terms</a>.</p></details><details><summary>I already signed up. How do I change my dates?</summary><p>Sign up again with the same email and tick your new dates. We'll update them.</p></details></div>
   </div>
 </section>
 ${OTR_SECTION}`;
@@ -340,7 +358,7 @@ ${OTR_SECTION}`;
 ${shareScript(o)}
 ${CLUB_JS}
 <script src="https://pickle.tours/attrib.js" defer></script>
-${openDeps.length && bookingPlatform() !== "wetravel" ? taScript(openDeps) : ""}`;
+${openDeps.length ? (bookingPlatform() === "wetravel" ? WT_EMBED_JS : taScript(openDeps)) : ""}`;
   return page(`Let's rally up on Route 66! ${o.first}'s group`, `${o.first} is getting a group together for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing.`, body, { tail, url: rallyUrl(o), image: `${base()}${RALLY_IMG.link}` });
 }
 
@@ -354,7 +372,7 @@ export function organizerPage(o: Organizer, t: Record<string, number>) {
     .sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0))
     .map((d) => {
       const n = t[d.code] ?? 0, g = groupOf(o, d.code);
-      const extra = g.status === "on" && g.book_by ? `<br><small>Book by ${esc(niceDate(g.book_by))}</small>` : "";
+      const extra = g.status === "on" && g.short ? "<br><small>$500 code out, seats first come, first served</small>" : g.status === "on" && g.book_by ? `<br><small>Book by ${esc(niceDate(g.book_by))}</small>` : "";
       return `<tr><td>${esc(depText(d.code))}</td><td><strong>${esc(countText(n))}</strong><div class="bar"><i style="width:${Math.min(100, Math.round((n / GROUP_MIN) * 100))}%"></i></div></td><td>${esc(STATUS_TEXT[g.status] ?? g.status)}${extra}</td></tr>`;
     }).join("");
   const body = `<header class="sub-hero"><div class="wrap">
@@ -465,7 +483,7 @@ h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:54
   <ol class="steps">
     <li>Scan the code and tick every departure you could make.</li>
     <li>It&rsquo;s not a booking: nothing to pay unless ${GROUP_MIN} of us pick the same dates.</li>
-    <li>When ${GROUP_MIN} do, we all get the group code and 10 days to book.</li>
+    <li>When ${GROUP_MIN} do, we all get the group code and 3 business days to book.</li>
   </ol>
   <p class="fine">Pickle Dot Tours &middot; Call or text 1-888-774-DINK &middot; hello@pickle.tours</p>
 </main></body></html>`;
@@ -500,6 +518,16 @@ ${sent ? `<p class="lede">If that email is on the team list, a sign-in link is o
 
 export interface AdminRow { o: Organizer; joins: Join[]; t: Record<string, number> }
 
+/** Daily seat check, run by hand (Mike, 17 Dec 2026). On the live site it only reports, with WeTravel's real seats.
+ *  On a test copy you type the seats, and it acts for real there (its emails land in the test outbox). */
+function seatCheckForm(csrf: string): string {
+  const test = !isLive();
+  return `<article style="background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0">
+<h3 style="margin:0 0 .4rem">Seat check</h3>
+<p style="margin:0 0 .5rem;font-size:.95rem">Every morning, a rally still short of ${GROUP_MIN} whose departure is down to fewer than 13 seats gets its $500 code anyway, in the &ldquo;didn&rsquo;t reach ${GROUP_MIN}&rdquo; wording. ${test ? "This is a test copy: type seats left (for example R662703=10) and the check acts here, with every email going to the test outbox." : "Here it only shows what it would do today. Nothing changes and nobody is emailed."}</p>
+<form method="POST" action="/rally-admin/seats"><input type="hidden" name="csrf" value="${csrf}">${test ? `<label>Seats left <input name="seats" placeholder="R662703=10, R662705=4" style="width:18rem"></label> ` : ""}<button class="btn" type="submit">${test ? "Run the seat check here" : "Show what it would do"}</button></form></article>`;
+}
+
 export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<string, number>, flash = "", who = "") {
   const blocks = rows.map(({ o, joins, t }) => {
     const deps = DEPARTURES.filter((d) => (t[d.code] ?? 0) > 0 || o.groups[d.code]).sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0));
@@ -511,7 +539,8 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
         act = `Waiting for the group code${g.reached_at ? ` since ${esc(niceDate(g.reached_at))}` : ""}. It goes out on its own, usually within 10 minutes. If it hasn't after an hour, see column E of the Group Organizers tab in the R66-2027 Guests sheet.`;
       } else if (g.status === "on") {
         const seats = seatsUsed[d.code] ?? 0;
-        act = `<p style="margin:0 0 .4rem">Code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Book by ${g.book_by ? esc(niceDate(g.book_by)) : "?"}.</p>
+        act = g.short ? `<p style="margin:0 0 .4rem">$500 code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""} by the seat check (${g.short_seats ?? "?"} seats were left, so the rally couldn't reach ${GROUP_MIN}). Books while seats remain, until the departure.</p>` : `<p style="margin:0 0 .4rem">Code <strong>${esc(g.code ?? "")}</strong> sent ${g.on_at ? esc(niceDate(g.on_at)) : ""}. Book by ${g.book_by ? esc(niceDate(g.book_by)) : "?"}.</p>`;
+        act += `
 <form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="confirm">
 <label>Deposits <input name="deposits" type="number" min="0" max="99" value="${g.deposits ?? ""}" style="width:5rem"></label>
 <label>Free seats to award <select name="seats">${[0, 1, 2].map((k) => `<option value="${k}"${k === (seats >= 2 ? 0 : 1) ? " selected" : ""}>${k}</option>`).join("")}</select></label>
@@ -547,7 +576,7 @@ ${people ? `<details><summary>${joins.length} sign-up${joins.length === 1 ? "" :
 ${flash ? `<p class="lede" style="background:#E7FB20;color:#04421D;padding:.5rem .9rem;border-radius:10px;display:inline-block">${esc(flash)}</p>` : ""}
 <p style="font-size:.9rem">Signed in as ${esc(who)}. <a style="color:#fff" href="/rally-admin/out">Sign out</a></p>
 </div></header>
-<section class="guide"><div class="wrap">${blocks || "<p>No organizers yet.</p>"}</div></section>`;
+<section class="guide"><div class="wrap">${seatCheckForm(csrf)}${blocks || "<p>No organizers yet.</p>"}</div></section>`;
   return page("Rally admin", "Rally admin", body, { analytics: false });
 }
 

@@ -212,6 +212,8 @@
   .wt-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
   .wt-dep{display:flex;align-items:center;justify-content:space-between;gap:16px;background:#fff;border-radius:12px;padding:14px 18px;text-decoration:none;color:var(--ink,#04421D);font-weight:700;font-size:clamp(1rem,1.15vw,1.3rem);box-shadow:0 2px 6px rgba(120,70,20,.12)}
   .wt-dep:hover{box-shadow:0 4px 14px rgba(120,70,20,.25)}
+  /* WeTravel's pop-up script reads the element that was clicked, so clicks on the text inside a row go to the row itself */
+  .wt-dep.wtrvl-checkout_button>*{pointer-events:none}
   .wt-go{background:#04421D;color:#fff;border-radius:999px;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
   .book-head,.sec-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left}
   .book-ranch,.sec-head-art{display:block;flex:none;width:clamp(160px,20vw,420px);height:auto}
@@ -294,6 +296,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-M5XQRL26');</script>
 <script src="/assets/wetravel-ga4.js" defer></script>
+<!-- WeTravel pop-up checkout for the departure Book buttons (Mike, 16 Dec 2026) -->
+<script src="https://cdn.wetravel.com/widgets/embed_checkout.js" defer></script>
 <!-- End Google Tag Manager -->
 </head>
 <body>
@@ -514,27 +518,27 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     <div class="dir-block">
       <h3>Westbound <span>Chicago to Santa Monica &middot; leaves Sundays (April: Monday)</span></h3>
       <ul class="wt-list" id="wt-wb">
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-mar-14-24-2027-pickle-dot-tours-4880040117" data-dep="R662701"><span class="wt-date">Mar 14&ndash;24, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-apr-12-22-2027-pickle-dot-tours-7025544445" data-dep="R662703"><span class="wt-date">Apr 12&ndash;22, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-may-9-19-2027-pickle-dot-tours-8488494992" data-dep="R662705"><span class="wt-date">May 9&ndash;19, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-jun-6-16-2027-pickle-dot-tours-0994727787" data-dep="R662707"><span class="wt-date">Jun 6&ndash;16, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-jul-11-21-2027-pickle-dot-tours-9015262220" data-dep="R662709"><span class="wt-date">Jul 11&ndash;21, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-aug-8-18-2027-pickle-dot-tours-8791621066" data-dep="R662711"><span class="wt-date">Aug 8&ndash;18, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-sep-12-22-2027-pickle-dot-tours-9719835381" data-dep="R662713"><span class="wt-date">Sep 12&ndash;22, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-westbound-oct-3-13-2027-pickle-dot-tours-9003825910" data-dep="R662715"><span class="wt-date">Oct 3&ndash;13, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=4880040117&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="4880040117" data-dep="R662701"><span class="wt-date">Mar 14&ndash;24, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=7025544445&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="7025544445" data-dep="R662703"><span class="wt-date">Apr 12&ndash;22, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=8488494992&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="8488494992" data-dep="R662705"><span class="wt-date">May 9&ndash;19, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=0994727787&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="0994727787" data-dep="R662707"><span class="wt-date">Jun 6&ndash;16, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=9015262220&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="9015262220" data-dep="R662709"><span class="wt-date">Jul 11&ndash;21, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=8791621066&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="8791621066" data-dep="R662711"><span class="wt-date">Aug 8&ndash;18, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=9719835381&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="9719835381" data-dep="R662713"><span class="wt-date">Sep 12&ndash;22, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=9003825910&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="9003825910" data-dep="R662715"><span class="wt-date">Oct 3&ndash;13, 2027</span><span class="wt-go">Book</span></a></li>
       </ul>
     </div>
     <div class="dir-block">
       <h3>Eastbound <span>Santa Monica to Chicago &middot; leaves Tuesdays (April: Wednesday)</span></h3>
       <ul class="wt-list" id="wt-eb">
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-mar-23-apr-2-2027-pickle-dot-tours-0926797090" data-dep="R662702"><span class="wt-date">Mar 23&ndash;Apr 2, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-apr-21-may-1-2027-pickle-dot-tours-2580885370" data-dep="R662704"><span class="wt-date">Apr 21&ndash;May 1, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-may-18-28-2027-pickle-dot-tours-1925332560" data-dep="R662706"><span class="wt-date">May 18&ndash;28, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-jun-15-25-2027-pickle-dot-tours-8426337646" data-dep="R662708"><span class="wt-date">Jun 15&ndash;25, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-jul-20-30-2027-pickle-dot-tours-1171913228" data-dep="R662710"><span class="wt-date">Jul 20&ndash;30, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-aug-17-27-2027-pickle-dot-tours-0108805606" data-dep="R662712"><span class="wt-date">Aug 17&ndash;27, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-sep-21-oct-1-2027-pickle-dot-tours-3335504673" data-dep="R662714"><span class="wt-date">Sep 21&ndash;Oct 1, 2027</span><span class="wt-go">Book</span></a></li>
-        <li><a class="wt-dep" href="https://book.pickle.tours/trips/route-66-pickleball-tour-eastbound-oct-12-22-2027-pickle-dot-tours-7516339271" data-dep="R662716"><span class="wt-date">Oct 12&ndash;22, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=0926797090&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="0926797090" data-dep="R662702"><span class="wt-date">Mar 23&ndash;Apr 2, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=2580885370&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="2580885370" data-dep="R662704"><span class="wt-date">Apr 21&ndash;May 1, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=1925332560&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="1925332560" data-dep="R662706"><span class="wt-date">May 18&ndash;28, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=8426337646&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="8426337646" data-dep="R662708"><span class="wt-date">Jun 15&ndash;25, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=1171913228&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="1171913228" data-dep="R662710"><span class="wt-date">Jul 20&ndash;30, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=0108805606&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="0108805606" data-dep="R662712"><span class="wt-date">Aug 17&ndash;27, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=3335504673&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="3335504673" data-dep="R662714"><span class="wt-date">Sep 21&ndash;Oct 1, 2027</span><span class="wt-go">Book</span></a></li>
+        <li><a class="wt-dep wtrvl-checkout_button" href="https://pickletours.wetravel.com/checkout_embed?uuid=7516339271&amp;wt_org=2730022" data-env="https://pickletours.wetravel.com" data-version="v0.4" data-uid="2730022" data-uuid="7516339271" data-dep="R662716"><span class="wt-date">Oct 12&ndash;22, 2027</span><span class="wt-go">Book</span></a></li>
       </ul>
     </div>
     <p class="book-help book-group">Booking with a group code? Everyone in a group signs up on the organizer&rsquo;s rally page first, and the organizer can earn a free seat on the tour when people join their group.</p>
@@ -735,5 +739,6 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="https://pickle.tours/webinars/widget.js" defer></script>
 
 <script src="https://pickle.tours/attrib.js" defer></script>
+<script src="/assets/launch-offer.js" defer></script>
 </body>
 </html>
