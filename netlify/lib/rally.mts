@@ -71,7 +71,7 @@ export const isRateRally = (o: Organizer) => (o.terms_accepted_at ?? o.created_a
  *  and no personal codes: the rally page shows the code, the discount it gives now and a Book button for the rally's
  *  one departure. New rallies are code rallies only once ONE_CODE_RALLIES is true (at go-live, with Mike's yes to the
  *  reworded Group Organizer Terms). */
-export const ONE_CODE_RALLIES = true; // live 18 Dec 2026, 12:20 pm CT (Mike: "yes")
+export const ONE_CODE_RALLIES = true; // live 18 Dec 2026, 12:15 pm CT (Mike: "yes")
 export const isCodeRally = (o: Organizer) => o.kind === "code";
 /** New rallies are code rallies in production once ONE_CODE_RALLIES is true, and always on previews, for testing. */
 export const codeRalliesOn = (ctx: any) => ONE_CODE_RALLIES || !isProduction(ctx);
