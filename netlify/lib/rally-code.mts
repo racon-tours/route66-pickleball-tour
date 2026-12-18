@@ -12,7 +12,7 @@ import { problem } from "./problem.mts";
  * gets their own (issuePersonCodes), made by the Worker only when RALLY_RATE_CODES=on as well; until then the team
  * makes them in WeTravel and sends them from rally admin. Codes live only in Netlify Blobs.
  */
-/** Rate rallies' codes are asked of the Worker only when RALLY_RATE_CODES is "on" (the Worker must know the amount field). */
+/** Rate rallies' codes are asked of the Worker only when RALLY_RATE_CODES is "on" (the Worker must know the amount field). Switched on 18 Dec 2026, 12:30 pm CT, after the Worker was installed from GitHub (Mike: "yes and yes"). */
 export const rateCodesOn = () => (Netlify.env.get("RALLY_RATE_CODES") || "").trim().toLowerCase() === "on";
 export const leaderHookKey = () => (Netlify.env.get("LEADER_HOOK_KEY") || "").trim();
 export const autoCodesOn = () => leaderHookKey().length >= 16;
