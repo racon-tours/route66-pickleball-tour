@@ -175,8 +175,11 @@ export interface PersonCode {
   sent_at?: string;   // when it was emailed
 }
 
-/** The launch offer (code ZEROZERO2 through 31 Dec 2026). A rally code and the launch code don't combine (Mike,
- *  18 Dec 2026: "they cant use the code and the launch discount together"); this only decides whether copy names it. */
+/** The launch offer (code ZEROZERO2, $250 off per person through 31 Dec 2026). A rally code and the launch code can't
+ *  be used together at checkout (Mike, 18 Dec 2026: "they cant use the code and the launch discount together"). Someone
+ *  who booked with the launch code before starting or joining a rally keeps it and also gets the group discount (Mike,
+ *  18 Dec 2026: "they can have both"), the two together up to RATE_CAP ("max 1000 pp"). */
+export const LAUNCH_OFF = 250;
 export const LAUNCH_ENDS = "2027-01-01T06:00:00.000Z"; // midnight Central at the end of 31 Dec 2026
 export const launchOn = (at = Date.now()) => at < Date.parse(LAUNCH_ENDS);
 

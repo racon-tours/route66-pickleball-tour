@@ -3,7 +3,7 @@ import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, 
 import {
   type GroupState, Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
   isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText, orgDates, joinableDates,
-  isRateRally, rallyDeparture, launchOn, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance, balanceReached,
+  isRateRally, rallyDeparture, launchOn, LAUNCH_OFF, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance, balanceReached,
 } from "./rally.mts";
 import { rateCodesOn } from "./rally-code.mts";
 
@@ -662,7 +662,7 @@ function rateAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string, 
     if (!g.trued_up_at) {
       // A code's final worth is the final group discount. Rally codes never combine with the launch code or another offer.
       const owed = codes.filter((c) => rate > c.pc.amount).map((c) => `<li>${esc(c.name)} (code ${esc(c.pc.code)}): take ${usd(rate - c.pc.amount)} per person off the balance, if they booked with the code.</li>`);
-      if (o.booked === "Yes" && !o.my_code) owed.unshift(`<li>${esc(o.name)} (organizer, booked before the rally): take ${usd(rate)} per person off the balance. If they booked with another discount, such as the launch code, take off only what ${usd(rate)} adds beyond it, if anything: the two don&rsquo;t combine.</li>`);
+      if (o.booked === "Yes" && !o.my_code) owed.unshift(`<li>${esc(o.name)} (organizer, booked before the rally): take ${usd(rate)} per person off the balance${rate + LAUNCH_OFF > RATE_CAP ? `, or ${usd(RATE_CAP - LAUNCH_OFF)} if they booked with the ${usd(LAUNCH_OFF)} launch code (they keep both, up to ${usd(RATE_CAP)} per person in all)` : `. If they booked with the launch code, they keep that too`}.</li>`);
       s += past
         ? `<p style="margin:.5rem 0 .4rem"><strong>Balance date: final group discount ${usd(rate)} per person.</strong> ${owed.length
           ? "Today, before balances are taken, add a custom discount in WeTravel to each of these bookings:"

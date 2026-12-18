@@ -117,7 +117,7 @@ function rateKitEmail(o: Organizer): Mail {
     `Each code is worth the group discount at the time we send it, taken off per person at checkout. ${launchOn() ? "It&rsquo;s one code per booking, so you can&rsquo;t use your rally code and our launch code together. It doesn&rsquo;t combine with any other code or offer either." : "It&rsquo;s one code per booking, so it doesn&rsquo;t combine with any other code or offer."} Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>, made whenever that person is ready.`,
     `You&rsquo;ve already earned your group its first ${STEP} off per person, just by starting this rally. Every guest who books adds another ${STEP} off per person for everyone, up to ${CAP} per person.`,
     `We count the bookings on the balance date, 75 days before departure. Everyone in your group gets the group&rsquo;s final discount before their balance is due: we take whatever more the group earned off each booking then. So nobody loses out by booking early.`,
-    ...(o.booked === "Yes" && held ? ["You told us you&rsquo;ve already booked this departure, so you don&rsquo;t need a code. You get the group&rsquo;s final discount on your booking the same way."] : []),
+    ...(o.booked === "Yes" && held ? [`You told us you&rsquo;ve already booked this departure, so you don&rsquo;t need a code. You get the group&rsquo;s final discount on your booking the same way. If you booked with our launch code, you keep that too, up to ${CAP} per person in all.`] : []),
   ];
   const html = layout(`<p>Hi ${esc(o.first)},</p>
 <p>Your rally page is live: <a href="${esc(rallyUrl(o))}">${esc(rallyUrl(o))}</a>. It shows your note at the top, then lets friends sign up for ${scope}.</p>
