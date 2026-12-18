@@ -179,6 +179,11 @@ export interface GroupState {
   locked_by?: string;    // email of whoever pressed "Book this date" (the organizer's or a sign-up's)
   final_rate?: number;   // per person, set when the team marks the balance-date steps done
   trued_up_at?: string;  // when the team marked the balance-date steps done in WeTravel
+  // Code rallies, counted by the club-kit Worker from WeTravel (Mike, 18 Dec 2026: "yes" to the Worker counting each
+  // rally's bookings and raising its code with nobody involved). See /api/rally/booked.
+  auto_count?: number;   // guests the Worker last counted on the code, the organizer not counted
+  auto_at?: string;      // when it last counted
+  auto_orders?: { id: string; guests: number; organizer?: boolean }[]; // WeTravel orders made with the code
 }
 
 /** A rate rally's code for one person (or a couple booking together), made on the rally's one departure. */
