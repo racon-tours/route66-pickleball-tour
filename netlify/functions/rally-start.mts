@@ -40,12 +40,15 @@ export default async (req: Request, ctx: Context) => {
   if (hasLink(s("rally_message", 600))) {
     return reply(req, { ok: false, error: "Please leave web links out of your note. Your rally page can't show them." }, 400);
   }
-  // Several dates may be ticked (Mike, 15 Dec 2026); a single "departure" from an older copy of the form still counts.
+  // One departure per new rally (Mike, 18 Dec 2026: "Switch to one date"); a single "departure" from an older copy of
+  // the form still counts.
   const deps = [...new Set([...form.getAll("departures"), form.get("departure")].map((x) => depCode(String(x ?? "").slice(0, 10))).filter(isDep))].sort();
   // Someone who has already booked can start a rally on their own departure (Mike, 18 Dec 2026: "we can onboard new
   // bookings to start a rally also"); the rally then travels on that one date.
-  if (s("booked", 20) === "Yes" && deps.length !== 1) {
-    return reply(req, { ok: false, error: "Since you've already booked, please tick just the departure you booked. Your rally travels on that date." }, 400);
+  if (deps.length !== 1) {
+    return reply(req, { ok: false, error: s("booked", 20) === "Yes"
+      ? "Since you've already booked, please pick the departure you booked. Your rally travels on that date."
+      : "Please pick your group's departure. Your rally travels together on that one date." }, 400);
   }
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) {
     return reply(req, { ok: false, error: "The spam check didn't pass. Please try again." }, 400);

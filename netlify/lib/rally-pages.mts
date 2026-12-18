@@ -239,9 +239,14 @@ function rateSteps(name: string, held: string) {
 /** Rate rallies: the rally page FAQ. */
 function rateFaq(o: Organizer) {
   const q = (s: string, a: string) => `<details><summary>${s}</summary><p>${a}</p></details>`;
+  const held = rallyDeparture(o);
   return `<div class="faq-group">${[
-    q("Does ticking a date commit me to anything?", "No. It isn't a booking, and it costs nothing. It only tells us which departures you could make."),
-    q("Can I tick more than one date?", "Yes, tick every one that works. The group travels together on one departure: the first date anyone books."),
+    ...(held ? [
+      q("Does signing up commit me to anything?", `No. It isn't a booking, and it costs nothing. It gets you your own code to book ${esc(depText(held))} whenever you're ready.`),
+    ] : [
+      q("Does ticking a date commit me to anything?", "No. It isn't a booking, and it costs nothing. It only tells us which departures you could make."),
+      q("Can I tick more than one date?", "Yes, tick every one that works. The group travels together on one departure: the first date anyone books."),
+    ]),
     q("How much is the group discount?", `${usd(RATE_STEP)} off per person for ${esc(o.first)} starting the rally, plus ${usd(RATE_STEP)} for each guest who books, up to ${usd(RATE_CAP)} per person. It&rsquo;s ${usd(currentRate(o))} per person right now, so the group is saving ${usd(currentSavings(o))} in all.`),
     q("Should I wait for the discount to grow?", "No, go ahead and book. Everyone in the group gets the group&rsquo;s final discount before their balance is due, however early they booked."),
     q("When does the discount come off?", `Your own code takes the group&rsquo;s discount at the time off at checkout. On the balance date, 75 days before departure, we count the bookings and take any difference off your balance before it&rsquo;s due. After that the discount is final, and anyone who books later gets the final discount with their code.`),
@@ -252,7 +257,7 @@ function rateFaq(o: Organizer) {
       ? "No. It&rsquo;s one code per booking, so you can&rsquo;t use your rally code and our launch code together. The rally discount doesn&rsquo;t combine with any club code or other offer either."
       : "No. It&rsquo;s one code per booking, so the rally discount doesn&rsquo;t combine with any club code or other offer."),
     q("I'm coming on my own. Can I share a room?", `A solo traveler has a private room and pays the single supplement, unless they choose to share. Tick the roommate box when you sign up and, once the group is on, we can introduce you to other solo travelers on your departure who asked too. We don't screen or vouch for anyone. The details are in section 5.2 of our <a href="${BOOKING_TERMS}#s5-2">booking terms</a>.`),
-    q("I already signed up. How do I change my dates?", "Sign up again with the same email and tick your new dates. We'll update them. Once the rally has its departure, that's the only date on the page."),
+    ...(held ? [] : [q("I already signed up. How do I change my dates?", "Sign up again with the same email and tick your new dates. We'll update them. Once the rally has its departure, that's the only date on the page.")]),
   ].join("")}</div>`;
 }
 
@@ -576,7 +581,7 @@ h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:54
   <div class="qr" role="img" aria-label="QR code to ${esc(o.first)}'s rally page">${qrSvg}</div>
   <p class="url">${esc(rallyUrl(o).replace("https://", ""))}</p>
   <ol class="steps">${isRateRally(o) ? `
-    <li>Scan the code and sign up for the dates you could make. It costs nothing.</li>
+    <li>${rallyDeparture(o) ? `Scan the code and sign up for ${esc(depText(rallyDeparture(o)))}. It costs nothing.` : "Scan the code and sign up for the dates you could make. It costs nothing."}</li>
     <li>You get your own code by email. Book whenever you&rsquo;re ready.</li>
     <li>The more of us who book, the bigger the group discount. Everyone gets the final discount before their balance is due.</li>` : `
     <li>Scan the code and tick every departure you could make.</li>
