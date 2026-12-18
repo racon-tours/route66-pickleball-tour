@@ -3,7 +3,7 @@
  *  emails go to people on the rally only, so they may name the group discount in dollars. */
 import {
   Organizer, Join, Mail, SITE, GROUP_MIN, SECOND_SEAT_AT, esc, depText, niceDate, rallyUrl, orgPageUrl, flyerUrl,
-  tagged, shareText, postText, base, countText, depShort, groupOf, orgDates, isRateRally, rallyDeparture, currentRate,
+  tagged, shareText, postText, base, adminUrl, countText, depShort, groupOf, orgDates, isRateRally, rallyDeparture, currentRate,
   RATE_STEP, RATE_CAP, balanceDateText, launchOn, type PersonCode, isCodeRally, wetravelUrl,
 } from "./rally.mts";
 
@@ -306,10 +306,10 @@ Your rally page: ${rallyUrl(o)}
 /** To the team when a departure reaches 12: make the code in the booking system, then send it from /rally-admin. */
 export function teamReachedEmail(o: Organizer, dep: string, n: number, auto = false): Mail {
   const steps = auto
-    ? `<p>${esc(o.first)}&rsquo;s group code (made on the Group Organizers sheet when the rally started) is being set up in the booking system and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting on <a href="${base()}/rally-admin">the rally admin page</a> in an hour; then check column E of the Group Organizers tab.</p>`
+    ? `<p>${esc(o.first)}&rsquo;s group code (made on the Group Organizers sheet when the rally started) is being set up in the booking system and will go out on its own. Nothing to do unless ${esc(dep)} still shows as waiting on <a href="${adminUrl()}">the rally admin page</a> in an hour; then check column E of the Group Organizers tab.</p>`
     : `<p>Automatic codes are switched off (LEADER_HOOK_KEY isn&rsquo;t set), so this group is waiting. Nothing will go out until they&rsquo;re switched back on.</p>`;
   const stepsText = auto
-    ? `${o.first}'s group code (made on the Group Organizers sheet when the rally started) is being set up in the booking system and will go out on its own. Nothing to do unless ${dep} still shows as waiting on ${base()}/rally-admin in an hour; then check column E of the Group Organizers tab.
+    ? `${o.first}'s group code (made on the Group Organizers sheet when the rally started) is being set up in the booking system and will go out on its own. Nothing to do unless ${dep} still shows as waiting on ${adminUrl()} in an hour; then check column E of the Group Organizers tab.
 `
     : `Automatic codes are switched off (LEADER_HOOK_KEY isn't set), so this group is waiting. Nothing will go out until they're switched back on.
 `;
@@ -465,7 +465,7 @@ export function teamPersonCodesEmail(o: Organizer, dep: string, codes: { name: s
     ...(autoFailed ? ["Automatic rally codes are on, but the club-kit Worker couldn't make these, so they need doing by hand."] : []),
     `Please make each one on that departure's WeTravel trip only, as a fixed amount per person, with the use limit shown:`,
     ...codes.map((c) => `${c.pc.code}: $${c.pc.amount} per person, use limit ${c.pc.uses} (${c.name})`),
-    `Then press Codes made, send them for ${o.first}'s rally on the rally admin page (${base()}/rally-admin). That emails each person their code.`,
+    `Then press Codes made, send them for ${o.first}'s rally on the rally admin page (${adminUrl()}). That emails each person their code.`,
     `Rally page: ${rallyUrl(o)}`,
   ];
   return {
