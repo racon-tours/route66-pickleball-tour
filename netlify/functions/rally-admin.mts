@@ -2,9 +2,9 @@ import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
   send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode, niceDate, isLive,
-  isRateRally, rallyDeparture, groupRate, balanceReached, depStartIso,
+  isRateRally, isCodeRally, rallyDeparture, groupRate, balanceReached, depStartIso,
 } from "../lib/rally.mts";
-import { issuePersonCodes, sendMadeCodes } from "../lib/rally-code.mts";
+import { issuePersonCodes, sendMadeCodes, syncRallyCode, markRallyCodeLive } from "../lib/rally-code.mts";
 import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
 import { fetchSeats, seatCheck } from "../lib/rally-seats.mts";
@@ -117,8 +117,12 @@ export default async (req: Request, ctx: Context) => {
     const rate = isRateRally(o);
     if ((action === "confirm" || action === "close") && rate) {
       flash = "Rate rallies aren't confirmed or closed: they have no minimum. Use Release departure or Save count instead.";
-    } else if (["issue_codes", "codes_made", "save_count", "release", "trued_up"].includes(action) && !rate) {
+    } else if (["issue_codes", "codes_made", "save_count", "release", "trued_up", "code_live"].includes(action) && !rate) {
       flash = "That's only for rate rallies.";
+    } else if (["issue_codes", "codes_made", "release"].includes(action) && isCodeRally(o)) {
+      flash = "A one-code rally has no personal codes and keeps its departure.";
+    } else if (action === "code_live") {
+      flash = await markRallyCodeLive(ctx, o);
     } else if (action === "issue_codes") {
       // Rate rallies: a code for everyone on the rally's date who has none (older rallies waiting for a group code, or
       // anyone a code didn't reach). Codes are worth the group discount right now.
@@ -144,6 +148,10 @@ export default async (req: Request, ctx: Context) => {
         o.groups[dep] = { ...grp, deposits };
         await putOrg(ctx, o);
         flash = `${o.first}'s rally: ${deposits} guest booking${deposits === 1 ? "" : "s"} counted, so the group discount is $${groupRate(deposits).toLocaleString("en-US")} per person.`;
+        if (isCodeRally(o)) {
+          const r = await syncRallyCode(ctx, o);
+          flash += r === "live" ? ` ${o.rally_code!.code} now takes that off in WeTravel.` : r === "team" ? ` Change ${o.rally_code!.code} in WeTravel by hand (the team was emailed), then press Code is live.` : "";
+        }
       }
     } else if (action === "release") {
       const grp = groupOf(o, dep);
@@ -171,6 +179,7 @@ export default async (req: Request, ctx: Context) => {
       else {
         o.groups[dep] = { ...grp, final_rate: groupRate(grp.deposits ?? 0), trued_up_at: new Date().toISOString() };
         await putOrg(ctx, o);
+        if (isCodeRally(o)) await syncRallyCode(ctx, o); // later bookers get the final discount with the code
         flash = `Marked done: ${o.first}'s final group discount is $${o.groups[dep].final_rate!.toLocaleString("en-US")} per person.`;
       }
     } else if (action === "hide_msg" || action === "show_msg") {

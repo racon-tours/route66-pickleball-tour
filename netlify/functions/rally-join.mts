@@ -1,7 +1,7 @@
 import type { Context, Config } from "@netlify/functions";
 import { roommateOn, useBase,
   Join, GROUP_MIN, store, orgBySlug, putOrg, putJoin, listJoins, tally, groupOf, rallyDeparture, joinableDates, emailKey, validEmail, firstName,
-  depCode, normJoin, turnstileOk, send, NOTIFY_TO, bookingOpen, isRateRally, depShort,
+  depCode, normJoin, turnstileOk, send, NOTIFY_TO, bookingOpen, isRateRally, depShort, isCodeRally,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
 import { requestGroupCode, lockRateDeparture, issuePersonCodes } from "../lib/rally-code.mts";
@@ -34,6 +34,7 @@ export default async (req: Request, ctx: Context) => {
 
   const o = await orgBySlug(ctx, s("slug", 60).toLowerCase());
   if (!o) return json({ ok: false, error: "We couldn't find this rally. Please check the link." }, 404);
+  if (isCodeRally(o)) return json({ ok: false, error: "This rally has one code for everyone, so there's nothing to sign up for. Book with the rally code on this page and you're in." }, 400);
 
   const name = s("name", 120).replace(/[<>]/g, ""), email = s("email").toLowerCase();
   const party = s("party", 2) === "2" ? 2 : s("party", 2) === "1" ? 1 : 0;

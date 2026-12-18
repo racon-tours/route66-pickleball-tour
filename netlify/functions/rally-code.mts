@@ -1,5 +1,5 @@
 import type { Context, Config } from "@netlify/functions";
-import { useBase, orgBySlug, groupOf, rallyDeparture, isDep, depCode, normCode, validCode } from "../lib/rally.mts";
+import { useBase, orgBySlug, groupOf, rallyDeparture, isDep, depCode, normCode, validCode, isCodeRally } from "../lib/rally.mts";
 import { hookKeyOk, sendGroupCode } from "../lib/rally-code.mts";
 import { problem } from "../lib/problem.mts";
 
@@ -25,6 +25,7 @@ export default async (req: Request, ctx: Context) => {
 
   const o = await orgBySlug(ctx, slug);
   if (!o) return json({ ok: false, error: "no rally with that slug" }, 404);
+  if (isCodeRally(o)) return json({ ok: false, error: "one-code rally: its code is kept by /rally-code, not sent per group" }, 409);
   const g = groupOf(o, dep);
   if ((g.status === "on" || g.status === "confirmed") && g.code === code) return json({ ok: true, already: true });
   if (g.status !== "waiting_code" && g.status !== "forming") return json({ ok: false, error: `group is ${g.status}` }, 409);

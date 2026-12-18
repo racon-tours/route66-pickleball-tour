@@ -1,8 +1,8 @@
 import {
   type Organizer, type Join, type PersonCode, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, depStartIso, send,
-  sendBatch, sha256Hex, isRateRally, getOrg, rallyDeparture, currentRate, personCodeName, NOTIFY_TO,
+  sendBatch, sha256Hex, isRateRally, getOrg, rallyDeparture, currentRate, personCodeName, NOTIFY_TO, isCodeRally,
 } from "./rally.mts";
-import { codeEmail, orgCodeSentEmail, orgRateLockedEmail, personCodeEmail, teamPersonCodesEmail } from "./rally-emails.mts";
+import { codeEmail, orgCodeSentEmail, orgRateLockedEmail, personCodeEmail, teamPersonCodesEmail, teamRallyCodeEmail, rallyCodeLiveEmail } from "./rally-emails.mts";
 import { problem } from "./problem.mts";
 
 /**
@@ -127,6 +127,7 @@ const holderOf = (o: Organizer, h: CodeHolder) => (h.kind === "org" ? o.my_code 
  * the sign-ups. Returns how many were emailed and how many wait for the team.
  */
 export async function issuePersonCodes(ctx: any, o: Organizer, dep: string, only?: Join): Promise<{ sent: number; pending: number }> {
+  if (isCodeRally(o)) return { sent: 0, pending: 0 }; // one public code for the whole rally (syncRallyCode)
   const holders: CodeHolder[] = [];
   // An organizer who started the rally after booking this departure needs no code: the team settles their discount on
   // their booking (Mike, 18 Dec 2026: "we can onboard new bookings to start a rally also").
@@ -200,4 +201,68 @@ export async function lockRateDeparture(ctx: any, o0: Organizer, dep: string, by
   Object.assign(o0, o);
   if (by) await send(ctx, orgRateLockedEmail(o, dep, by));
   return { dep, locked: true };
+}
+
+/** Where the club-kit Worker makes or re-prices a rally's one code: LEADER_RALLY_CODE_URL, else /rally-code beside
+ *  the leader-signup address. */
+const rallyCodeUrl = () => Netlify.env.get("LEADER_RALLY_CODE_URL") || hookUrl().replace(/\/leader-signup$/, "/rally-code");
+
+/**
+ * Code rallies: make the rally's one code live in WeTravel at the group discount now, or change it to that amount
+ * after a booking is counted (Mike, 18 Dec 2026: "we simply adjust its value every time someone books"). With
+ * automatic codes on, the Worker does it in seconds (WeTravel has no edit, so it swaps the code for the same code at
+ * the new amount). Otherwise, or if the Worker fails, the team gets one email per amount to do it by hand in WeTravel
+ * and press Code is live in /rally-admin. The first time the code goes live (`tellOrg`), the organizer is emailed that
+ * it works. Saves the rally. Returns "live", "same" (nothing to change) or "team".
+ */
+export async function syncRallyCode(ctx: any, o: Organizer, tellOrg = true): Promise<"live" | "same" | "team"> {
+  const dep = rallyDeparture(o);
+  if (!isCodeRally(o) || !o.rally_code || !dep) return "same";
+  const rc = o.rally_code, want = currentRate(o);
+  if (rc.made_at && rc.amount === want) {
+    if (rc.wanted !== undefined) { delete rc.wanted; delete rc.asked_at; await putOrg(ctx, o); }
+    return "same";
+  }
+  const first = !rc.made_at;
+  let ok = false;
+  if (autoCodesOn() && rateCodesOn()) {
+    try {
+      const r = await fetch(rallyCodeUrl(), {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${leaderHookKey()}` },
+        body: JSON.stringify({ code: rc.code, depart: depStartIso(dep), amount: want }),
+        signal: AbortSignal.timeout(20000),
+      });
+      const b = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      ok = r.ok && !!b?.ok;
+      if (!ok) await problem(`rally code ${o.slug} ${rc.code} to $${want}: HTTP ${r.status} ${String(b?.error ?? "").slice(0, 200)}`);
+    } catch (e) {
+      await problem(`rally code ${o.slug} ${rc.code} to $${want}: ${(e as Error).message}`);
+    }
+  }
+  if (ok) {
+    o.rally_code = { code: rc.code, amount: want, made_at: new Date().toISOString() };
+    await putOrg(ctx, o);
+    if (first && tellOrg) await send(ctx, rallyCodeLiveEmail(o));
+    return "live";
+  }
+  if (rc.wanted !== want || !rc.asked_at) {
+    rc.wanted = want;
+    rc.asked_at = new Date().toISOString();
+    await putOrg(ctx, o);
+    await send(ctx, { ...teamRallyCodeEmail(o, dep, want, autoCodesOn() && rateCodesOn()), to: NOTIFY_TO() });
+  }
+  return "team";
+}
+
+/** Code rallies: the team made or changed the code in WeTravel by hand (Code is live in /rally-admin). */
+export async function markRallyCodeLive(ctx: any, o: Organizer): Promise<string> {
+  const rc = o.rally_code;
+  if (!isCodeRally(o) || !rc) return "That rally has no rally code.";
+  if (rc.wanted === undefined) return `${rc.code} is already live at $${rc.amount} per person. Nothing was changed.`;
+  const first = !rc.made_at;
+  o.rally_code = { code: rc.code, amount: rc.wanted, made_at: new Date().toISOString() };
+  await putOrg(ctx, o);
+  if (first) await send(ctx, rallyCodeLiveEmail(o));
+  return `${rc.code} marked live at $${o.rally_code.amount} per person${first ? `, and ${o.first} was emailed that it works` : ""}.`;
 }

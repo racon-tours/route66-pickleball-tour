@@ -4,6 +4,7 @@ import {
   type GroupState, Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
   isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText, orgDates, joinableDates,
   isRateRally, rallyDeparture, launchOn, LAUNCH_OFF, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance, balanceReached,
+  isCodeRally,
 } from "./rally.mts";
 import { rateCodesOn } from "./rally-code.mts";
 
@@ -261,8 +262,111 @@ function rateFaq(o: Organizer) {
   ].join("")}</div>`;
 }
 
+
+/** Code rallies (Mike, 18 Dec 2026): the public rally page. No sign-up form: the page shows the rally's one code, what it
+ *  takes off per person right now, what the group is saving, and a Book button for the rally's one departure. Rally
+ *  pages are noindex; the code and its dollars may be posted anywhere (Mike: "i'm OK with the organizers posting it
+ *  publicly"). */
+function codeRallyPage(o: Organizer) {
+  const name = esc(o.first), dep = rallyDeparture(o), rc = o.rally_code;
+  const live = !!rc?.made_at, code = esc(rc?.code ?? "");
+  const final = !!dep && pastBalance(dep);
+  const note = o.message && !o.message_hidden
+    ? `<div class="orgnote"><p class="who">A note from ${name}</p><q>${esc(o.message)}</q></div>` : "";
+  const dirOf = (d: string) => (isWest(d) ? "westbound" : "eastbound");
+  const q = (s: string, a: string) => `<details><summary>${s}</summary><p>${a}</p></details>`;
+  const growth = final
+    ? `That&rsquo;s the group&rsquo;s final discount.`
+    : currentRate(o) >= RATE_CAP
+    ? `That&rsquo;s the top discount, and it stays there.`
+    : `Every guest who books with ${code} raises it by ${usd(RATE_STEP)} per person for everyone, up to ${usd(RATE_CAP)}.`;
+  const codeCard = `<div class="bookgrp codecard" id="book-group">
+    <p class="ckick">${name}&rsquo;s rally code</p>
+    <p class="cbig">${code}</p>
+    ${live
+      ? `<p class="crate"><strong>${usd(currentRate(o))} off per person</strong> at checkout right now.</p>`
+      : `<p class="crate">This code will work at checkout within a day. Check back soon.</p>`}
+    <p class="gnote">${growth}</p>
+    ${dep ? `<p class="when">${esc(depText(dep))}.</p>` : ""}
+    ${dep ? `<p>${bookingPlatform() === "wetravel" ? wtButton(wetravelUrl(dep), `Book ${esc(depShort(dep))}`) : `<a class="cta cta-red" href="/#book">Book ${esc(depShort(dep))}</a>`}</p>
+    <p class="gnote">Enter <strong>${code}</strong> in the discount code box at checkout.</p>` : ""}
+    <div class="share-strip" data-share="card"><span class="share-lead">Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
+  </div>`;
+  const savings = live
+    ? `<p class="ratenote">${final ? "Final group discount" : "Group discount right now"}: <strong>${usd(currentRate(o))} per person</strong>, so the group is saving <strong>${usd(currentSavings(o))}</strong> in all${final ? "" : " so far"}.</p>` : "";
+  const steps = `<ol class="gsteps">
+      <li><strong>Book with ${code}.</strong> It takes the group&rsquo;s discount off per person at checkout on ${dep ? esc(depShort(dep)) : "the rally&rsquo;s departure"}. Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>, made whenever you&rsquo;re ready, while seats last.</li>
+      <li><strong>Every booking makes the discount bigger.</strong> ${name} earned the group its first ${usd(RATE_STEP)} off per person by starting the rally. Each guest who books with the code adds another ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person.</li>
+      <li><strong>Everyone gets the final discount.</strong> On the balance date, 75 days before departure${dep ? ` (${esc(balanceDateText(dep))})` : ""}, we count the bookings and take whatever more the group earned off each booking before the balance is due. Booking early never costs you.</li>
+    </ol>`;
+  const faq = `<div class="faq-group">${[
+    q("How much is the discount?", `${usd(RATE_STEP)} off per person for ${name} starting the rally, plus ${usd(RATE_STEP)} for each guest who books with the code, up to ${usd(RATE_CAP)} per person. It&rsquo;s ${usd(currentRate(o))} per person right now.`),
+    q("Should I wait for the discount to grow?", "No, go ahead and book. Everyone in the group gets the group&rsquo;s final discount before their balance is due, however early they booked."),
+    q("Can I share the code?", `Yes, please. Anyone who books ${dep ? esc(depShort(dep)) : "the rally&rsquo;s departure"} with ${code} joins the group and adds to everyone&rsquo;s discount.`),
+    q("Is there a minimum group size or a deadline?", "No. There&rsquo;s no minimum, and you can book with the code any time before the departure, while seats last."),
+    q("Can I use another code with the rally code?", launchOn()
+      ? "No. It&rsquo;s one code per booking, so the rally code and our launch code can&rsquo;t be used together. The rally discount doesn&rsquo;t combine with any club code or other offer either."
+      : "No. It&rsquo;s one code per booking, so the rally discount doesn&rsquo;t combine with any club code or other offer."),
+    q("I'm coming on my own. Can I share a room?", `A solo traveler has a private room and pays the single supplement, unless they choose to share. The details are in section 5.2 of our <a href="${BOOKING_TERMS}#s5-2">booking terms</a>. Call or text us and we&rsquo;ll talk it through.`),
+  ].join("")}</div>`;
+  const ownCta = `<p class="owncta">This date doesn&rsquo;t work for you? <a href="/groups#start" data-cta="rally-own">Start your own rally</a> on the date that suits you and your friends.</p>`;
+  const body = `<header class="sub-hero">
+  <div class="wrap hero-grid">
+  <div class="hero-main">
+    <span class="label">You&rsquo;re invited</span>
+    <h1>Let&rsquo;s rally up on Route 66!</h1>
+    <p class="lede">${name} is getting a group together for the Route 66 Pickleball Tour${dep ? ` on <strong>${esc(depShort(dep))}</strong>, ${esc(dirOf(dep))}` : " in 2027"}. Book with ${name}&rsquo;s rally code, and every booking makes the discount bigger for everyone.</p>
+    ${note}${savings}
+    <p><a class="cta" href="#book-group">Book with the code <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+    <div class="share-strip" data-share="hero"><span class="share-lead">Know someone who&rsquo;d come? Pass it on:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
+  </div>
+  <aside class="pitch" aria-labelledby="pitch-h">
+    <img class="pitch-photo" src="/assets/img/coach-boarding-800.webp" srcset="/assets/img/coach-boarding-400.webp 400w, /assets/img/coach-boarding-800.webp 800w" sizes="(max-width:960px) 90vw, 560px" width="800" height="800" alt="Two players with their paddles stepping aboard the motorcoach">
+    <span class="pitch-kicker">New to the tour?</span>
+    <h2 id="pitch-h">2,400 miles of Route 66, with a paddle in your bag.</h2>
+    <p>A hosted motorcoach tour for 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
+    <ul>
+      <li>11 days, 10 nights</li>
+      <li>10 pickleball sessions</li>
+      <li>3 tournaments</li>
+      <li>7 days on the road in historic grand hotels</li>
+      <li>4 days in paradise at posh resorts</li>
+      <li>Breakfast and lunch included</li>
+    </ul>
+    <p class="pitch-small">Airfare and dinners are on you. <a href="/itinerary">See the day-by-day plan</a></p>
+  </aside>
+  </div>
+</header>
+<section class="guide">
+  <div class="wrap rally-layout">
+  <div class="gmain">
+    <span class="script">Here&rsquo;s how the rally works</span>
+    <h2>One code. A bigger discount with every booking.</h2>
+    ${steps}
+    <h2>Questions.</h2>
+    ${faq}
+    <h2>What the tour is.</h2>
+    <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
+    ${ownCta}
+    <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
+  </div>
+  <div class="gform-card">
+    ${codeCard}
+  </div>
+  </div>
+</section>
+<style>.codecard{text-align:center}.codecard .ckick{font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:0}.codecard .cbig{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.6rem;letter-spacing:.06em;color:#D40000;margin:.2rem 0;word-break:break-all}.codecard .crate{font-size:1.15rem;margin:.2rem 0 .6rem}</style>`;
+  const tail = `${shareScript(o)}
+<script src="https://pickle.tours/attrib.js" defer></script>
+${dep && bookingPlatform() === "wetravel" ? WT_EMBED_JS : ""}`;
+  return page(`Let's rally up on Route 66! ${o.first}'s group`,
+    `${o.first} is getting a group together for the Route 66 Pickleball Tour. Book with the rally code ${rc?.code ?? ""}: every booking makes the group discount bigger for everyone.`,
+    body, { tail, url: rallyUrl(o), image: `${base()}${RALLY_IMG.link}` });
+}
+
 /** The public rally page: route66pickleballtour.com/rally/<slug>. */
 export function rallyPage(o: Organizer, solos = 0, roommates = true) {
+  if (isCodeRally(o)) return codeRallyPage(o);
   const name = esc(o.first);
   const rate = isRateRally(o);
   const held = rallyDeparture(o);
@@ -452,6 +556,7 @@ const statusText = (o: Organizer, s: string) => (isRateRally(o) ? RATE_STATUS_TE
 
 /** The organizer's own page: counts per departure, links, the post. route66pickleballtour.com/rally/<slug>/me?k=<token> */
 export function organizerPage(o: Organizer, t: Record<string, number>) {
+  if (isCodeRally(o)) return codeOrganizerPage(o);
   const rate = isRateRally(o), held = rallyDeparture(o);
   const rows = DEPARTURES.filter((d) => (t[d.code] ?? 0) > 0 || o.groups[d.code])
     .sort((a, b) => (t[b.code] ?? 0) - (t[a.code] ?? 0))
@@ -504,6 +609,46 @@ if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){m.textC
   return page(`${o.first}'s rally`, "Your rally page counts", body, { tail: tail + shareImagesScript(o), analytics: false });
 }
 
+/** Code rallies: the organizer's own page. Bookings counted, the code and its discount, the kit. */
+function codeOrganizerPage(o: Organizer) {
+  const held = rallyDeparture(o), rc = o.rally_code;
+  const box = `<dl class="ainfo">
+    <div><dt>Your rally&rsquo;s departure</dt><dd>${held ? esc(depText(held)) : "Not set"}</dd></div>
+    <div><dt>Your rally code</dt><dd><strong>${esc(rc?.code ?? "")}</strong>${rc?.made_at ? "" : " (it will work at checkout within a day; we&rsquo;ll email you when it does)"}</dd></div>
+    <div><dt>Guest bookings counted</dt><dd>${rateCount(o)}</dd></div>
+    <div><dt>Group discount${held && pastBalance(held) ? " (final)" : " now"}</dt><dd><strong>${usd(currentRate(o))} per person</strong></dd></div>
+    <div><dt>Group saving in all</dt><dd><strong>${usd(currentSavings(o))}</strong></dd></div>
+    ${held ? `<div><dt>Balance date</dt><dd>${esc(balanceDateText(held))}</dd></div>` : ""}
+  </dl>
+  <p class="gnote">You earned the first ${usd(RATE_STEP)} per person by starting the rally. Each guest who books with your code adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)} per person, and we raise the code after each booking. On the balance date, 75 days before departure, we count the bookings and take any difference off each guest&rsquo;s balance, yours included, before it&rsquo;s due.</p>
+  ${/^yes/i.test(o.booked ?? "") ? `<p class="gnote">You&rsquo;ve already booked, so you don&rsquo;t need the code yourself. We&rsquo;ll take the group&rsquo;s final discount off your balance before it&rsquo;s due.</p>` : ""}`;
+  const body = `<header class="sub-hero"><div class="wrap">
+  <span class="label">Your rally</span>
+  <h1>${esc(o.first)}&rsquo;s group</h1>
+  <p class="lede">This page is just for you. Keep its link to yourself. Your rally page, the one to share, is <a href="${esc(rallyUrl(o))}" style="color:#fff">${esc(rallyUrl(o).replace("https://", ""))}</a>. Your code <strong>${esc(rc?.code ?? "")}</strong> is yours to post anywhere.</p>
+  <div class="share-strip" data-share="org"><span class="share-lead">Share your rally page:</span> ${shareButtons()}<p class="rmsg sh-msg" role="status" aria-live="polite"></p></div>
+</div></header>
+<section class="guide"><div class="wrap">
+  <h2>Where your group stands.</h2>
+  ${box}
+  <h2>Your kit.</h2>
+  <p><a class="btn" href="${esc(flyerUrl(o))}" target="_blank" rel="noopener">Open your printable flyer</a></p>
+  <p>A ready-made post for Facebook, a club newsletter or a group chat:</p>
+  <p class="postbox" id="post">${esc(postText(o))}</p>
+  <p><button type="button" class="shb shb-copy" id="copypost">${ICON.copy}<span>Copy the post</span></button> <span class="rmsg" id="postmsg" role="status" aria-live="polite"></span></p>
+  <h2>Share images.</h2>
+  <p>Post one of these with the link to your rally page. On a phone, Share copies your post and link first, so you can paste them in. Instagram and Facebook leave out words that come with a picture, and Instagram only takes links in a story link sticker or your profile.</p>
+  <div class="simgs" data-share="org-image">
+${shareImages(o)}
+  </div>
+  <p class="rmsg sh-msg" id="imgmsg" role="status" aria-live="polite"></p>
+  <p class="gnote">Want to change your note on the rally page? Email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a> or call or text <a href="tel:+18887743465">1-888-774-DINK</a>.</p>
+</div></section>`;
+  const tail = `${shareScript(o)}<script>document.getElementById('copypost').addEventListener('click',function(){var t=document.getElementById('post').textContent,m=document.getElementById('postmsg');
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){m.textContent='Post copied.';},function(){m.textContent='Select the post above and copy it.';});}else{m.textContent='Select the post above and copy it.';}});</script>`;
+  return page(`${o.first}'s rally`, "Your rally page counts", body, { tail: tail + shareImagesScript(o), analytics: false });
+}
+
 const IMG_CARDS: { k: "feed" | "story" | "pin"; title: string; use: string }[] = [
   { k: "feed", title: "Feed post", use: "Facebook and Instagram posts." },
   { k: "story", title: "Story", use: "Instagram and Facebook stories, or a reel cover." },
@@ -517,7 +662,7 @@ function shareImages(o: Organizer) {
   return IMG_CARDS.map((c) => {
     const src = RALLY_IMG[c.k];
     const pin = c.k === "pin"
-      ? `<a class="shb shb-pin" href="https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(tagged(o, "img-pinterest"))}&amp;media=${encodeURIComponent(base() + src)}&amp;description=${encodeURIComponent("Who's coming with me on the Route 66 Pickleball Tour? Tick the 2027 dates you could make on my rally page.")}" target="_blank" rel="noopener"><span>Pin it</span></a>`
+      ? `<a class="shb shb-pin" href="https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(tagged(o, "img-pinterest"))}&amp;media=${encodeURIComponent(base() + src)}&amp;description=${encodeURIComponent(isCodeRally(o) ? `Who's coming with me on the Route 66 Pickleball Tour? Book with my rally code ${o.rally_code?.code ?? ""}: every booking makes the group discount bigger.` : "Who's coming with me on the Route 66 Pickleball Tour? Tick the 2027 dates you could make on my rally page.")}" target="_blank" rel="noopener"><span>Pin it</span></a>`
       : "";
     return `    <div class="simg"><img src="${src}" alt="${esc(c.title)}: Who's coming with me? Route 66 Pickleball Tour" loading="lazy">
       <h3>${esc(c.title)}</h3><p>${esc(c.use)}</p>
@@ -580,7 +725,11 @@ h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:54
   ${note}
   <div class="qr" role="img" aria-label="QR code to ${esc(o.first)}'s rally page">${qrSvg}</div>
   <p class="url">${esc(rallyUrl(o).replace("https://", ""))}</p>
-  <ol class="steps">${isRateRally(o) ? `
+  ${isCodeRally(o) ? `<p class="url">Rally code: ${esc(o.rally_code?.code ?? "")}</p>` : ""}
+  <ol class="steps">${isCodeRally(o) ? `
+    <li>Scan the QR code to see ${esc(o.first)}&rsquo;s rally page${rallyDeparture(o) ? ` for ${esc(depText(rallyDeparture(o)))}` : ""}.</li>
+    <li>Book with the rally code ${esc(o.rally_code?.code ?? "")} whenever you&rsquo;re ready.</li>
+    <li>Every booking makes the group discount bigger, and everyone gets the final discount before their balance is due.</li>` : isRateRally(o) ? `
     <li>${rallyDeparture(o) ? `Scan the code and sign up for ${esc(depText(rallyDeparture(o)))}. It costs nothing.` : "Scan the code and sign up for the dates you could make. It costs nothing."}</li>
     <li>You get your own code by email. Book whenever you&rsquo;re ready.</li>
     <li>The more of us who book, the bigger the group discount. Everyone gets the final discount before their balance is due.</li>` : `
@@ -633,6 +782,28 @@ function seatCheckForm(csrf: string): string {
 
 /** Rate rallies: the "Next step" cell on the admin page. Free seats, Mark confirmed and Close don't apply to them.
  *  Each guest on the rally's date has their own code (Mike, 18 Dec 2026), listed here with what to settle by hand. */
+/** Code rallies in /rally-admin: the code and what WeTravel takes off, the count, Code is live, the balance date. */
+function codeAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string): string {
+  if (g.status !== "on") return g.status === "forming" ? "" : esc(statusText(o, g.status)) + ".";
+  const n = g.deposits ?? 0, rate = g.final_rate ?? groupRate(n), rc = o.rally_code, past = balanceReached(dep);
+  let s = `<p style="margin:0 0 .4rem">Rally code <strong>${esc(rc?.code ?? "")}</strong>: ${rc?.made_at ? `live in WeTravel at ${usd(rc.amount)} per person` : "not live in WeTravel yet"}${rc?.wanted !== undefined ? `. <strong>Waiting to be ${rc.made_at ? "changed" : "made"} at ${usd(rc.wanted)} per person</strong> (the team was emailed ${rc.asked_at ? esc(niceDate(rc.asked_at)) : ""})` : ""}.</p>
+<p style="margin:0 0 .4rem">Guest bookings counted: <strong>${n}</strong>. Group discount: <strong>${usd(rate)} per person</strong>. Balance date: ${esc(balanceDateText(dep))}.</p>`;
+  if (rc?.wanted !== undefined) {
+    s += `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="code_live"><button class="btn" type="submit">Code is live at ${usd(rc.wanted)}</button> <small>First ${rc.made_at ? `delete ${esc(rc.code)} on this departure&rsquo;s WeTravel trip and add it again` : `add ${esc(rc.code)} to this departure&rsquo;s WeTravel trip`} at ${usd(rc.wanted)} per person off, no use limit, and publish the trip.${rc.made_at ? "" : " This emails the organizer that the code works."}</small></form>`;
+  }
+  if (!g.trued_up_at) {
+    s += `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="save_count"><label>Guests who booked with the code <input name="deposits" type="number" min="0" max="99" value="${n}" style="width:5rem"></label> <button class="btn" type="submit">Save count</button>
+<br><small>Every guest who booked this departure with ${esc(rc?.code ?? "the code")}${past ? " by today" : ""}, not counting the organizer. A couple counts as 2. Each one adds ${usd(RATE_STEP)} per person, up to ${usd(RATE_CAP)}. Saving changes the code in WeTravel to the new discount${rateCodesOn() ? "" : " (by hand: automatic codes are off, so the team gets an email)"}.</small></form>`;
+    s += past
+      ? `<p style="margin:.5rem 0 .4rem"><strong>Balance date: final group discount ${usd(rate)} per person.</strong> Today, before balances are taken, find every booking on this departure made with ${esc(rc?.code ?? "the code")} in WeTravel, and add a custom discount for the difference between ${usd(rate)} and what the code took off, per person.${o.booked === "Yes" ? ` ${esc(o.name)} booked before the rally: take ${usd(rate)} per person off their balance${rate + LAUNCH_OFF > RATE_CAP ? `, or ${usd(RATE_CAP - LAUNCH_OFF)} if they booked with the ${usd(LAUNCH_OFF)} launch code` : ""}.` : ""}</p>
+<form method="POST" action="/rally-admin/act">${hidden}<input type="hidden" name="action" value="trued_up"><button class="btn" type="submit">Mark done</button></form>`
+      : "";
+  } else {
+    s += `<p style="margin:.4rem 0 0">Balance-date steps marked done ${esc(niceDate(g.trued_up_at))}. Final discount ${usd(rate)} per person, and the code carries it.</p>`;
+  }
+  return s;
+}
+
 function rateAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string, joins: Join[]): string {
   const n = g.deposits ?? 0;
   const codes = [
@@ -690,7 +861,8 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
       const n = t[d.code] ?? 0, g = groupOf(o, d.code);
       const hidden = `<input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="dep" value="${d.code}">`;
       let act = "";
-      if (isRateRally(o)) act = rateAdminAct(o, d.code, g, hidden, joins);
+      if (isCodeRally(o)) act = codeAdminAct(o, d.code, g, hidden);
+      else if (isRateRally(o)) act = rateAdminAct(o, d.code, g, hidden, joins);
       else if (g.status === "waiting_code" || (g.status === "forming" && n >= GROUP_MIN)) {
         act = `Waiting for the group code${g.reached_at ? ` since ${esc(niceDate(g.reached_at))}` : ""}. It goes out on its own, usually within 10 minutes. If it hasn't after an hour, see column E of the Group Organizers tab in the R66-2027 Guests sheet.`;
       } else if (g.status === "on") {
@@ -710,7 +882,7 @@ export function adminPage(rows: AdminRow[], csrf: string, seatsUsed: Record<stri
     const people = joins.map((j) => `<li>${esc(j.name)} &lt;${esc(j.email)}&gt;, party of ${j.party}${j.roommate ? ", open to a roommate" : ""}: ${j.departures.join(", ")}${j.via ? ` <small>via ${esc(j.via)}</small>` : ""}</li>`).join("");
     const msgToggle = o.message ? `<form method="POST" action="/rally-admin/act" style="display:inline"><input type="hidden" name="csrf" value="${csrf}"><input type="hidden" name="org" value="${o.token}"><input type="hidden" name="action" value="${o.message_hidden ? "show_msg" : "hide_msg"}"><button type="submit" class="btn" style="padding:.3rem .8rem;font-size:.85rem">${o.message_hidden ? "Show note" : "Hide note"}</button></form>` : "";
     return `<article style="background:#fff;border-radius:16px;padding:1rem 1.2rem;margin:1rem 0">
-<h3 style="margin:0 0 .5rem">${esc(o.name)} <small style="font-weight:400">${isRateRally(o) ? `rate rally: ${usd(currentRate(o))} per person now` : "12-guest rally"}</small></h3>
+<h3 style="margin:0 0 .5rem">${esc(o.name)} <small style="font-weight:400">${isCodeRally(o) ? `one-code rally ${esc(o.rally_code?.code ?? "")}: ${usd(currentRate(o))} per person now` : isRateRally(o) ? `rate rally: ${usd(currentRate(o))} per person now` : "12-guest rally"}</small></h3>
 <dl class="ainfo">
 <div><dt>Email</dt><dd><a href="mailto:${esc(o.email)}">${esc(o.email)}</a></dd></div>
 <div><dt>Phone</dt><dd>${o.phone ? `<a href="tel:${esc(o.phone.replace(/[^0-9+]/g, ""))}">${esc(o.phone)}</a>` : "Not given"}</dd></div>

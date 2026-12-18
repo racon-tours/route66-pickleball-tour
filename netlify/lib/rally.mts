@@ -65,6 +65,23 @@ export const RATE_STEP = 100;   // dollars per person: one step for creating the
 export const RATE_CAP = 1000;   // dollars per person, reached at 9 paid guests
 export const BALANCE_DAYS = 75; // balances are due this many days before departure; the rate is counted then
 export const isRateRally = (o: Organizer) => (o.terms_accepted_at ?? o.created_at) >= RATE_TERMS_FROM;
+/** One public code per rally (Mike, 18 Dec 2026: "giving someone's rally a unique code that they can promote publicly
+ *  and we simply adjust its value every time someone books"; "i'm OK with the organizers posting it publicly  we need
+ *  the promotion"). A code rally is a rate rally (same $100 steps to $1,000, same balance-date top-up) with no sign-ups
+ *  and no personal codes: the rally page shows the code, the discount it gives now and a Book button for the rally's
+ *  one departure. New rallies are code rallies only once ONE_CODE_RALLIES is true (at go-live, with Mike's yes to the
+ *  reworded Group Organizer Terms). */
+export const ONE_CODE_RALLIES = false;
+export const isCodeRally = (o: Organizer) => o.kind === "code";
+/** New rallies are code rallies in production once ONE_CODE_RALLIES is true, and always on previews, for testing. */
+export const codeRalliesOn = (ctx: any) => ONE_CODE_RALLIES || !isProduction(ctx);
+/** The rally's public code: the page address's letters in capitals, "ching-abcd" -> "CHINGABCD". Letters and digits
+ *  only, 6 to 20, so WeTravel takes it. */
+export function rallyCodeName(o: Organizer): string {
+  let c = o.slug.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 20);
+  while (c.length < 6) c += "R";
+  return c;
+}
 /** Group discount per person for a rate rally with `count` paid guests on the code. */
 export const groupRate = (count: number) => Math.min(RATE_CAP, RATE_STEP * (1 + Math.max(0, Math.floor(count || 0))));
 /** A rate rally's discount now: the rate stored when the team marked the balance-date steps done, else from the count. */
@@ -203,6 +220,12 @@ export interface Organizer {
   terms_accepted_at?: string;
   groups: Record<string, GroupState>;
   my_code?: PersonCode;  // rate rallies: the organizer's own code
+  /** "code": one public code for the whole rally (isCodeRally). Unset for older rallies. */
+  kind?: "code";
+  /** Code rallies: the rally's one code on its departure's WeTravel trip, no use cap. `amount` is what WeTravel takes off
+   *  per person now; `made_at` is set once it's live. `wanted` is an amount waiting to be put in WeTravel by hand
+   *  (automatic codes off, or the Worker couldn't do it), and `asked_at` when the team was emailed about it. */
+  rally_code?: { code: string; amount: number; made_at?: string; wanted?: number; asked_at?: string };
   created_at: string;
   updated_at: string;
 }
@@ -485,11 +508,13 @@ export const flyerUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/flyer`;
 export const tagged = (o: Organizer, via: string) => `${rallyUrl(o)}?via=${encodeURIComponent(via)}`;
 
 export function shareText(o: Organizer, url: string) {
+  if (isCodeRally(o)) return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Book with our rally code ${o.rally_code?.code ?? ""} for the group discount. Every booking makes it bigger for all of us: ${url}`;
   if (isRateRally(o)) return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Sign up for the dates you could make and you'll get a code of your own to book with. The more of us who book, the bigger the group discount for everyone: ${url}`;
   return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing: ${url}`;
 }
 /** Goes to social media and club newsletters, so a rate rally's post names no dollar amounts. */
 export function postText(o: Organizer) {
+  if (isCodeRally(o)) return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. We're traveling together on ${depShort(rallyDeparture(o))}. Book with our rally code ${o.rally_code?.code ?? ""} for the group discount. Every booking makes the discount bigger for all of us, and everyone gets the group's final discount before balances are due. Details and booking on my rally page: ${tagged(o, "post")}`;
   if (isRateRally(o)) return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Sign up on my rally page for the dates you could make, and you'll get a code of your own to book with whenever you're ready. The more of us who book, the bigger the group discount for everyone, and we all get the group's final discount before our balances are due: ${tagged(o, "post")}`;
   return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Tick the dates you could make on my rally page. It's not a booking and there's nothing to pay unless 12 of us pick the same dates: ${tagged(o, "post")}`;
 }
