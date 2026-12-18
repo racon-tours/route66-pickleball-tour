@@ -215,6 +215,9 @@
   /* WeTravel's pop-up script reads the element that was clicked, so clicks on the text inside a row go to the row itself */
   .wt-dep.wtrvl-checkout_button>*{pointer-events:none}
   .wt-go{background:#04421D;color:#fff;border-radius:999px;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
+  /* "from $X pp" beside each Book button, read live from WeTravel by /api/trip-prices (18 Dec 2026); no price shown if the read fails */
+  .wt-from{margin-left:auto;font-weight:600;font-size:.85em;white-space:nowrap;opacity:.85}
+  @media(max-width:560px){.wt-dep{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px}.wt-date{grid-column:1}.wt-from{grid-column:1;margin-left:0}.wt-go{grid-column:2;grid-row:1 / span 2;align-self:center}}
   .book-head,.sec-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left}
   .book-ranch,.sec-head-art{display:block;flex:none;width:clamp(160px,20vw,420px);height:auto}
   @media(max-width:640px){.book-ranch,.sec-head-art{width:120px}}
@@ -725,5 +728,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
+<script>
+/* "from $X pp" beside each Book button. Prices come live from WeTravel through /api/trip-prices; nothing is typed into the page. */
+(function(){
+  var rows=[].slice.call(document.querySelectorAll('#wt-wb .wt-dep[data-uuid], #wt-eb .wt-dep[data-uuid]'));
+  if(!rows.length||!window.fetch)return;
+  var ids=rows.map(function(a){return a.getAttribute('data-uuid')});
+  fetch('/api/trip-prices?u='+ids.join(',')).then(function(r){return r.ok?r.json():null}).then(function(d){
+    var p=d&&d.prices;if(!p)return;
+    rows.forEach(function(a){
+      var v=p[a.getAttribute('data-uuid')],date=a.querySelector('.wt-date');
+      if(typeof v!=='number'||!date||a.querySelector('.wt-from'))return;
+      var s=document.createElement('span');s.className='wt-from';
+      s.textContent='from $'+v.toLocaleString('en-US')+' pp';
+      date.insertAdjacentElement('afterend',s);
+    });
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
