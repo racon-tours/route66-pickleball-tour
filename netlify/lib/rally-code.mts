@@ -1,6 +1,6 @@
 import {
   type Organizer, type Join, type PersonCode, oldDepCode, putOrg, putJoin, listJoins, groupOf, bookByFrom, depStartIso, send,
-  sendBatch, sha256Hex, isRateRally, getOrg, rallyDeparture, currentRate, personCodeName, NOTIFY_TO, launchOn, LAUNCH_OFF, codeValue,
+  sendBatch, sha256Hex, isRateRally, getOrg, rallyDeparture, currentRate, personCodeName, NOTIFY_TO,
 } from "./rally.mts";
 import { codeEmail, orgCodeSentEmail, orgRateLockedEmail, personCodeEmail, teamPersonCodesEmail } from "./rally-emails.mts";
 import { problem } from "./problem.mts";
@@ -133,8 +133,7 @@ export async function issuePersonCodes(ctx: any, o: Organizer, dep: string, only
   if (!only && !o.my_code && o.booked !== "Yes") holders.push({ kind: "org" });
   const joins = only ? [only] : await listJoins(ctx, o.token);
   for (const j of joins) if (j.departures.includes(dep) && !j.my_code) holders.push({ kind: "join", j });
-  const launch = launchOn() ? LAUNCH_OFF : 0;
-  const amount = codeValue(currentRate(o), launch);
+  const amount = currentRate(o); // the group discount only: it never combines with the launch code (Mike, 18 Dec 2026)
   const used = new Set<string>([o.my_code?.code ?? "", ...joins.map((j) => j.my_code?.code ?? "")]);
   let sent = 0;
   const waiting: { name: string; pc: PersonCode }[] = [];
@@ -142,7 +141,7 @@ export async function issuePersonCodes(ctx: any, o: Organizer, dep: string, only
     let code = personCodeName(o);
     while (used.has(code)) code = personCodeName(o);
     used.add(code);
-    const pc: PersonCode = { code, dep, amount, uses: h.kind === "org" ? 1 : h.j.party, asked_at: new Date().toISOString(), ...(launch ? { launch } : {}) };
+    const pc: PersonCode = { code, dep, amount, uses: h.kind === "org" ? 1 : h.j.party, asked_at: new Date().toISOString() };
     if (h.kind === "org") o.my_code = pc; else h.j.my_code = pc;
     if (await makePersonCode(o, pc)) {
       pc.made_at = new Date().toISOString();

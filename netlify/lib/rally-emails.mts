@@ -4,7 +4,7 @@
 import {
   Organizer, Join, Mail, SITE, GROUP_MIN, SECOND_SEAT_AT, esc, depText, niceDate, rallyUrl, orgPageUrl, flyerUrl,
   tagged, shareText, postText, base, countText, depShort, groupOf, orgDates, isRateRally, rallyDeparture, currentRate,
-  RATE_STEP, RATE_CAP, balanceDateText, launchOn, LAUNCH_OFF, type PersonCode,
+  RATE_STEP, RATE_CAP, balanceDateText, launchOn, type PersonCode,
 } from "./rally.mts";
 
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
@@ -114,8 +114,8 @@ function rateKitEmail(o: Organizer): Mail {
       ? `Your rally travels together on ${esc(depText(held))}. Friends sign up on your page, and each of them gets a code of their own by email to book with. There&rsquo;s no need to wait for anyone: everyone can book as soon as they have their code.`
       : "Friends sign up on your page and tick the dates they could make. Your rally travels together on one departure: the first of your dates that anyone books. Whoever&rsquo;s ready presses Book this date on your page. That can be you.",
     ...(held ? [] : ["From then on, everyone on that date gets a code of their own by email, and can go ahead and book. There&rsquo;s no need to wait for anyone."]),
-    `Each code is worth the group discount at the time we send it, taken off per person at checkout.${launchOn() ? ` Codes we send by December 31 also include our ${usd(LAUNCH_OFF)} launch discount, up to ${CAP} per person in all.` : ""} Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
-    `You&rsquo;ve already earned your group its first ${STEP} off per person, just by starting this rally. Every guest who books and pays a deposit adds another ${STEP} off per person for everyone, up to ${CAP} per person.`,
+    `Each code is worth the group discount at the time we send it, taken off per person at checkout. ${launchOn() ? "It&rsquo;s one code per booking, so you can&rsquo;t use your rally code and our launch code together. It doesn&rsquo;t combine with any other code or offer either." : "It&rsquo;s one code per booking, so it doesn&rsquo;t combine with any other code or offer."} Each booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>, made whenever that person is ready.`,
+    `You&rsquo;ve already earned your group its first ${STEP} off per person, just by starting this rally. Every guest who books adds another ${STEP} off per person for everyone, up to ${CAP} per person.`,
     `We count the bookings on the balance date, 75 days before departure. Everyone in your group gets the group&rsquo;s final discount before their balance is due: we take whatever more the group earned off each booking then. So nobody loses out by booking early.`,
     ...(o.booked === "Yes" && held ? ["You told us you&rsquo;ve already booked this departure, so you don&rsquo;t need a code. You get the group&rsquo;s final discount on your booking the same way."] : []),
   ];
@@ -216,7 +216,7 @@ ${road.text}
 
 /** The group discount, said the same way in every rate-rally email. */
 function rateLine(o: Organizer): string {
-  return `The group discount grows with every booking: ${STEP} off per person for ${esc(o.first)} starting the rally, plus ${STEP} for each guest who books and pays a deposit, up to ${CAP} per person. Right now it&rsquo;s <strong>${usd(currentRate(o))} per person</strong>. Everyone in the group gets the group&rsquo;s final discount before their balance is due, so there&rsquo;s no reason to wait.`;
+  return `The group discount grows with every booking: ${STEP} off per person for ${esc(o.first)} starting the rally, plus ${STEP} for each guest who books, up to ${CAP} per person. Right now it&rsquo;s <strong>${usd(currentRate(o))} per person</strong>. Everyone in the group gets the group&rsquo;s final discount before their balance is due, so there&rsquo;s no reason to wait.`;
 }
 
 /** Rate rallies: to a friend, right after Count me in (or Book this date). */
@@ -237,7 +237,7 @@ function rateFriendEmail(o: Organizer, j: Join, waiting: string[], open: string[
 <ul>${picks}</ul>
 ${lines.map((l) => `<p>${l}</p>`).join("\n")}
 <p>${rateLine(o)}</p>
-${j.roommate ? `<p>You said you&rsquo;d like to see possible roommate matches. Matching starts once the group is on and deposits open, and we&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}<p>Want to change your dates? Fill in the form on <a href="${esc(rallyUrl(o))}">the rally page</a> again with the same email, or just reply to this email.</p>
+${j.roommate ? `<p>You said you&rsquo;d like to see possible roommate matches. Matching starts as others on your departure book, and we&rsquo;ll check with you before we share your name with anyone.</p>\n` : ""}<p>Want to change your dates? Fill in the form on <a href="${esc(rallyUrl(o))}">the rally page</a> again with the same email, or just reply to this email.</p>
 ${share.html}
 ${road.html}`);
   const text = `Hi ${j.first},
@@ -248,7 +248,7 @@ ${j.departures.map((d) => "- " + depText(d)).join("\n")}
 ${lines.map((l) => plain(l.replace(/<[^>]+>/g, ""))).join("\n\n")}
 
 ${plain(rateLine(o).replace(/<[^>]+>/g, ""))}
-${j.roommate ? "\nYou said you'd like to see possible roommate matches. Matching starts once the group is on and deposits open, and we'll check with you before we share your name with anyone.\n" : ""}
+${j.roommate ? "\nYou said you'd like to see possible roommate matches. Matching starts as others on your departure book, and we'll check with you before we share your name with anyone.\n" : ""}
 Want to change your dates? Fill in the form on the rally page again with the same email, or just reply: ${rallyUrl(o)}
 
 ${plain(share.text)}
@@ -407,9 +407,7 @@ export function personCodeEmail(o: Organizer, j: Join | null, pc: PersonCode): M
   const bal = balanceDateText(pc.dep);
   const items = [
     `It works for ${couple ? "you and the person coming with you, in one booking" : "you"}, on ${esc(depShort(pc.dep))} only. Please keep it to yourself: everyone on ${j ? `${esc(o.first)}&rsquo;s` : "your"} rally gets a code of their own.`,
-    pc.launch
-      ? `That&rsquo;s the group discount as it stands today plus our ${usd(pc.launch)} launch discount, which your code includes, up to ${CAP} per person in all. Every guest who books and pays a deposit adds ${STEP} off per person for everyone.`
-      : `It takes the group discount as it stands today. Every guest who books and pays a deposit adds ${STEP} off per person for everyone, up to ${CAP} per person.`,
+    `It takes the group discount as it stands today. Every guest who books adds ${STEP} off per person for everyone, up to ${CAP} per person. ${launchOn() ? "It&rsquo;s one code per booking, so you can&rsquo;t use your rally code and our launch code together. It doesn&rsquo;t combine with any other code or offer either." : "It&rsquo;s one code per booking, so it doesn&rsquo;t combine with any other code or offer."}`,
     `You get the group&rsquo;s final discount before your balance is due. We count the bookings on the balance date${bal ? `, ${esc(bal)}` : ""}, and take whatever more the group earned off your booking then. So go ahead and book now: waiting won&rsquo;t get you more.`,
     `Your booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
   ];

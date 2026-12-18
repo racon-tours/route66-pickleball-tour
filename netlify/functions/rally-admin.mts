@@ -143,11 +143,11 @@ export default async (req: Request, ctx: Context) => {
       else {
         o.groups[dep] = { ...grp, deposits };
         await putOrg(ctx, o);
-        flash = `${o.first}'s rally: ${deposits} paid guest${deposits === 1 ? "" : "s"} counted, so the group discount is $${groupRate(deposits).toLocaleString("en-US")} per person.`;
+        flash = `${o.first}'s rally: ${deposits} guest booking${deposits === 1 ? "" : "s"} counted, so the group discount is $${groupRate(deposits).toLocaleString("en-US")} per person.`;
       }
     } else if (action === "release") {
       const grp = groupOf(o, dep);
-      if (!(grp.status === "waiting_code" || grp.status === "on") || (grp.deposits ?? 0) > 0) flash = "Only a departure with no paid guests counted can be released. Nothing was changed.";
+      if (!(grp.status === "waiting_code" || grp.status === "on") || (grp.deposits ?? 0) > 0) flash = "Only a departure with no guest bookings counted can be released. Nothing was changed.";
       else {
         delete o.groups[dep];
         // Personal codes only work on their date, so they go too; list them to delete in WeTravel.

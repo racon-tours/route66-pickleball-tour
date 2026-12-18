@@ -13,7 +13,7 @@
  *
  * Rate rallies (started on or after RATE_TERMS_FROM; Mike, 17-18 Dec 2026). No minimum, no booking window, no free
  * seats, no clawback, no seat check. The group discount is RATE_STEP per person for creating the rally plus RATE_STEP
- * per person for each guest who books and pays a deposit, up to RATE_CAP (groupRate; Mike, 18 Dec 2026: "we only
+ * per person for each guest who books, up to RATE_CAP (groupRate; Mike, 18 Dec 2026: "we only
  * increment the discount with bookings", "up to 1k pp"). Bookings are counted by hand in /rally-admin. The rally's one
  * departure is the organizer's date when they picked only one, otherwise the first date anyone asks to book ("Book this
  * date" on the rally page, handled by /api/rally/join with a `book` field). From then on everyone on that date gets a
@@ -61,7 +61,7 @@ export const TZ = "America/Chicago";
  *  discount instead of the 12-guest program. 11 pm Central, 17 Dec 2026, when Group Organizer Terms version
  *  2026-12-18 takes effect; rallies started before it keep the 12-guest program they accepted. */
 export const RATE_TERMS_FROM = "2026-12-18T05:00:00.000Z";
-export const RATE_STEP = 100;   // dollars per person: one step for creating the rally, one per guest who books and pays a deposit
+export const RATE_STEP = 100;   // dollars per person: one step for creating the rally, one per guest who books (Mike, 18 Dec 2026: no deposit rule, they book when ready)
 export const RATE_CAP = 1000;   // dollars per person, reached at 9 paid guests
 export const BALANCE_DAYS = 75; // balances are due this many days before departure; the rate is counted then
 export const isRateRally = (o: Organizer) => (o.terms_accepted_at ?? o.created_at) >= RATE_TERMS_FROM;
@@ -77,7 +77,7 @@ export function currentRate(o: Organizer): number {
  *  per-person discount. $100 when the rally starts, $900 at two paid guests, $2,500 at four. */
 export const groupSavings = (count: number, rate = groupRate(count)) => rate * (1 + Math.max(0, Math.floor(count || 0)));
 export const currentSavings = (o: Organizer) => groupSavings(rateCount(o), currentRate(o));
-/** Guests who booked and paid a deposit on a rate rally's departure, the organizer not counted (they earned the first
+/** Guests who booked a rate rally's departure, the organizer not counted (they earned the first
  *  step by starting the rally). Entered by hand in /rally-admin; a couple who book counts as two. */
 export function rateCount(o: Organizer): number {
   const held = rallyDeparture(o);
@@ -168,22 +168,17 @@ export interface GroupState {
 export interface PersonCode {
   code: string;
   dep: string;
-  amount: number;     // dollars per person off at checkout: the group discount when it was made, plus `launch`, up to RATE_CAP
+  amount: number;     // dollars per person off at checkout: the group discount when it was made
   uses: number;       // WeTravel use limit: 1, or 2 for a couple
   asked_at: string;   // when it was made up here
   made_at?: string;   // when it was live in WeTravel (the Worker said so, or the team pressed Codes made)
   sent_at?: string;   // when it was emailed
-  launch?: number;    // the launch discount it carries (made while the launch offer ran)
 }
 
-/** The launch offer (code ZEROZERO2, $250 off per person through 31 Dec 2026). WeTravel takes one code per booking, so
- *  a rally code made while it runs carries it too, and the two together never pass RATE_CAP (Mike, 18 Dec 2026:
- *  "max 1000 pp"). */
-export const LAUNCH_OFF = 250;
+/** The launch offer (code ZEROZERO2 through 31 Dec 2026). A rally code and the launch code don't combine (Mike,
+ *  18 Dec 2026: "they cant use the code and the launch discount together"); this only decides whether copy names it. */
 export const LAUNCH_ENDS = "2027-01-01T06:00:00.000Z"; // midnight Central at the end of 31 Dec 2026
 export const launchOn = (at = Date.now()) => at < Date.parse(LAUNCH_ENDS);
-/** What a personal code is worth per person: the group discount plus any launch discount, up to RATE_CAP. */
-export const codeValue = (rate: number, launch = 0) => Math.min(RATE_CAP, rate + launch);
 
 export interface Organizer {
   token: string;
