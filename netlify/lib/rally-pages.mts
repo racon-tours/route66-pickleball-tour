@@ -276,7 +276,7 @@ export function rallyPage(o: Organizer, solos = 0, roommates = true) {
   // discounts aren't public", so never on /groups or in share posts).
   const rateNote = !rate ? "" : held && pastBalance(held)
     ? `<p class="ratenote">Final group discount: <strong>${usd(currentRate(o))} per person</strong>, so the group is saving <strong>${usd(currentSavings(o))}</strong> in all.</p>`
-    : `<p class="ratenote">The group is saving <strong>${usd(currentSavings(o))}</strong> in all so far: <strong>${usd(currentRate(o))} per person</strong>. Each guest who books adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)}.</p>`;
+    : `<p class="ratenote">The group is saving <strong>${usd(currentSavings(o))}</strong> in all so far: <strong>${usd(currentRate(o))} per person</strong>. ${currentRate(o) >= RATE_CAP ? `That's the top rate, and each guest who books adds ${usd(RATE_CAP)} more to the group's total.` : `Each guest who books adds ${usd(RATE_STEP)} off for everyone, up to ${usd(RATE_CAP)}.`}</p>`;
   // Rate rallies with no departure yet: a Book button per date. The first date anyone books is the rally's departure.
   const bookDates = rate && !held ? `<div class="bookdate" id="book-date">
         <h3>Ready to book?</h3>
