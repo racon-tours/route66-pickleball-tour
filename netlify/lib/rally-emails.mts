@@ -407,7 +407,9 @@ export function personCodeEmail(o: Organizer, j: Join | null, pc: PersonCode): M
   const bal = balanceDateText(pc.dep);
   const items = [
     `It works for ${couple ? "you and the person coming with you, in one booking" : "you"}, on ${esc(depShort(pc.dep))} only. Please keep it to yourself: everyone on ${j ? `${esc(o.first)}&rsquo;s` : "your"} rally gets a code of their own.`,
-    `It takes the group discount as it stands today. Every guest who books and pays a deposit adds ${STEP} off per person for everyone, up to ${CAP} per person.`,
+    pc.launch
+      ? `That&rsquo;s the group discount as it stands today plus our ${usd(pc.launch)} launch discount, which your code includes, up to ${CAP} per person in all. Every guest who books and pays a deposit adds ${STEP} off per person for everyone.`
+      : `It takes the group discount as it stands today. Every guest who books and pays a deposit adds ${STEP} off per person for everyone, up to ${CAP} per person.`,
     `You get the group&rsquo;s final discount before your balance is due. We count the bookings on the balance date${bal ? `, ${esc(bal)}` : ""}, and take whatever more the group earned off your booking then. So go ahead and book now: waiting won&rsquo;t get you more.`,
     `Your booking is an ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>.`,
   ];

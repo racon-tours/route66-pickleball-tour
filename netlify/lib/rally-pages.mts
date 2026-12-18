@@ -3,7 +3,7 @@ import { CSS, NAV, FOOTER, GTM_HEAD, GTM_BODY, OTR_SECTION, CLUB_JS, SHARE_IMG, 
 import {
   type GroupState, Organizer, Join, GROUP_MIN, esc, depText, depShort, rallyUrl, flyerUrl, postText, shareText, tagged, niceDate, groupOf,
   isLive, TEST_SITEKEY, OutboxMail, base, DEP, bookingOpen, bookingPlatform, wetravelUrl, TA_REF, isWest, countText, orgDates, joinableDates,
-  isRateRally, rallyDeparture, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance, balanceReached,
+  isRateRally, rallyDeparture, codeValue, LAUNCH_OFF, currentRate, currentSavings, rateCount, groupRate, RATE_STEP, RATE_CAP, balanceDateText, pastBalance, balanceReached,
 } from "./rally.mts";
 import { rateCodesOn } from "./rally-code.mts";
 
@@ -248,7 +248,7 @@ function rateFaq(o: Organizer) {
     q("Why do I get my own code?", "Each code carries the discount at the moment it&rsquo;s made, and works once for you, or for you and one more, on the rally&rsquo;s date. Please keep it to yourself. Anyone else who wants to come can sign up on this page and get their own."),
     q("Is there a minimum group size or a deadline?", "No. There&rsquo;s no minimum, and you can book with the code any time before the departure, while seats last."),
     q("What kind of booking is it?", `An ordinary booking under our <a href="${BOOKING_TERMS}">booking terms</a>, with the usual deposit, balance and cancellation rules.`),
-    q("Can I use another code with my rally code?", "No. The rally discount doesn't combine with any promo code, club code or other offer. One code per booking."),
+    q("Can I use another code with my rally code?", `No, it&rsquo;s one code per booking. Through December 31, your rally code already includes our ${usd(LAUNCH_OFF)} launch discount, up to ${usd(RATE_CAP)} per person in all. The rally discount doesn&rsquo;t combine with any club code or other offer.`),
     q("I'm coming on my own. Can I share a room?", `A solo traveler has a private room and pays the single supplement, unless they choose to share. Tick the roommate box when you sign up and, once the group is on, we can introduce you to other solo travelers on your departure who asked too. We don't screen or vouch for anyone. The details are in section 5.2 of our <a href="${BOOKING_TERMS}#s5-2">booking terms</a>.`),
     q("I already signed up. How do I change my dates?", "Sign up again with the same email and tick your new dates. We'll update them. Once the rally has its departure, that's the only date on the page."),
   ].join("")}</div>`;
@@ -645,7 +645,7 @@ function rateAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string, 
 <p style="margin:0 0 .4rem">Guest bookings counted: <strong>${n}</strong>. Group discount: <strong>${usd(rate)} per person</strong>. Balance date: ${esc(balanceDateText(dep))}.</p>`;
     if (codes.length) {
       s += `<details${unsent.length ? " open" : ""}><summary>${codes.length} personal code${codes.length === 1 ? "" : "s"}${unsent.length ? `, ${unsent.length} not sent yet` : ""}</summary><ul style="margin:.3rem 0">${codes.map((c) =>
-        `<li><strong>${esc(c.pc.code)}</strong>: ${usd(c.pc.amount)} per person, use limit ${c.pc.uses}, ${esc(c.name)}. ${c.pc.sent_at ? `Sent ${esc(niceDate(c.pc.sent_at))}.` : "Not sent: make it in WeTravel first."}</li>`).join("")}</ul></details>`;
+        `<li><strong>${esc(c.pc.code)}</strong>: ${usd(c.pc.amount)} per person${c.pc.launch ? ` (with the ${usd(c.pc.launch)} launch discount)` : ""}, use limit ${c.pc.uses}, ${esc(c.name)}. ${c.pc.sent_at ? `Sent ${esc(niceDate(c.pc.sent_at))}.` : "Not sent: make it in WeTravel first."}</li>`).join("")}</ul></details>`;
     }
     if (unsent.length) {
       s += `<form method="POST" action="/rally-admin/act" style="margin-top:.4rem">${hidden}<input type="hidden" name="action" value="codes_made"><button class="btn" type="submit">Codes made, send them</button> <small>First make each unsent code above in WeTravel, on this departure&rsquo;s trip, for its amount and use limit. This emails each person their code.</small></form>`;
@@ -656,8 +656,9 @@ function rateAdminAct(o: Organizer, dep: string, g: GroupState, hidden: string, 
 <br><small>Every guest on this rally who booked this departure and paid a deposit${past ? " by today" : ""}, not counting the organizer. A couple counts as 2. Each one adds ${usd(RATE_STEP)} per person, up to ${usd(RATE_CAP)}. New codes take the new discount.</small></form>`;
     }
     if (!g.trued_up_at) {
-      const owed = codes.filter((c) => rate > c.pc.amount).map((c) => `<li>${esc(c.name)} (code ${esc(c.pc.code)}): take ${usd(rate - c.pc.amount)} per person off the balance, if they booked with the code.</li>`);
-      if (o.booked === "Yes" && !o.my_code) owed.unshift(`<li>${esc(o.name)} (organizer, booked before the rally): take ${usd(rate)} per person off the balance.</li>`);
+      // A code's final worth is the final group discount plus any launch discount it carries, up to the cap.
+      const owed = codes.filter((c) => codeValue(rate, c.pc.launch) > c.pc.amount).map((c) => `<li>${esc(c.name)} (code ${esc(c.pc.code)}): take ${usd(codeValue(rate, c.pc.launch) - c.pc.amount)} per person off the balance, if they booked with the code.</li>`);
+      if (o.booked === "Yes" && !o.my_code) owed.unshift(`<li>${esc(o.name)} (organizer, booked before the rally): take ${usd(rate)} per person off the balance${codeValue(rate, LAUNCH_OFF) - LAUNCH_OFF < rate ? `, or ${usd(codeValue(rate, LAUNCH_OFF) - LAUNCH_OFF)} if they booked with the ${usd(LAUNCH_OFF)} launch code (${usd(RATE_CAP)} per person in all at most)` : ""}.</li>`);
       s += past
         ? `<p style="margin:.5rem 0 .4rem"><strong>Balance date: final group discount ${usd(rate)} per person.</strong> ${owed.length
           ? "Today, before balances are taken, add a custom discount in WeTravel to each of these bookings:"

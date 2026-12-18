@@ -168,12 +168,22 @@ export interface GroupState {
 export interface PersonCode {
   code: string;
   dep: string;
-  amount: number;     // dollars per person, the group discount when it was made
+  amount: number;     // dollars per person off at checkout: the group discount when it was made, plus `launch`, up to RATE_CAP
   uses: number;       // WeTravel use limit: 1, or 2 for a couple
   asked_at: string;   // when it was made up here
   made_at?: string;   // when it was live in WeTravel (the Worker said so, or the team pressed Codes made)
   sent_at?: string;   // when it was emailed
+  launch?: number;    // the launch discount it carries (made while the launch offer ran)
 }
+
+/** The launch offer (code ZEROZERO2, $250 off per person through 31 Dec 2026). WeTravel takes one code per booking, so
+ *  a rally code made while it runs carries it too, and the two together never pass RATE_CAP (Mike, 18 Dec 2026:
+ *  "max 1000 pp"). */
+export const LAUNCH_OFF = 250;
+export const LAUNCH_ENDS = "2027-01-01T06:00:00.000Z"; // midnight Central at the end of 31 Dec 2026
+export const launchOn = (at = Date.now()) => at < Date.parse(LAUNCH_ENDS);
+/** What a personal code is worth per person: the group discount plus any launch discount, up to RATE_CAP. */
+export const codeValue = (rate: number, launch = 0) => Math.min(RATE_CAP, rate + launch);
 
 export interface Organizer {
   token: string;
