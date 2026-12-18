@@ -618,7 +618,7 @@ if(!/(^|\\.)route66pickleballtour\\.com$/.test(location.hostname)){Array.prototy
       var kind=f.getAttribute("data-kind"),lines;
       if(kind==="block"){
         var r=rooms(f);
-        if(r.guests<8){msg.textContent="Blocks start at 8 guests. Please add rooms so the total is 8 or more.";return;}
+        if(r.guests<12){msg.textContent="Blocks start at 12 guests. Please add rooms so the total is 12 or more.";return;}
         lines=["BLOCK OF SEATS ENQUIRY","","Phone: "+v(f,"phone"),"Rooms for two players: "+r.t,"Rooms for one player: "+r.o,
           "Rooms for one player plus companion: "+r.c,"Total guests: "+r.guests,
           "Departure: "+depLabel(f),"Notes: "+(v(f,"notes")||"none")];
@@ -664,7 +664,7 @@ TURNSTILE = '<div class="cf-turnstile" data-sitekey="0x4AAAAAAGbYUhyRvoy0v589" d
 def groups_page():
     path = "/groups"
     title = "Rally a group on the Route 66 Pickleball Tour"
-    desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Find out if your friends are in, with no risk. Fill in one short form to get your own rally page, share posts and a printable flyer. When your group reaches 12, your own seat is free."
+    desc = "Rally your friends, club or community for the Route 66 Pickleball Tour. Find out if your friends are in, with no risk. Fill in one short form to get your own rally page, share posts and a printable flyer. Your group gets a discount that grows with every booking."
     dir_name = lambda c: "Westbound" if is_west(c) else "Eastbound"
     opts = "".join(f'<option value="{c}">{dir_name(c)}: {a} to {b}, 2027</option>' for c, a, b in DEPARTURES)
     body = f"""<header class="sub-hero">
@@ -672,7 +672,7 @@ def groups_page():
     <div>
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Groups</p>
     <span class="label">Bring your people</span>
-    <h1 class="groups-h1">Rally your friends on Route 66, and your own seat could be free.</h1>
+    <h1 class="groups-h1">Rally your friends on Route 66, and save together.</h1>
     <p class="lede">Find out if your friends are in, with no risk to anyone. Fill in one short form and get your own rally page, ready-made posts for your socials and a printable flyer, right away.</p>
     <p class="groups-cta"><a class="btn optic" href="#start">Get my rally kit</a></p>
     </div>
@@ -687,11 +687,11 @@ def groups_page():
     <ol class="gsteps">
       <li><strong>Fill in the form.</strong> Your name, email and phone. You don&rsquo;t need to pick a departure or pay anything to start.</li>
       <li><strong>Get your rally kit right away.</strong> Your own rally page, share posts for Facebook, text and email, and a printable flyer for your club&rsquo;s bulletin board.</li>
-      <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make. Ticking a box isn&rsquo;t a booking: nobody pays or commits to anything until a departure reaches 12.</li>
-      <li><strong>Your group forms at 12.</strong> When 12 guests pick the same departure, your group is on. Everyone who picked it gets your group code and 10 days to book with a refundable deposit.</li>
-      <li><strong>Ride free.</strong> At 12 deposits your group is confirmed and we book your free seat. At 24, you earn a second free seat.</li>
+      <li><strong>Post it.</strong> Friends open your rally page and tick every departure they could make. Ticking a box isn&rsquo;t a booking: nobody pays or commits to anything until they book.</li>
+      <li><strong>The first date anyone books is the one.</strong> Your rally travels together on one departure: the first of your dates that anyone books, you included. Everyone who picked it gets your group code.</li>
+      <li><strong>Save together.</strong> Your rally group gets a group discount that grows with every guest who books with your code. There&rsquo;s no minimum group size, and your rally page shows where the discount stands.</li>
     </ol>
-    <p class="gnote">Each departure has two free organizer seats, which go to the first groups to reach 12 deposits on it. Your free seat is a seat in a two-player room; for a one-player room or a companion, you pay the difference. It has no cash value. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
+    <p class="gnote">Every booking in a rally group is an ordinary booking under our <a href="https://pickle.tours/booking-terms">booking terms</a>. The group program and our <a href="https://pickle.tours/clubs">club program</a> don&rsquo;t combine: each booking uses one or the other.</p>
 
     <div class="booked" id="booked">
       <h2>Already booked?</h2>
@@ -732,7 +732,7 @@ def groups_page():
 
   <aside class="gblock" id="block">
     <h2>Just want to purchase a block of seats for your group?</h2>
-    <p class="gblock-lede">Bundled prices available for groups of 8 or more.</p>
+    <p class="gblock-lede">Bundled prices available for groups of 12 or more.</p>
     <form class="gform" data-kind="block" method="POST" action="/api/contact" novalidate>
       <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div class="field"><label for="b-nm">Your name</label><input id="b-nm" name="name" autocomplete="name" maxlength="120" required></div>
@@ -744,7 +744,7 @@ def groups_page():
           <div class="field"><label for="b-r2">One player</label><input id="b-r2" name="rooms_one" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
           <div class="field"><label for="b-r3">One player plus companion</label><input id="b-r3" name="rooms_companion" type="number" min="0" max="100" inputmode="numeric" placeholder="0"></div>
         </div>
-        <p class="rtotal" aria-live="polite">Enter how many rooms of each type. Blocks start at 8 guests.</p>
+        <p class="rtotal" aria-live="polite">Enter how many rooms of each type. Blocks start at 12 guests.</p>
       </fieldset>
       <div class="field"><label for="b-dp">Departure</label>
         <select id="b-dp" name="departure" required><option value="">Choose one</option><option value="several">More than one (tell us below)</option>{opts}</select></div>

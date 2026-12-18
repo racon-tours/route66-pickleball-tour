@@ -2,7 +2,9 @@ import type { Context, Config } from "@netlify/functions";
 import { useBase,
   store, getOrg, putOrg, emailKey, putJoin, listOrgs, listJoins, tally, groupOf, sha256Hex, randomToken, validEmail, bookByFrom,
   send, sendBatch, GROUP_MIN, SEATS_PER_DEPARTURE, seatsEarned, depCode, niceDate, isLive,
+  isRateRally, rallyDeparture, groupRate, pastBalance, normCode, validCode,
 } from "../lib/rally.mts";
+import { sendGroupCode } from "../lib/rally-code.mts";
 import { orgConfirmedEmail, adminLinkEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "../lib/rally-emails.mts";
 import { adminSignInPage, adminPage, messagePage, htmlResponse, type AdminRow } from "../lib/rally-pages.mts";
 import { fetchSeats, seatCheck } from "../lib/rally-seats.mts";
@@ -17,9 +19,11 @@ import { fetchSeats, seatCheck } from "../lib/rally-seats.mts";
  *   GET  /rally-admin/in?t=…    a button that signs in (a button, so mail scanners that open links can't use it up)
  *   POST /rally-admin/in        sign in
  *   POST /rally-admin/act       confirm | close | hide_msg | show_msg | delete
+ *                               rate rallies only: send_code | save_count | release | trued_up
  *   POST /rally-admin/seats     the daily seat check by hand: report only on the live site, acts on a test copy
- * Group codes are never typed here: each rally's code is made on the Group Organizers sheet when the rally starts,
- * and the club-kit Worker sends it in (POST /api/rally/code) when a departure reaches 12.
+ * 12-guest rallies' codes are never typed here: each rally's code is made on the Group Organizers sheet when the rally
+ * starts, and the club-kit Worker sends it in (POST /api/rally/code) when a departure reaches 12. Rate rallies' $100
+ * codes are typed here (send_code) until RALLY_RATE_CODES=on lets the Worker make them.
  *   GET  /rally-admin/out       sign out
  */
 const COOKIE = "rally_admin";
@@ -110,7 +114,49 @@ export default async (req: Request, ctx: Context) => {
     const action = g("action"), dep = depCode(g("dep", 10));
     let flash = "";
 
-    if (action === "hide_msg" || action === "show_msg") {
+    const rate = isRateRally(o);
+    if ((action === "confirm" || action === "close") && rate) {
+      flash = "Rate rallies aren't confirmed or closed: they have no minimum. Use Release departure or Save count instead.";
+    } else if (["send_code", "save_count", "release", "trued_up"].includes(action) && !rate) {
+      flash = "That's only for rate rallies.";
+    } else if (action === "send_code") {
+      const grp = groupOf(o, dep), code = normCode(g("code", 40)), held = rallyDeparture(o);
+      if (!validCode(code)) flash = "A group code is 6 to 20 letters and digits. Nothing was sent.";
+      else if (grp.status !== "waiting_code" || held !== dep) flash = `${o.first}'s rally isn't waiting for a code on ${dep}. Nothing was sent.`;
+      else {
+        const r = await sendGroupCode(ctx, o, dep, code);
+        flash = `Code ${code} sent for ${o.first}'s rally on ${dep}: ${r.sent} of ${r.total} guest emails went out, and ${o.first} was emailed.`;
+      }
+    } else if (action === "save_count") {
+      const grp = groupOf(o, dep);
+      const deposits = Math.max(0, Math.min(99, parseInt(g("deposits", 3), 10) || 0));
+      if (grp.status !== "on") flash = "Only a departure whose code is out has a count.";
+      else if (grp.trued_up_at) flash = "The balance-date steps are already marked done, so the count is final. Nothing was changed.";
+      else {
+        o.groups[dep] = { ...grp, deposits };
+        await putOrg(ctx, o);
+        flash = `${o.first}'s rally: ${deposits} paid guest${deposits === 1 ? "" : "s"} counted, so the group discount is $${groupRate(deposits).toLocaleString("en-US")} per person.`;
+      }
+    } else if (action === "release") {
+      const grp = groupOf(o, dep);
+      if (!(grp.status === "waiting_code" || grp.status === "on") || (grp.deposits ?? 0) > 0) flash = "Only a departure with no paid guests counted can be released. Nothing was changed.";
+      else {
+        delete o.groups[dep];
+        await putOrg(ctx, o);
+        // So a later code for this date reaches them again.
+        for (const j of await listJoins(ctx, o.token)) if (j.code_sent?.[dep]) { delete j.code_sent[dep]; await putJoin(ctx, j); }
+        flash = `${o.first}'s rally no longer has a departure and can pick a date again. No one was emailed.${grp.code ? ` Delete code ${grp.code} in WeTravel by hand.` : " If a code was made in WeTravel, delete it there by hand."}`;
+      }
+    } else if (action === "trued_up") {
+      const grp = groupOf(o, dep);
+      if (grp.status !== "on" || !pastBalance(dep)) flash = "The balance-date steps open the day after the balance date, for a departure whose code is out.";
+      else if (grp.trued_up_at) flash = "Already marked done.";
+      else {
+        o.groups[dep] = { ...grp, final_rate: groupRate(grp.deposits ?? 0), trued_up_at: new Date().toISOString() };
+        await putOrg(ctx, o);
+        flash = `Marked done: ${o.first}'s final group discount is $${o.groups[dep].final_rate!.toLocaleString("en-US")} per person.`;
+      }
+    } else if (action === "hide_msg" || action === "show_msg") {
       o.message_hidden = action === "hide_msg";
       await putOrg(ctx, o);
       flash = `${o.first}'s note is ${o.message_hidden ? "hidden" : "showing"} on the rally page.`;

@@ -1,6 +1,6 @@
 import {
   type Organizer, listOrgs, listJoins, tally, groupOf, putOrg, rallyDeparture, joinableDates, depStartIso, depText,
-  send, NOTIFY_TO, GROUP_MIN, DEP, isLive,
+  send, NOTIFY_TO, GROUP_MIN, DEP, isLive, isRateRally,
 } from "./rally.mts";
 import { requestGroupCode, autoCodesOn, leaderHookKey } from "./rally-code.mts";
 import { problem } from "./problem.mts";
@@ -14,6 +14,8 @@ import { problem } from "./problem.mts";
  * is its lead. If WeTravel shows fewer than SHORT_AT seats left on the lead, the group is marked short and its code is
  * asked for, exactly as when a departure reaches 12. The code comes back through /api/rally/code and goes out in the
  * "didn't reach 12" wording (version B), to every friend who picked the departure and to the organizer.
+ *
+ * Rate rallies (started on or after RATE_TERMS_FROM, see rally.mts) are skipped: they have no 12 to reach.
  *
  * Switch: RALLY_SEAT_CHECK (Netlify env). Unset or "off": nothing runs. "dry": the team gets a report of what it would
  * do, nothing changes and nobody else is emailed. "on": it acts. Seats come from the club-kit Worker (GET /rally-seats),
@@ -57,6 +59,7 @@ function leadOf(o: Organizer, t: Record<string, number>): string {
 export async function seatCheck(ctx: any, seats: Record<string, number>, act: boolean): Promise<string[]> {
   const lines: string[] = [];
   for (const o of await listOrgs(ctx)) {
+    if (isRateRally(o)) continue;                       // rate rallies have no minimum, so nothing to rescue
     if (rallyDeparture(o)) continue;                    // already has its departure (code asked for, out or confirmed)
     const t = tally(await listJoins(ctx, o.token));
     const d = leadOf(o, t);

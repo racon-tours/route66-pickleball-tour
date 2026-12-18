@@ -1,9 +1,27 @@
 /**
- * Group rally program (Mike, 13 Dec 2026). An organizer fills in the form on /groups and gets a rally page
- * right away; friends tick every 2027 departure they could make. When 12 guests pick the same departure the
- * group is on: the club-kit Worker sets up the rally's code (made on the Group Organizers sheet when the rally
- * started) in the booking system and sends it back here, and everyone who picked that departure gets the code by
- * email with 3 business days to book (Mike, 17 Dec 2026; it was 10 calendar days). At 12 deposits the group is confirmed.
+ * Group rally program. Two kinds of rally run side by side, chosen by when the organizer accepted the Group Organizer
+ * Terms (isRateRally below). Every rally travels together on ONE departure, and every rally's group code works on that
+ * departure only.
+ *
+ * 12-guest rallies (started before RATE_TERMS_FROM; Mike, 13 Dec 2026). An organizer fills in the form on /groups and
+ * gets a rally page right away; friends tick every 2027 departure they could make. When 12 guests pick the same
+ * departure the group is on: the club-kit Worker sets up the rally's code (made on the Group Organizers sheet when the
+ * rally started) in the booking system and sends it back here, and everyone who picked that departure gets the code by
+ * email with 3 business days to book (Mike, 17 Dec 2026; it was 10 calendar days). At 12 deposits (entered by hand in
+ * /rally-admin) the group is confirmed and the organizer earns a free seat (a second at 24). The daily seat check
+ * (rally-seats.mts) gives a short rally its $500 code anyway.
+ *
+ * Rate rallies (started on or after RATE_TERMS_FROM; Mike, 17 Dec 2026). No minimum, no booking window, no free seats,
+ * no clawback, no seat check. The group discount is RATE_STEP per person for creating the rally plus RATE_STEP per
+ * person for each guest who has booked with the rally's code and paid a deposit, up to RATE_CAP (groupRate). The
+ * rally's departure is the first date anyone on the page asks to book ("Book this date" on the rally page, handled by
+ * /api/rally/join with a `book` field): that locks the rally to the date and asks for a RATE_STEP code (automatically
+ * only when RALLY_RATE_CODES=on, otherwise the team makes it in WeTravel and sends it from /rally-admin). The code
+ * takes RATE_STEP off per person at checkout and is emailed to everyone who picked the date, who can book until the
+ * departure. The rest of the discount comes off each booking's balance on the balance date, 75 days before departure,
+ * once the count is final; after that the code is raised to the final rate for later bookings, which don't change it.
+ * The team does the balance-date steps by hand in WeTravel; /rally-admin says what to do. A rally with no deposits
+ * can be released from /rally-admin so it can pick again.
  *
  * Storage: Netlify Blobs. Production uses store "rally"; every other deploy context uses "rally-preview", so
  * testing never touches real records. Group codes live only here (never in git: this repo is public).
@@ -35,6 +53,43 @@ export const HOLIDAYS = new Set([
 export const SECOND_SEAT_AT = 24;     // deposits for the organizer's second free seat
 export const SEATS_PER_DEPARTURE = 2; // free organizer seats on each departure, first groups to 12 deposits
 export const TZ = "America/Chicago";
+
+/** Rate rallies (Mike, 17 Dec 2026): an organizer who accepted the terms at or after this moment gets the growing group
+ *  discount instead of the 12-guest program. 11 pm Central, 17 Dec 2026, when Group Organizer Terms version
+ *  2026-12-18 takes effect; rallies started before it keep the 12-guest program they accepted. */
+export const RATE_TERMS_FROM = "2026-12-18T05:00:00.000Z";
+export const RATE_STEP = 100;   // dollars per person: one step for creating the rally, one per guest who books and pays a deposit
+export const RATE_CAP = 1000;   // dollars per person, reached at 9 paid guests
+export const BALANCE_DAYS = 75; // balances are due this many days before departure; the rate is counted then
+export const isRateRally = (o: Organizer) => (o.terms_accepted_at ?? o.created_at) >= RATE_TERMS_FROM;
+/** Group discount per person for a rate rally with `count` paid guests on the code. */
+export const groupRate = (count: number) => Math.min(RATE_CAP, RATE_STEP * (1 + Math.max(0, Math.floor(count || 0))));
+/** A rate rally's discount now: the rate stored when the team marked the balance-date steps done, else from the count. */
+export function currentRate(o: Organizer): number {
+  const held = rallyDeparture(o);
+  const g = held ? o.groups[held] : undefined;
+  return g?.final_rate ?? groupRate(g?.deposits ?? 0);
+}
+/** Paid guests counted on a rate rally's departure (entered by hand in /rally-admin). */
+export function rateCount(o: Organizer): number {
+  const held = rallyDeparture(o);
+  return held ? o.groups[held]?.deposits ?? 0 : 0;
+}
+/** "2027-01-28": the balance date, BALANCE_DAYS before the departure's first day. */
+export function balanceDateIso(dep: string): string {
+  const s = depStartIso(dep);
+  if (!s) return "";
+  return new Date(Date.parse(`${s}T12:00:00Z`) - BALANCE_DAYS * 86400000).toISOString().slice(0, 10);
+}
+/** "Thursday, January 28" for the balance date (noon UTC keeps it on the same day in Central time). */
+export const balanceDateText = (dep: string) => (balanceDateIso(dep) ? niceDate(`${balanceDateIso(dep)}T12:00:00Z`) : "");
+/** True once the balance date is over in Central time: the count is final. */
+export function pastBalance(dep: string): boolean {
+  const b = balanceDateIso(dep);
+  if (!b) return false;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return today > b;
+}
 
 /** Group codes: letters and digits only, 6 to 20 of them, kept in capitals. Catches typos like "abc" before
  *  anything is emailed. Tour Amigo's own codes are 8 characters; WeTravel discount codes can be longer. */
@@ -85,6 +140,10 @@ export interface GroupState {
    *  "didn't reach 12" wording, and it books until the departure, not for 3 business days. */
   short?: boolean;
   short_seats?: number;  // seats WeTravel showed left when the check ran
+  // Rate rallies only (see the top of this file):
+  locked_by?: string;    // email of whoever pressed "Book this date" (the organizer's or a sign-up's)
+  final_rate?: number;   // per person, set when the team marks the balance-date steps done
+  trued_up_at?: string;  // when the team marked the balance-date steps done in WeTravel
 }
 
 export interface Organizer {
@@ -230,8 +289,8 @@ export function orgDates(o: Organizer): string[] {
 
 /** A rally travels together on ONE departure (Mike, 15 Dec 2026: "A rally can't fill a second departure nor have a
  *  code that works for one. The whole point is to travel with your friends, not on two separate departures.").
- *  Friends may pick several dates while the rally forms; the first departure to reach GROUP_MIN becomes the rally's
- *  departure and no other can go on. Returns that departure, or "" while the rally is still forming. A closed group
+ *  Friends may pick several dates while the rally forms; the first departure to reach GROUP_MIN (a rate rally: the
+ *  first date anyone asks to book) becomes the rally's departure and no other can go on. Returns that departure, or "" while the rally is still forming. A closed group
  *  (did not reach GROUP_MIN deposits) does not hold the rally. */
 export function rallyDeparture(o: Organizer): string {
   return Object.entries(o.groups)
@@ -380,9 +439,12 @@ export const flyerUrl = (o: Organizer) => `${BASE}/rally/${o.slug}/flyer`;
 export const tagged = (o: Organizer, via: string) => `${rallyUrl(o)}?via=${encodeURIComponent(via)}`;
 
 export function shareText(o: Organizer, url: string) {
+  if (isRateRally(o)) return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking, and the more of us who book, the bigger the group discount for everyone: ${url}`;
   return `${o.first} is rallying a group for the Route 66 Pickleball Tour in 2027. Tick the dates you could make. It's not a booking and costs nothing: ${url}`;
 }
+/** Goes to social media and club newsletters, so a rate rally's post names no dollar amounts. */
 export function postText(o: Organizer) {
+  if (isRateRally(o)) return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Tick the dates you could make on my rally page. It's not a booking, and the more of us who book, the bigger the group discount for everyone: ${tagged(o, "post")}`;
   return `Who's up for Route 66? I'm getting a group together for the Route 66 Pickleball Tour in 2027: 11 days by motorcoach from Chicago to Santa Monica, with pickleball along the way. Tick the dates you could make on my rally page. It's not a booking and there's nothing to pay unless 12 of us pick the same dates: ${tagged(o, "post")}`;
 }
 
