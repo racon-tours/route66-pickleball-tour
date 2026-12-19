@@ -1,7 +1,7 @@
 /* Meta Pixel for Facebook/Instagram ads (Mike, 19 Dec 2026).
  * Dataset "Route 66 Pickleball Tour" in the Pickle Dot Tours business portfolio, connected to the
- * Pickle Dot Tours ad account. Counts a PageView on every page and a Lead when a waitlist signup
- * lands on /thanks (not the ?status=error fallback). Runs only on the live domain, so Netlify
+ * Pickle Dot Tours ad account. Counts a PageView on every page, a Lead when a waitlist signup
+ * lands on /thanks (not the ?status=error fallback), and WeTravel checkout events (below). Runs only on the live domain, so Netlify
  * deploy previews and local checks don't send test traffic to Meta.
  * Loaded from the Google Tag Manager block in index.html, which tools/build_pages.py copies into
  * the built pages and netlify/lib/site-shell.mts. */
@@ -27,4 +27,47 @@
   if (/^\/thanks(\.html)?\/?$/.test(location.pathname) && !/[?&]status=error/.test(location.search)) {
     fbq('track', 'Lead', { content_name: 'Route 66 Waitlist' });
   }
+
+  // WeTravel pop-up checkout (19 Dec 2026). The embedded "Book Now" checkout tells the page what happens
+  // in it (same messages assets/wetravel-ga4.js sends to GA4). A confirmed booking becomes a Meta Purchase
+  // with its value, a Book Now click an InitiateCheckout, an inquiry a Contact. The booking's order id is
+  // the Purchase eventID, so a later server-side copy (Conversions API, from WeTravel webhooks) can be
+  // de-duplicated by Meta. Bookings made on book.pickle.tours from a direct link never pass through here.
+  function fromWeTravel(origin) {
+    try {
+      var host = new URL(origin).hostname;
+      return host === 'wetravel.com' || /\.wetravel\.com$/.test(host);
+    } catch (err) { return false; }
+  }
+  function firstTime(id) {
+    if (!id) return true;
+    var key = 'wt_meta_' + id;
+    try {
+      if (sessionStorage.getItem(key)) return false;
+      sessionStorage.setItem(key, '1');
+    } catch (err) { /* private mode: count it */ }
+    return true;
+  }
+  window.addEventListener('message', function (e) {
+    if (!fromWeTravel(e.origin)) return;
+    var d = e.data;
+    if (typeof d === 'string') { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d || typeof d !== 'object') return;
+
+    if (d.type === 'bookingConfirmed') {
+      var orderId = String(d.order_id || '');
+      if (!firstTime(orderId)) return;
+      fbq('track', 'Purchase', {
+        value: Number(d.total_amount) || 0,
+        currency: d.currency || 'USD',
+        content_ids: [String(d.trip_uuid || '')],
+        content_name: d.trip_title,
+        content_type: 'product'
+      }, orderId ? { eventID: 'wt-' + orderId } : undefined);
+    } else if (d.type === 'bookNowClicked') {
+      fbq('track', 'InitiateCheckout', { content_name: d.trip_title });
+    } else if (d.type === 'inquirySent') {
+      fbq('track', 'Contact', { content_name: d.trip_name || d.event_category });
+    }
+  });
 })();
