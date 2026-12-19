@@ -298,6 +298,7 @@ FAQ = [
     ("What happens if I'm knocked out of the bracket?", "You keep playing. Every session has clinics with local pros and rec play, and nobody's tour ends in elimination."),
   ]),
   ("Who's coming", [
+    ("Who comes on these tours?", "Adults who love playing pickleball and have 11 free days. Of course, a lot of retirees fit that description, so you'll see older adults, 55+, more often than other groups. But we consider pickleball the best social sport, and it's also age and gender neutral. Everyone always has fun playing pickleball!"),
     ("Is this a good trip for couples?", "It's one of the best. Come as a pair and the doubles bracket is yours together. The afternoons on the coach, most evenings and the two resort stays are time for the two of you. If only one of you plays, there are a few non-playing companion seats on each departure."),
     ("How big is the group?", "Thirty-two players per departure, plus just a few non-playing companions and two tour directors."),
     ("Can a non-player come along?", "Yes. There are just a few non-playing companion seats on each departure. Companions ride, stay, eat and celebrate with the group; they just skip the draw."),
