@@ -78,68 +78,25 @@ export function rallyView(o: Organizer, joins: Join[], seatsUsed: Record<string,
         note: `Only if the WeTravel count is wrong. Not counting ${o.first}; a couple counts as 2. Saving changes the code to match.` });
     }
     details.push(g.auto_at ? `WeTravel count ${niceDate(g.auto_at)}: ${g.auto_count ?? 0} guest${g.auto_count === 1 ? "" : "s"} on ${(g.auto_orders ?? []).length} booking${(g.auto_orders ?? []).length === 1 ? "" : "s"} made with the code.${(g.auto_count ?? 0) < n ? " That's lower than the saved count, which was kept: check for a cancellation." : ""}` : "No bookings counted from WeTravel yet. The count updates within about 5 minutes of each booking made with the code.");
-  } else if (kind === "rate") {
-    const codes = [
-      ...(o.my_code && o.my_code.dep === dep ? [{ name: `${o.name} (organizer)`, pc: o.my_code }] : []),
-      ...joins.filter((j) => j.my_code?.dep === dep).map((j) => ({ name: j.name, pc: j.my_code! })),
-    ];
-    const unsent = codes.filter((c) => !c.pc.sent_at);
-    const missing = dep ? joins.filter((j) => j.departures.includes(dep) && !j.my_code).length + (!o.my_code && o.booked !== "Yes" ? 1 : 0) : 0;
-    booked = held ? n : null; discount = held ? rate : 0;
-    steps.push({ label: "Departure picked", state: held ? "done" : "now", detail: held ? depShort(held) : "Waiting for the organizer or a friend to book a date" });
-    steps.push({ label: "Personal codes out", state: !held ? "todo" : g.status === "waiting_code" || unsent.length || missing ? "now" : "done",
-      detail: `${codes.length} made${unsent.length ? `, ${unsent.length} not sent` : ""}${missing ? `, ${missing} still need one` : ""}` });
-    steps.push({ label: "Friends booking", state: g.status !== "on" ? "todo" : g.trued_up_at || past ? "done" : "now", detail: `${n} booked, ${usd(rate)} per person` });
-    steps.push({ label: `Settle on the balance date${held ? `, ${balanceDateText(held)}` : ""}`, state: g.trued_up_at ? "done" : past ? "now" : "todo" });
-    if (!held) { stage = "Picking a date"; next = "Nothing to do until someone books a date."; }
-    else if (g.status === "waiting_code") {
-      stage = "Codes needed"; next = "This rally has a date but nobody has a code yet. Press Give everyone their code.";
-      actions.push({ action: "issue_codes", dep, label: "Give everyone their code", note: rateCodesOn() ? "Each code goes out on its own." : "The team gets a list to make in WeTravel." });
-    } else if (unsent.length) {
-      stage = "Codes to send"; next = `Make ${unsent.map((c) => `${c.pc.code} (${usd(c.pc.amount)}, use limit ${c.pc.uses})`).join(", ")} on the ${depShort(dep)} WeTravel trip, then press Codes made.`;
-      actions.push({ action: "codes_made", dep, label: "Codes made, send them" });
-    } else if (g.trued_up_at) { stage = "Settled"; next = `Done. Final discount ${usd(rate)} per person.`; }
-    else if (past) {
-      stage = "Settle now";
-      const owed = codes.filter((c) => rate > c.pc.amount).map((c) => `${c.name} (${c.pc.code}): ${usd(rate - c.pc.amount)} per person off the balance`);
-      if (o.booked === "Yes" && !o.my_code) owed.unshift(`${o.name} (booked before the rally): ${usd(rate)} per person off the balance${rate + LAUNCH_OFF > RATE_CAP ? `, or ${usd(RATE_CAP - LAUNCH_OFF)} with the launch code` : ""}`);
-      next = owed.length ? `Before balances are taken, add a custom discount in WeTravel to: ${owed.join("; ")}. Then press Mark settled.` : "Every code already carries the final discount. Press Mark settled.";
-      actions.push({ action: "trued_up", dep, label: "Mark settled" });
-    } else { stage = "Booking"; next = `Nothing to do. Count bookings as they come in, and settle on ${balanceDateText(held)}.`; }
-    if (held && missing && g.status === "on") actions.push({ action: "issue_codes", dep, label: `Give ${missing} more ${missing === 1 ? "person" : "people"} a code`, quiet: true });
-    if (held && g.status === "on" && !g.trued_up_at) actions.push({ action: "save_count", dep, label: "Save count", quiet: true, inputs: [{ name: "deposits", label: "Guests booked", type: "number", value: n }], note: "Not counting the organizer; a couple counts as 2. New codes take the new discount." });
-    if (held && n === 0 && (g.status === "waiting_code" || g.status === "on")) actions.push({ action: "release", dep, label: "Release departure", quiet: true, confirm: "Release this departure so the rally can pick a date again? No email is sent.", note: "Clears everyone's code. Delete the codes in WeTravel by hand." });
-    for (const c of codes) details.push(`${c.pc.code}: ${usd(c.pc.amount)} per person, use limit ${c.pc.uses}, ${c.name}. ${c.pc.sent_at ? `Sent ${niceDate(c.pc.sent_at)}.` : "Not sent yet."}`);
   } else {
-    // 12-guest program (rallies started before 11 pm Central on 17 Dec 2026)
-    const best = Object.entries(t).sort((a, b) => b[1] - a[1])[0];
-    const gd = held || best?.[0] || dep;
-    const gg = gd ? groupOf(o, gd) : g;
-    booked = gg.deposits ?? null;
-    steps.push({ label: `Sign-ups reach ${GROUP_MIN}`, state: held ? "done" : "now", detail: best ? `${best[1]} of ${GROUP_MIN} on ${depShort(best[0])}` : "No sign-ups yet" });
-    steps.push({ label: "Group code out", state: gg.status === "on" || gg.status === "confirmed" ? "done" : gg.status === "waiting_code" ? "now" : "todo", detail: gg.code ? `${gg.code}${gg.on_at ? `, sent ${niceDate(gg.on_at)}` : ""}` : "" });
-    steps.push({ label: `${GROUP_MIN} deposits: confirm or close`, state: gg.status === "confirmed" || gg.status === "closed" ? "done" : gg.status === "on" ? "now" : "todo" });
-    if (gg.status === "confirmed") { stage = "Confirmed"; next = `Done. Confirmed with ${gg.deposits ?? "?"} deposits and ${gg.seats_awarded ?? 0} free seat${gg.seats_awarded === 1 ? "" : "s"}.`; }
-    else if (gg.status === "closed") { stage = "Closed"; next = "Closed without confirming."; }
-    else if (gg.status === "on") {
-      const seats = seatsUsed[gd] ?? 0;
-      stage = "Code out"; next = `Code ${gg.code ?? ""} is out${gg.book_by ? `, book by ${niceDate(gg.book_by)}` : ""}. When deposits reach ${GROUP_MIN}, confirm the group; if it falls short, close it.`;
-      actions.push({ action: "confirm", dep: gd, label: "Mark confirmed", inputs: [
-        { name: "deposits", label: "Deposits", type: "number", value: gg.deposits ?? 0 },
-        { name: "seats", label: `Free seats to award (${seats} of ${SEATS_PER_DEPARTURE} used on this departure)`, type: "select", options: [0, 1, 2], value: seats >= 2 ? 0 : 1 }] });
-      actions.push({ action: "close", dep: gd, label: "Close without confirming", quiet: true, inputs: [{ name: "notify", label: `Email ${o.first} and everyone who got the code`, type: "checkbox", value: true }], confirm: "Close this group without confirming it?" });
-    } else if (gg.status === "waiting_code") { stage = "Code coming"; next = "The group code goes out on its own, usually within 10 minutes. If not within an hour, check column E of the Group Organizers tab."; }
-    else { stage = "Gathering"; next = `Nothing to do until a date reaches ${GROUP_MIN} sign-ups.`; }
+    // Started before one-code rallies (Mike, 19 Dec 2026: the tab was "still using the old premise"). Shown on the one
+    // premise: it needs one date before its one public code can be made.
+    steps.push({ label: "Pick one date", state: "now", detail: held ? `Has ${depShort(held)} from the older program` : "No date picked yet" });
+    steps.push({ label: "Code live in WeTravel", state: "todo" });
+    steps.push({ label: "Friends booking", state: "todo" });
+    steps.push({ label: "Settle on the balance date", state: "todo" });
+    stage = "Needs a date";
+    next = `${o.first} started this rally before rallies had one public code, and it has no single date yet. Once ${o.first} picks one date, its code can be made.`;
   }
   if (o.message) actions.push({ action: o.message_hidden ? "show_msg" : "hide_msg", label: o.message_hidden ? "Show note on rally page" : "Hide note from rally page", quiet: true });
   actions.push({ action: "delete", label: "Delete rally", danger: true, confirm: `Delete ${o.first}'s rally and all its sign-ups? This can't be undone. Nobody is emailed.` });
 
   return {
     slug: o.slug, name: o.name, first: o.first, email: o.email, phone: o.phone || "",
-    kind, kind_label: kind === "code" ? "One public code" : kind === "rate" ? "Personal codes (started Dec 18 morning)" : "12-guest program (started before Dec 18)",
+    kind, kind_label: kind === "code" ? "One public code" : "Started before one-code rallies",
     started: o.created_at, departure: dep, departure_text: dep ? depShort(dep) : "", balance_date: dep ? balanceDateIso(dep) : "",
     code, discount, booked, stage, next, steps, actions, details,
-    needs_you: actions.some((a) => !a.quiet && !a.danger),
+    needs_you: kind !== "code" || actions.some((a) => !a.quiet && !a.danger),
     rally_url: rallyUrl(o), flyer_url: flyerUrl(o),
     message: o.message || "", message_hidden: !!o.message_hidden,
     booked_own: o.booked || "", expects: o.size || "",
