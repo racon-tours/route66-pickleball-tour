@@ -4,6 +4,7 @@ import {
 } from "./rally.mts";
 import { codeEmail, orgCodeSentEmail, orgRateLockedEmail, personCodeEmail, teamPersonCodesEmail, teamRallyCodeEmail, rallyCodeLiveEmail } from "./rally-emails.mts";
 import { problem } from "./problem.mts";
+import { addToBookByReminder, removeFromJoinSeries } from "./rally-ml.mts";
 
 /**
  * Group codes: sending one (by hand from rally admin, or automatically from the club-kit Worker), and asking the
@@ -89,6 +90,7 @@ export async function sendGroupCode(ctx: any, o: Organizer, dep: string, code: s
   const n = await sendBatch(ctx, joins.map((j) => codeEmail(o, j, dep, code, g2.book_by!)));
   if (n === joins.length) {
     for (const j of joins) { j.code_sent = { ...(j.code_sent ?? {}), [dep]: g2.on_at! }; await putJoin(ctx, j); }
+    for (const j of joins) { await addToBookByReminder(o, j, dep, code, g2.book_by!); await removeFromJoinSeries(o, j.email); }
   }
   await send(ctx, orgCodeSentEmail(o, dep, n, g2.book_by!));
   return { sent: n, total: joins.length };
@@ -146,7 +148,10 @@ export async function issuePersonCodes(ctx: any, o: Organizer, dep: string, only
     if (h.kind === "org") o.my_code = pc; else h.j.my_code = pc;
     if (await makePersonCode(o, pc)) {
       pc.made_at = new Date().toISOString();
-      if (await send(ctx, personCodeEmail(o, h.kind === "org" ? null : h.j, pc))) { pc.sent_at = new Date().toISOString(); sent++; }
+      if (await send(ctx, personCodeEmail(o, h.kind === "org" ? null : h.j, pc))) {
+        pc.sent_at = new Date().toISOString(); sent++;
+        if (h.kind === "join") await removeFromJoinSeries(o, h.j.email);
+      }
     } else waiting.push({ name: h.kind === "org" ? `${o.name} (organizer)` : h.j.name, pc });
     if (h.kind === "join") await putJoin(ctx, h.j);
   }
@@ -169,7 +174,7 @@ export async function sendMadeCodes(ctx: any, o: Organizer): Promise<{ sent: num
     if (!j.my_code || j.my_code.sent_at) continue;
     total++;
     j.my_code.made_at ??= now;
-    if (await send(ctx, personCodeEmail(o, j, j.my_code))) { j.my_code.sent_at = now; sent++; }
+    if (await send(ctx, personCodeEmail(o, j, j.my_code))) { j.my_code.sent_at = now; sent++; await removeFromJoinSeries(o, j.email); }
     await putJoin(ctx, j);
   }
   return { sent, total };

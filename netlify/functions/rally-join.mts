@@ -5,6 +5,7 @@ import { roommateOn, useBase,
 } from "../lib/rally.mts";
 import { friendEmail, orgCountEmail, orgReachedEmail, teamReachedEmail, codeEmail } from "../lib/rally-emails.mts";
 import { requestGroupCode, lockRateDeparture, issuePersonCodes } from "../lib/rally-code.mts";
+import { addToBookByReminder, addToJoinSeries, removeFromJoinSeries } from "../lib/rally-ml.mts";
 import { trap, ok } from "../lib/problem.mts";
 
 /**
@@ -125,9 +126,16 @@ export default async (req: Request, ctx: Context) => {
     const g = groupOf(o, d);
     if (!bookingOpen(g)) continue;
     open.push(d);
-    if (!j.code_sent?.[d] && (await send(ctx, codeEmail(o, j, d, g.code!, g.book_by!)))) { j.code_sent![d] = now; joinChanged = true; }
+    if (!j.code_sent?.[d] && (await send(ctx, codeEmail(o, j, d, g.code!, g.book_by!)))) {
+      j.code_sent![d] = now; joinChanged = true;
+      if (!isRateRally(o)) await addToBookByReminder(o, j, d, g.code!, g.book_by!);
+    }
   }
   if (joinChanged) await putJoin(ctx, j);
+  // Join series (MailerLite, off unless RALLY_ML_SERIES=on): a new sign-up with no code yet goes in; anyone with a code
+  // comes out (sendGroupCode and issuePersonCodes also take people out when their code goes).
+  if (Object.keys(j.code_sent ?? {}).length || j.my_code?.sent_at) await removeFromJoinSeries(o, j.email);
+  else if (!prev) await addToJoinSeries(o, j);
 
   const waiting = j.departures.filter((d) => groupOf(o, d).status === "waiting_code");
   if (heldNow && j.my_code) (j.my_code.sent_at ? open : waiting).push(heldNow);
