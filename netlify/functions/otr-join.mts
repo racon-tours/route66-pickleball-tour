@@ -16,6 +16,7 @@ const page = (t: string) => `<!DOCTYPE html><html lang="en"><head><meta charset=
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="noindex, nofollow">
 <title>Start On the Road | Route 66 Pickleball Tour</title>
 <link rel="icon" href="/logo.png">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Barlow+Condensed:wght@700&family=Passion+One:wght@700&display=swap" rel="stylesheet">
 <style>
 body{margin:0;font-family:'Atkinson Hyperlegible Next',system-ui,-apple-system,'Segoe UI',sans-serif;background:#FEEFD0;color:#2E2925;
   display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;box-sizing:border-box}
