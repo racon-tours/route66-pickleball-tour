@@ -1,5 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { problem, trap, ok } from "../lib/problem.mts";
+import { availabilityFields, otrToken } from "../lib/availability.mts";
 
 /**
  * Brochure form + Postcards from the Kitchen signup → MailerLite.
@@ -11,6 +12,10 @@ import { problem, trap, ok } from "../lib/problem.mts";
  *   news — the footer signup on both sites; joins only the News group.
  *   ontheroad — the "On the Road" sign-up on the home page; joins only the
  *     On the Road group (MAILERLITE_OTR_GROUP_ID), which will carry the 12-email series.
+ *   availability — the "today's seats and prices" pop-up (Mike, 20 Dec 2026). Reads every departure live
+ *     (lib/availability.mts), writes the lines into the subscriber's avail_* fields, then (re)joins the
+ *     Availability group (MAILERLITE_AVAIL_GROUP_ID), whose automation sends the one email. Someone who asks
+ *     again is taken out of the group first, so the email goes again with that day's numbers.
  * The thanks page gets ?for=brochure|news|both so it can say the right thing.
  *
  * The form on index.html posts here natively (no JS required). On success the
@@ -64,7 +69,10 @@ export default async (req: Request, _context: Context) => {
   }
 
   const rawKind = clean(form.get("kind"), 20);
-  const kind = rawKind === "news" ? "news" : rawKind === "ontheroad" ? "ontheroad" : "brochure";
+  const kind = rawKind === "news" ? "news" : rawKind === "ontheroad" ? "ontheroad" : rawKind === "availability" ? "availability" : "brochure";
+  // Visitors who arrived by a club's short link post its members' code, so the signup is credited to that club.
+  const club = clean(form.get("club"), 20).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (kind === "availability") return availability(req, apiKey, email, club);
   const otrGroup = Netlify.env.get("MAILERLITE_OTR_GROUP_ID") || "204621344764069579"; // "On the Road (Route 66 email series)"
   const wantsNews = kind === "news" || clean(form.get("news"), 10) === "yes";
   const newsGroup = Netlify.env.get("MAILERLITE_NEWS_GROUP_ID") || "204488616319124956"; // "Postcards from the Kitchen" group
@@ -78,8 +86,6 @@ export default async (req: Request, _context: Context) => {
   const forWhat = kind === "news" ? "news" : kind === "ontheroad" ? "ontheroad" : wantsNews ? "both" : "brochure";
 
   const ip = req.headers.get("x-nf-client-connection-ip") ?? undefined;
-  // Visitors who arrived by a club's short link post its members' code, so the signup is credited to that club.
-  const club = clean(form.get("club"), 20).toUpperCase().replace(/[^A-Z0-9]/g, "");
 
   try {
     const res = await fetch("https://connect.mailerlite.com/api/subscribers", {
@@ -116,3 +122,47 @@ export default async (req: Request, _context: Context) => {
 export const config: Config = {
   path: "/api/waitlist",
 };
+
+// ---------- availability pop-up ----------
+
+const ML = "https://connect.mailerlite.com/api";
+const AVAIL_GROUP_FALLBACK = "207411784192100208"; // "Availability email (site popup)"
+
+async function ml(apiKey: string, path: string, init: RequestInit = {}): Promise<any> {
+  const res = await fetch(ML + path, {
+    ...init,
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json", Accept: "application/json", ...(init.headers || {}) },
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok && res.status !== 204) throw new Error(`MailerLite ${init.method || "GET"} ${path.replace(/\/\d+/g, "/#")} ${res.status} ${(await res.text().catch(() => "")).slice(0, 300)}`);
+  return res.status === 204 ? null : res.json().catch(() => null);
+}
+
+async function availability(req: Request, apiKey: string, email: string, club: string): Promise<Response> {
+  const group = Netlify.env.get("MAILERLITE_AVAIL_GROUP_ID") || AVAIL_GROUP_FALLBACK;
+  const ip = req.headers.get("x-nf-client-connection-ip") ?? undefined;
+  try {
+    const { fields, read } = await availabilityFields();
+    if (!read) await problem("availability: no departure could be read from WeTravel; the email will send people to the site");
+    // 1. Save the subscriber with today's lines (no group yet, so the email can't go before the link is in place).
+    const up = await ml(apiKey, "/subscribers", {
+      method: "POST",
+      body: JSON.stringify({ email, fields: { ...fields, ...(club ? { referral_club: club } : {}) }, status: "active", ip_address: ip,
+        subscribed_at: new Date().toISOString().replace("T", " ").slice(0, 19) }),
+    });
+    const id = String(up?.data?.id || "");
+    if (!/^\d+$/.test(id)) throw new Error("MailerLite gave no subscriber id");
+    // 2. Asked before? Leave the group so joining it again starts the email again.
+    const inGroup = (up?.data?.groups || []).some((g: any) => String(g?.id) === group);
+    if (inGroup) await ml(apiKey, `/subscribers/${id}/groups/${group}`, { method: "DELETE" });
+    // 3. Their own On the Road link, then join the group (this starts the email).
+    const link = `https://route66pickleballtour.com/api/otr-join?t=${encodeURIComponent(await otrToken(id))}`;
+    await ml(apiKey, "/subscribers", { method: "POST", body: JSON.stringify({ email, fields: { avail_otr_link: link } }) });
+    await ml(apiKey, `/subscribers/${id}/groups/${group}`, { method: "POST" });
+  } catch (err) {
+    await problem("availability: signup failed", err);
+    return redirect(`${THANKS}?for=availability&status=error`);
+  }
+  ok("waitlist", { kind: "availability", test: /^tourcwe\+/.test(email) });
+  return redirect(`${THANKS}?for=availability`);
+}
