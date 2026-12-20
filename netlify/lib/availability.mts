@@ -9,10 +9,12 @@
  *
  *   Prices: the public trip JSON WeTravel's own checkout reads (as lib/trip-prices.mts): each package's price per
  *           person, less the trip's seasonal adjustment where WeTravel applies it per date (recurring trips).
- *   Seats:  the club-kit Worker's /rally-seats (it holds the WeTravel key), the same read as the rally seat check.
- *           If it can't be read in time, the line says nothing about seats rather than guess.
+ *   Seats:  the club-kit Worker's /rally-seats (it holds the WeTravel key), the same read as the rally seat check,
+ *           copied every 15 minutes by functions/avail-seats.mts. If no copy under 3 hours old exists, the line
+ *           says nothing about seats rather than guess.
  * Anything unexpected gives a line that sends the reader to the live page instead of a wrong number.
  */
+import { getStore } from "@netlify/blobs";
 import { DEPARTURES } from "./site-shell.mts";
 
 /** Same key and number rules as lib/rally-code.mts and lib/rally.mts (kept here so this file loads on its own). */
@@ -73,20 +75,38 @@ export async function packages(uuid: string): Promise<{ pkgs: Pkg[]; onSale: boo
   return { pkgs, onSale: true };
 }
 
-/** Seats left per departure (R6627xx keys), or null if the Worker can't be read quickly. */
-export async function seatsLeft(): Promise<Record<string, number> | null> {
+/** Seats left per departure (R6627xx keys) straight from the Worker, or null. The Worker reads all 16 trips from
+ *  WeTravel, which takes longer than a sign-up can wait, so functions/avail-seats.mts calls this every 15 minutes
+ *  and keeps the answer in the "availability" blob store; a sign-up reads that copy (seatsCached). */
+export async function seatsLeft(timeoutMs = 25000): Promise<Record<string, number> | null> {
   if (!autoCodesOn()) return null;
   try {
     const base = new URL(Netlify.env.get("LEADER_HOOK_URL") || "https://kit.pickle.tours/leader-signup").origin;
-    const r = await fetch(base + "/rally-seats", { headers: { Authorization: `Bearer ${leaderHookKey()}` }, signal: AbortSignal.timeout(6000) });
+    const r = await fetch(base + "/rally-seats", { headers: { Authorization: `Bearer ${leaderHookKey()}` }, signal: AbortSignal.timeout(timeoutMs) });
     const b = (await r.json().catch(() => null)) as { ok?: boolean; seats?: Record<string, number> } | null;
     if (!r.ok || !b?.ok || !b.seats) return null;
     const out: Record<string, number> = {};
     for (const [k, v] of Object.entries(b.seats)) { const c = depCode(k); if (c && Number.isFinite(v)) out[c] = Math.max(0, Math.floor(v)); }
-    return out;
-  } catch {
+    return Object.keys(out).length ? out : null;
+  } catch (e) {
+    console.warn("availability: seats not read:", (e as Error).message);
     return null;
   }
+}
+
+/** Seat copy kept by functions/avail-seats.mts, if it is under SEATS_MAX_AGE old. */
+export const SEATS_MAX_AGE = 3 * 3600_000;
+export async function seatsCached(): Promise<Record<string, number> | null> {
+  try {
+    const c = (await getStore("availability").get("seats", { type: "json" })) as { at?: number; seats?: Record<string, number> } | null;
+    if (c?.seats && c.at && Date.now() - c.at < SEATS_MAX_AGE) return c.seats;
+  } catch (e) {
+    console.warn("availability: seat copy not read:", (e as Error).message);
+  }
+  return null;
+}
+export async function saveSeats(seats: Record<string, number>): Promise<void> {
+  await getStore("availability").setJSON("seats", { at: Date.now(), seats });
 }
 
 function seatText(n: number | undefined): string {
@@ -98,7 +118,7 @@ function seatText(n: number | undefined): string {
 
 /** One line per departure, e.g. "Two Players $8,495 · Single Player $10,995 · Player + Companion $8,295 · Seats available". */
 export async function availabilityFields(now = new Date()): Promise<{ fields: Record<string, string>; read: number }> {
-  const seats = await seatsLeft();
+  const seats = await seatsCached();
   const fields: Record<string, string> = {};
   let read = 0;
   await Promise.all(DEPARTURES.map(async (d) => {
