@@ -739,5 +739,63 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="https://pickle.tours/webinars/widget.js" defer></script>
 
 <script src="https://pickle.tours/attrib.js" defer></script>
+
+<!-- Pricing & availability popup (homepage only). Shows once per visitor every 14 days:
+     after 25 seconds, at 60% scroll, or on exit intent (desktop). Never for visitors who
+     already signed up here, arrived from our emails, or are mid-booking. -->
+<div id="pa-pop" role="dialog" aria-modal="true" aria-labelledby="pa-h" hidden>
+  <div class="pa-card">
+    <button type="button" class="pa-x" aria-label="Close">&times;</button>
+    <span class="script">2027 departures</span>
+    <h2 id="pa-h">Get current pricing &amp; availability</h2>
+    <p>Seats left on every departure and today&rsquo;s prices, straight to your inbox.</p>
+    <form method="POST" action="/api/waitlist" data-lead="pricing-popup">
+      <input type="hidden" name="kind" value="pricing">
+      <input type="hidden" name="club" value="">
+      <p style="display:none"><label>Don't fill this out: <input name="bot-field"></label></p>
+      <label for="pa-email" class="pa-lbl">Your email</label>
+      <input id="pa-email" name="email" type="email" autocomplete="email" required>
+      <button class="btn" type="submit">Send it to me</button>
+      <p class="pa-fine">Unsubscribe anytime.</p>
+    </form>
+  </div>
+</div>
+<style>
+#pa-pop{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:rgba(28,28,30,.55);padding:20px}
+#pa-pop[hidden]{display:none}
+#pa-pop .pa-card{position:relative;background:var(--cream);max-width:460px;width:100%;border-radius:14px;padding:32px 28px 24px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:left}
+#pa-pop h2{font-size:clamp(1.8rem,4vw,2.4rem);margin:.15em 0 .3em}
+#pa-pop p{margin:0 0 14px;font-size:17px}
+#pa-pop .pa-lbl{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.04em;font-size:15px;margin-bottom:4px}
+#pa-pop input[type=email]{width:100%;box-sizing:border-box;font:inherit;padding:12px 14px;border:2px solid var(--ink);border-radius:8px;margin-bottom:12px;background:#fff}
+#pa-pop .btn{width:100%}
+#pa-pop .pa-fine{font-size:14px;opacity:.75;margin:10px 0 0}
+#pa-pop .pa-x{position:absolute;top:8px;right:12px;background:none;border:0;font-size:32px;line-height:1;cursor:pointer;color:var(--ink)}
+</style>
+<script>
+(function(){
+  var pop=document.getElementById('pa-pop'); if(!pop) return;
+  var KEY='pdt_pa_pop', DAYS=14, shown=false;
+  function get(){try{return localStorage.getItem(KEY)}catch(e){return null}}
+  function set(v){try{localStorage.setItem(KEY,v)}catch(e){}}
+  var last=get();
+  if(last==='done') return;
+  if(last && (Date.now()-(+last))<DAYS*864e5) return;
+  if(/[?&](mlsub|ml_subscriber|utm_medium=email)/i.test(location.search)) return;
+  var club=document.querySelector('form[data-lead="on-the-road"] input[name=club]');
+  function open(){ if(shown) return; shown=true; set(String(Date.now()));
+    if(club && club.value) pop.querySelector('input[name=club]').value=club.value;
+    pop.hidden=false; setTimeout(function(){var e=document.getElementById('pa-email'); if(e) e.focus()},50);
+    if(window.dataLayer) dataLayer.push({event:'pricing_popup_shown'}); }
+  function close(){ pop.hidden=true; }
+  pop.querySelector('.pa-x').addEventListener('click',close);
+  pop.addEventListener('click',function(e){ if(e.target===pop) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') close(); });
+  pop.querySelector('form').addEventListener('submit',function(){ set('done'); if(window.dataLayer) dataLayer.push({event:'pricing_popup_submit'}); });
+  setTimeout(open,25000);
+  window.addEventListener('scroll',function(){ var h=document.documentElement; if((h.scrollTop+innerHeight)/h.scrollHeight>0.6) open(); },{passive:true});
+  if(matchMedia('(pointer:fine)').matches) document.addEventListener('mouseout',function(e){ if(!e.relatedTarget && e.clientY<8) open(); });
+})();
+</script>
 </body>
 </html>

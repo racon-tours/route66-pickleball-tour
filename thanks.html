@@ -70,6 +70,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <a class="btn" href="/">Back to the road</a>
   </main>
   <script>
+    if(/[?&]for=pricing/.test(location.search)){document.getElementById('t-label').textContent="It's on its way";document.getElementById('t-head').textContent="Check your inbox.";document.getElementById('t-news').textContent="Current pricing and seats by departure are on their way to your inbox. You'll also get On the Road: 12 daily emails, one for each day of the tour."}
     if(/[?&]for=ontheroad/.test(location.search)){document.getElementById('t-label').textContent="You're on the road";document.getElementById('t-head').textContent="You\u2019re signed up.";document.getElementById('t-news').textContent="On the Road is 12 daily emails, one for each day of the Route 66 Pickleball Tour. Watch your inbox."}
     if(/[?&]status=error/.test(location.search)){document.getElementById('fallback').hidden=false}
   </script>

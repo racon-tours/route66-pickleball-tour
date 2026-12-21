@@ -9,6 +9,8 @@ import { problem, trap, ok } from "../lib/problem.mts";
  *     (MAILERLITE_GROUP_ID), whose automation emails the brochure. If the
  *     "news" box was ticked (news=yes) it also joins the News group.
  *   news — the footer signup on both sites; joins only the News group.
+ *   pricing — the homepage popup ("send me current pricing and availability");
+ *     joins the Pricing & Availability group and the On the Road group.
  *   ontheroad — the "On the Road" sign-up on the home page; joins only the
  *     On the Road group (MAILERLITE_OTR_GROUP_ID), which will carry the 12-email series.
  * The thanks page gets ?for=brochure|news|both so it can say the right thing.
@@ -64,18 +66,21 @@ export default async (req: Request, _context: Context) => {
   }
 
   const rawKind = clean(form.get("kind"), 20);
-  const kind = rawKind === "news" ? "news" : rawKind === "ontheroad" ? "ontheroad" : "brochure";
+  const kind = rawKind === "news" ? "news" : rawKind === "ontheroad" ? "ontheroad" : rawKind === "pricing" ? "pricing" : "brochure";
   const otrGroup = Netlify.env.get("MAILERLITE_OTR_GROUP_ID") || "204621344764069579"; // "On the Road (Route 66 email series)"
+  const pricingGroup = Netlify.env.get("MAILERLITE_PRICING_GROUP_ID") || "207469803971020472"; // "Pricing & Availability (homepage popup)"
   const wantsNews = kind === "news" || clean(form.get("news"), 10) === "yes";
   const newsGroup = Netlify.env.get("MAILERLITE_NEWS_GROUP_ID") || "204488616319124956"; // "Postcards from the Kitchen" group
   if (wantsNews && !newsGroup) await problem("waitlist: MAILERLITE_NEWS_GROUP_ID not set; news opt-in not recorded");
   const groups = [
     ...(kind === "brochure" ? [groupId] : []),
     ...(kind === "ontheroad" ? [otrGroup] : []),
+    // Homepage popup: asks for pricing & availability; also starts On the Road.
+    ...(kind === "pricing" ? [pricingGroup, otrGroup] : []),
     ...(wantsNews && newsGroup ? [newsGroup] : []),
   ];
   if (!groups.length) return redirect(`${THANKS}?for=news&status=error`);
-  const forWhat = kind === "news" ? "news" : kind === "ontheroad" ? "ontheroad" : wantsNews ? "both" : "brochure";
+  const forWhat = kind === "news" ? "news" : kind === "ontheroad" ? "ontheroad" : kind === "pricing" ? "pricing" : wantsNews ? "both" : "brochure";
 
   const ip = req.headers.get("x-nf-client-connection-ip") ?? undefined;
   // Visitors who arrived by a club's short link post its members' code, so the signup is credited to that club.
