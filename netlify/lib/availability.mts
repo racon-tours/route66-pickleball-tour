@@ -79,14 +79,18 @@ export async function packages(uuid: string): Promise<{ pkgs: Pkg[]; onSale: boo
  *  WeTravel, which takes longer than a sign-up can wait, so functions/avail-seats.mts calls this every 15 minutes
  *  and keeps the answer in the "availability" blob store; a sign-up reads that copy (seatsCached). */
 export async function seatsLeft(timeoutMs = 25000): Promise<Record<string, number> | null> {
-  if (!autoCodesOn()) return null;
+  if (!autoCodesOn()) { console.warn("availability: LEADER_HOOK_KEY not set, so seats can't be read"); return null; }
   try {
     const base = new URL(Netlify.env.get("LEADER_HOOK_URL") || "https://kit.pickle.tours/leader-signup").origin;
     const r = await fetch(base + "/rally-seats", { headers: { Authorization: `Bearer ${leaderHookKey()}` }, signal: AbortSignal.timeout(timeoutMs) });
     const b = (await r.json().catch(() => null)) as { ok?: boolean; seats?: Record<string, number> } | null;
-    if (!r.ok || !b?.ok || !b.seats) return null;
+    if (!r.ok || !b?.ok || !b.seats) {
+      console.warn(`availability: seats not read, HTTP ${r.status}, ok=${b?.ok}, keys=${Object.keys(b || {}).join(",").slice(0, 120)}`);
+      return null;
+    }
     const out: Record<string, number> = {};
     for (const [k, v] of Object.entries(b.seats)) { const c = depCode(k); if (c && Number.isFinite(v)) out[c] = Math.max(0, Math.floor(v)); }
+    if (!Object.keys(out).length) console.warn("availability: seat answer had no departures I know:", JSON.stringify(b.seats).slice(0, 200));
     return Object.keys(out).length ? out : null;
   } catch (e) {
     console.warn("availability: seats not read:", (e as Error).message);
