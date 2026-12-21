@@ -65,13 +65,16 @@ pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past session
 without that switch. The Zoom app needs the `cloud_recording:read` scope; a session re-hosted elsewhere (e.g. YouTube)
 can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.
 
-## Today's seats and prices pop-up (20 Dec 2026, switched off)
-`assets/availability-popup.js` asks for an email and posts `kind=availability` to `/api/waitlist`. The function reads
-every departure live from WeTravel's public trip data (`netlify/lib/availability.mts`: price per person for each room
-type, and whether each room type is still open), writes one line per departure into the subscriber's MailerLite
-fields `avail_r662701` … `avail_r662716` plus `avail_as_of` and `avail_otr_link`, then (re)joins the group
-"Availability email (site popup)", whose automation "Today's seats and prices" sends the email. The email's On the
-Road buttons go to `/api/otr-join` (one-button confirm page, then the On the Road group).
+## Pricing and availability pop-up (switched off; rebuilt 21 Dec 2026 to Mike's plan)
 
-Switch: `LIVE = false` at the top of the pop-up file. While off it shows only on a page opened with `?avail=preview`.
-To go live: set `LIVE = true` and turn on the MailerLite automation.
+Mike's plan (Trello, 00 - Big Rocks, 21 Dec 2026): pop-up headline "Get current pricing and availability sent to your
+inbox right now.", no subtitle; double opt-in; the email holds no prices, only a "Tour Prices & Availability" button
+to /availability; confirming joins Postcards from the Kitchen; no On the Road sign-up.
+
+- `assets/availability-popup.js`: the pop-up. `LIVE = false` hides it; `?avail=preview` on any page shows it.
+- `/api/waitlist` kind=availability: saves the subscriber with field `avail_link` = /availability?c=<signed id>,
+  then (re)joins MailerLite group "Availability email (site popup)", whose automation sends the email.
+- `availability.html`, built by `tools/build_availability.py` from index.html (booking section, On the Road,
+  Tuesday info session). Its script posts `c` to `/api/avail-confirm`, which adds the reader to Postcards from the Kitchen.
+  noindex until it goes live (set INDEX = True in the build script, re-run, add to sitemap.xml).
+- To go live: LIVE = true in the pop-up, INDEX = True and rebuild availability.html, turn on the MailerLite automation.

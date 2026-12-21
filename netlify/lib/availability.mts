@@ -109,3 +109,27 @@ export async function otrSubscriber(token: string): Promise<string> {
   for (let i = 0; i < Math.min(want.length, token.length); i++) diff |= want.charCodeAt(i) ^ token.charCodeAt(i);
   return diff === 0 ? m[1] : "";
 }
+
+// ---------- Confirm link in the double opt-in email (Mike, 21 Dec 2026) ----------
+// /availability?c=<subscriber id>.<signature>: the page posts the token to /api/avail-confirm, which adds the reader to
+// Postcards from the Kitchen. Separate key from the On the Road link, so one token can't be used for the other.
+
+async function confirmKey(): Promise<CryptoKey> {
+  const secret = "avail-confirm:" + (Netlify.env.get("MAILERLITE_API_KEY") || "");
+  return crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+}
+
+export async function confirmToken(subscriberId: string): Promise<string> {
+  const sig = await crypto.subtle.sign("HMAC", await confirmKey(), new TextEncoder().encode(subscriberId));
+  return `${subscriberId}.${b64url(sig).slice(0, 32)}`;
+}
+
+/** The subscriber id a confirm token was made for, or "" if it doesn't check out. */
+export async function confirmSubscriber(token: string): Promise<string> {
+  const m = /^(\d{6,24})\.([A-Za-z0-9_-]{32})$/.exec(String(token || ""));
+  if (!m) return "";
+  const want = await confirmToken(m[1]);
+  let diff = want.length ^ token.length;
+  for (let i = 0; i < Math.min(want.length, token.length); i++) diff |= want.charCodeAt(i) ^ token.charCodeAt(i);
+  return diff === 0 ? m[1] : "";
+}

@@ -1,16 +1,17 @@
-/* "Today's seats and prices" pop-up (Mike, 20 Dec 2026): "a popup that offers today's availability and pricing to your
-   email for a single opt-in email". It posts to /api/waitlist (kind=availability); the function reads every departure
-   live from WeTravel and MailerLite sends the email. No prices or dates are in this file.
+/* Pricing and availability pop-up. Mike's plan of 21 Dec 2026 (Trello, Big Rocks): headline "Get current pricing and
+   availability sent to your inbox right now.", no subtitle; double opt-in. It posts to /api/waitlist (kind=availability);
+   MailerLite then sends one short email whose "Tour Prices & Availability" button opens /availability and confirms the
+   reader into Postcards from the Kitchen. No prices or dates are in this file or in that email.
 
    SWITCH: LIVE = false keeps it off for visitors. While off it shows only on a link ending ?avail=preview.
-   Turn it on by setting LIVE = true (and turning on the MailerLite automation "Today's seats and prices"). */
+   Turn it on by setting LIVE = true (and turning on the MailerLite automation for the pop-up email). */
 (function () {
   var LIVE = false;
   var DELAY_MS = 25000;          // or once the reader is 55% down the page, or (desktop) heads for the tab bar
   var SNOOZE_DAYS = 7;           // after a close
   var preview = /[?&]avail=preview\b/.test(location.search);
   if (!LIVE && !preview) return;
-  if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed)(\/|\.html|$)/i.test(location.pathname)) return;
+  if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed|availability)(\/|\.html|$)/i.test(location.pathname)) return;
   var KEY = 'pdt-avail-popup';
   try {
     var st = JSON.parse(localStorage.getItem(KEY) || '{}');
@@ -29,7 +30,7 @@
         'box-shadow:0 18px 50px rgba(0,0,0,.35);font-family:"Atkinson Hyperlegible Next",system-ui,sans-serif;color:#2E2925;text-align:center}' +
       '#avail-pop .ap-eyebrow{display:inline-block;font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:15px;' +
         'background:#E7FB20;color:#04421D;border-radius:999px;padding:3px 14px;margin-bottom:10px}' +
-      '#avail-pop h2{font-family:"Passion One","Arial Black",sans-serif;font-weight:700;color:#D40000;font-size:34px;line-height:1.05;margin:0 0 10px}' +
+      '#avail-pop h2{font-family:"Passion One","Arial Black",sans-serif;font-weight:700;color:#D40000;font-size:30px;line-height:1.08;margin:0 0 10px}' +
       '#avail-pop p{font-size:16px;line-height:1.5;margin:0 0 16px}' +
       '#avail-pop label{position:absolute;left:-9999px}' +
       '#avail-pop input[type=email]{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:14px;border:2px solid #F0B478;border-radius:12px;background:#fff}' +
@@ -37,7 +38,7 @@
         'font-family:"Barlow Condensed",sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:19px}' +
       '#avail-pop .ap-fine{font-size:13px;opacity:.8;margin:12px 0 0}' +
       '#avail-pop .ap-x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:30px;line-height:1;color:#2E2925;cursor:pointer;padding:6px 10px}' +
-      '@media (max-width:420px){#avail-pop h2{font-size:28px}#avail-pop .ap-card{padding:26px 18px 20px}}';
+      '@media (max-width:420px){#avail-pop h2{font-size:25px}#avail-pop .ap-card{padding:26px 18px 20px}}';
     document.head.appendChild(css);
     var club = ''; try { club = sessionStorage.getItem('club_code') || ''; } catch (e) {}
     var wrap = document.createElement('div');
@@ -46,17 +47,16 @@
       '<div class="ap-card" role="dialog" aria-modal="true" aria-labelledby="ap-h">' +
         '<button type="button" class="ap-x" aria-label="Close">&times;</button>' +
         '<span class="ap-eyebrow">2027 departures</span>' +
-        '<h2 id="ap-h">Today&rsquo;s seats and prices, in your inbox</h2>' +
-        '<p>Every departure, every room type and what&rsquo;s still open, as of right now. Plus how groups save.</p>' +
+        '<h2 id="ap-h">Get current pricing and availability sent to your inbox right now.</h2>' +
         '<form method="POST" action="/api/waitlist" data-lead="availability-popup">' +
           '<input type="hidden" name="kind" value="availability">' +
           '<input type="hidden" name="club" value="' + club.replace(/[^A-Z0-9]/gi, '').slice(0, 20) + '">' +
           '<p style="display:none"><label>Don\'t fill this out: <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>' +
           '<label for="ap-email">Your email</label>' +
           '<input id="ap-email" name="email" type="email" autocomplete="email" placeholder="Your email" required>' +
-          '<button type="submit">Email me today&rsquo;s availability</button>' +
+          '<button type="submit">Send it to me</button>' +
         '</form>' +
-        '<p class="ap-fine">One email now. Unsubscribe anytime. <a href="https://pickle.tours/privacy" style="color:inherit">Privacy</a></p>' +
+        '<p class="ap-fine">Unsubscribe anytime. <a href="https://pickle.tours/privacy" style="color:inherit">Privacy</a></p>' +
       '</div>';
     document.body.appendChild(wrap);
     var last = document.activeElement;

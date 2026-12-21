@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { problem, trap, ok } from "../lib/problem.mts";
-import { availabilityFields, otrToken } from "../lib/availability.mts";
+import { confirmToken } from "../lib/availability.mts";
 
 /**
  * Brochure form + Postcards from the Kitchen signup → MailerLite.
@@ -12,10 +12,12 @@ import { availabilityFields, otrToken } from "../lib/availability.mts";
  *   news — the footer signup on both sites; joins only the News group.
  *   ontheroad — the "On the Road" sign-up on the home page; joins only the
  *     On the Road group (MAILERLITE_OTR_GROUP_ID), which will carry the 12-email series.
- *   availability — the "today's seats and prices" pop-up (Mike, 20 Dec 2026). Reads every departure live
- *     (lib/availability.mts), writes the lines into the subscriber's avail_* fields, then (re)joins the
- *     Availability group (MAILERLITE_AVAIL_GROUP_ID), whose automation sends the one email. Someone who asks
- *     again is taken out of the group first, so the email goes again with that day's numbers.
+ *   availability — the pricing and availability pop-up (Mike, 21 Dec 2026 plan: double opt-in, no prices in email).
+ *     Saves the subscriber with their own confirm link (avail_link = /availability?c=<signed id>), then (re)joins the
+ *     Availability group (MAILERLITE_AVAIL_GROUP_ID), whose automation sends one short email with a
+ *     "Tour Prices & Availability" button to that link. Opening it confirms them into Postcards from the Kitchen
+ *     (/api/avail-confirm). They are NOT added to On the Road. Someone who asks again leaves the group first,
+ *     so the email goes again.
  * The thanks page gets ?for=brochure|news|both so it can say the right thing.
  *
  * The form on index.html posts here natively (no JS required). On success the
@@ -142,22 +144,20 @@ async function availability(req: Request, apiKey: string, email: string, club: s
   const group = Netlify.env.get("MAILERLITE_AVAIL_GROUP_ID") || AVAIL_GROUP_FALLBACK;
   const ip = req.headers.get("x-nf-client-connection-ip") ?? undefined;
   try {
-    const { fields, read } = await availabilityFields();
-    if (!read) await problem("availability: no departure could be read from WeTravel; the email will send people to the site");
-    // 1. Save the subscriber with today's lines (no group yet, so the email can't go before the link is in place).
+    // 1. Save the subscriber (no group yet, so the email can't go before their link is in place).
     const up = await ml(apiKey, "/subscribers", {
       method: "POST",
-      body: JSON.stringify({ email, fields: { ...fields, ...(club ? { referral_club: club } : {}) }, status: "active", ip_address: ip,
+      body: JSON.stringify({ email, ...(club ? { fields: { referral_club: club } } : {}), status: "active", ip_address: ip,
         subscribed_at: new Date().toISOString().replace("T", " ").slice(0, 19) }),
     });
     const id = String(up?.data?.id || "");
     if (!/^\d+$/.test(id)) throw new Error("MailerLite gave no subscriber id");
-    // 2. Asked before? Leave the group so joining it again starts the email again.
+    // 2. Asked before? Leave the group so joining it again sends the email again.
     const inGroup = (up?.data?.groups || []).some((g: any) => String(g?.id) === group);
     if (inGroup) await ml(apiKey, `/subscribers/${id}/groups/${group}`, { method: "DELETE" });
-    // 3. Their own On the Road link, then join the group (this starts the email).
-    const link = `https://route66pickleballtour.com/api/otr-join?t=${encodeURIComponent(await otrToken(id))}`;
-    await ml(apiKey, "/subscribers", { method: "POST", body: JSON.stringify({ email, fields: { avail_otr_link: link } }) });
+    // 3. Their own link to /availability (opening it confirms Postcards from the Kitchen), then join the group.
+    const link = `https://route66pickleballtour.com/availability?c=${encodeURIComponent(await confirmToken(id))}`;
+    await ml(apiKey, "/subscribers", { method: "POST", body: JSON.stringify({ email, fields: { avail_link: link } }) });
     await ml(apiKey, `/subscribers/${id}/groups/${group}`, { method: "POST" });
   } catch (err) {
     await problem("availability: signup failed", err);
