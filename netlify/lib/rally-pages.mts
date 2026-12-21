@@ -132,6 +132,7 @@ ${NAV}
 ${body}
 ${FOOTER}
 ${opts.tail ?? ""}
+<script src="/assets/sticky-nav.js" defer></script>
 </body>
 </html>
 `;
