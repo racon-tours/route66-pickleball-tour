@@ -5,29 +5,16 @@
  * WeTravel is the only price source (Mike, 10 and 14 Dec 2026), so no price is typed anywhere. When someone asks for the
  * email, this reads every departure live and writes one line per departure into the subscriber's MailerLite fields
  * (avail_r662701 … avail_r662716, plus avail_as_of). The MailerLite email "Today's seats and prices" prints those
- * fields, so each person gets the prices and seats as they stood the moment they signed up.
+ * fields, so each person gets the prices, and which room types are open, as they stood the moment they signed up.
  *
  *   Prices: the public trip JSON WeTravel's own checkout reads (as lib/trip-prices.mts): each package's price per
  *           person, less the trip's seasonal adjustment where WeTravel applies it per date (recurring trips).
- *   Seats:  the club-kit Worker's /rally-seats (it holds the WeTravel key), the same read as the rally seat check,
- *           copied every 15 minutes by functions/avail-seats.mts. If no copy under 3 hours old exists, the line
- *           says nothing about seats rather than guess.
+ *   Open or sold out: the same public overview's trip_status and package_status (per room type). WeTravel's public
+ *           data has no seat count (and the club-kit Worker has no /rally-seats endpoint, checked 21 Dec 2026), so
+ *           the email says which room types are still open, not how many seats are left.
  * Anything unexpected gives a line that sends the reader to the live page instead of a wrong number.
  */
-import { getStore } from "@netlify/blobs";
 import { DEPARTURES } from "./site-shell.mts";
-
-/** Same key and number rules as lib/rally-code.mts and lib/rally.mts (kept here so this file loads on its own). */
-const leaderHookKey = () => (Netlify.env.get("LEADER_HOOK_KEY") || "").trim();
-const autoCodesOn = () => leaderHookKey().length >= 16;
-/** "R662701" stays; old numbers from the Worker ("2701W" … "2708E") become the new ones, as rally.mts depCode(). */
-function depCode(c: unknown): string {
-  const s = String(c ?? "").trim().toUpperCase();
-  if (/^R6627(0[1-9]|1[0-6])$/.test(s)) return s;
-  const m = /^270([1-8])([WE])$/.exec(s);
-  if (!m) return "";
-  return `R6627${String(Number(m[1]) * 2 - (m[2] === "W" ? 1 : 0)).padStart(2, "0")}`;
-}
 
 const WT = "https://book.pickle.tours";
 const ORG = 2730022;
@@ -40,8 +27,6 @@ export const TRIP: Record<string, string> = {
   R662710: "1171913228", R662712: "0108805606", R662714: "3335504673", R662716: "7516339271",
 };
 
-/** Seats left at or under this read "Only N seats left"; above it, "Seats available". */
-export const FEW_SEATS = 12;
 
 export const fieldKey = (dep: string) => `avail_${dep.toLowerCase()}`;
 
@@ -53,10 +38,10 @@ const getJson = async (path: string): Promise<any> => {
 
 const usd = (dollars: number) => "$" + dollars.toLocaleString("en-US");
 
-type Pkg = { name: string; dollars: number };
+type Pkg = { name: string; dollars: number; open: boolean };
 
 /** Per-person price of each package a traveler can pick, cheapest adjustment date applied on a recurring trip. */
-export async function packages(uuid: string): Promise<{ pkgs: Pkg[]; onSale: boolean } | null> {
+export async function packages(uuid: string): Promise<{ pkgs: Pkg[]; onSale: boolean; soldOut?: boolean } | null> {
   const [t, o] = await Promise.all([getJson(`/v1/bookings/trips/${uuid}`), getJson(`/v2/bookings/trips/${uuid}/overview`)]);
   if (t?.organizer_id !== ORG || t.deactivated || t.archived || t.listing_status !== "public") return null;
   const dates: string[] = (o?.available || []).filter((d: any) => /^\d{4}-\d{2}-\d{2}$/.test(String(d)));
@@ -67,62 +52,18 @@ export async function packages(uuid: string): Promise<{ pkgs: Pkg[]; onSale: boo
     .filter((a: any) => String(a.start_date) <= d && d <= String(a.end_date))
     .reduce((s: number, a: any) => s + a.price_change * a.amount, 0);
   const best = Math.min(...dates.map(shift));
+  const open = (st: unknown) => Array.isArray(st) ? st.includes("available") : true; // no status read as open
   const pkgs: Pkg[] = (t.options || [])
     .filter((x: any) => x?.type === "package" && !x.hidden_from_travelers && Number.isFinite(x.price) && x.price > 0)
     .sort((a: any, b: any) => (a.order ?? 0) - (b.order ?? 0))
-    .map((x: any) => ({ name: String(x.name || "").replace(/\s+/g, " ").trim().slice(0, 40), dollars: Math.round((x.price + best) / 100) }));
+    .map((x: any) => ({ name: String(x.name || "").replace(/\s+/g, " ").trim().slice(0, 40), dollars: Math.round((x.price + best) / 100),
+      open: open(o?.package_status?.[String(x.id)]) }));
   if (!pkgs.length || pkgs.some((p) => !p.name || p.dollars < 1000 || p.dollars > 50000)) return null;
-  return { pkgs, onSale: true };
+  return { pkgs, onSale: true, soldOut: !open(o?.trip_status) || pkgs.every((p) => !p.open) };
 }
 
-/** Seats left per departure (R6627xx keys) straight from the Worker, or null. The Worker reads all 16 trips from
- *  WeTravel, which takes longer than a sign-up can wait, so functions/avail-seats.mts calls this every 15 minutes
- *  and keeps the answer in the "availability" blob store; a sign-up reads that copy (seatsCached). */
-export async function seatsLeft(timeoutMs = 25000): Promise<Record<string, number> | null> {
-  if (!autoCodesOn()) { console.warn("availability: LEADER_HOOK_KEY not set, so seats can't be read"); return null; }
-  try {
-    const base = new URL(Netlify.env.get("LEADER_HOOK_URL") || "https://kit.pickle.tours/leader-signup").origin;
-    const r = await fetch(base + "/rally-seats", { headers: { Authorization: `Bearer ${leaderHookKey()}` }, signal: AbortSignal.timeout(timeoutMs) });
-    const b = (await r.json().catch(() => null)) as { ok?: boolean; seats?: Record<string, number> } | null;
-    if (!r.ok || !b?.ok || !b.seats) {
-      console.warn(`availability: seats not read, HTTP ${r.status}, ok=${b?.ok}, keys=${Object.keys(b || {}).join(",").slice(0, 120)}`);
-      return null;
-    }
-    const out: Record<string, number> = {};
-    for (const [k, v] of Object.entries(b.seats)) { const c = depCode(k); if (c && Number.isFinite(v)) out[c] = Math.max(0, Math.floor(v)); }
-    if (!Object.keys(out).length) console.warn("availability: seat answer had no departures I know:", JSON.stringify(b.seats).slice(0, 200));
-    return Object.keys(out).length ? out : null;
-  } catch (e) {
-    console.warn("availability: seats not read:", (e as Error).message);
-    return null;
-  }
-}
-
-/** Seat copy kept by functions/avail-seats.mts, if it is under SEATS_MAX_AGE old. */
-export const SEATS_MAX_AGE = 3 * 3600_000;
-export async function seatsCached(): Promise<Record<string, number> | null> {
-  try {
-    const c = (await getStore("availability").get("seats", { type: "json" })) as { at?: number; seats?: Record<string, number> } | null;
-    if (c?.seats && c.at && Date.now() - c.at < SEATS_MAX_AGE) return c.seats;
-  } catch (e) {
-    console.warn("availability: seat copy not read:", (e as Error).message);
-  }
-  return null;
-}
-export async function saveSeats(seats: Record<string, number>): Promise<void> {
-  await getStore("availability").setJSON("seats", { at: Date.now(), seats });
-}
-
-function seatText(n: number | undefined): string {
-  if (typeof n !== "number") return "";
-  if (n <= 0) return "Sold out (waitlist open at checkout)";
-  if (n <= FEW_SEATS) return `Only ${n} seat${n === 1 ? "" : "s"} left`;
-  return "Seats available";
-}
-
-/** One line per departure, e.g. "Two Players $8,495 · Single Player $10,995 · Player + Companion $8,295 · Seats available". */
+/** One line per departure, e.g. "Two Players $8,495 · Single Player $10,995 · Player + Companion: sold out". */
 export async function availabilityFields(now = new Date()): Promise<{ fields: Record<string, string>; read: number }> {
-  const seats = await seatsCached();
   const fields: Record<string, string> = {};
   let read = 0;
   await Promise.all(DEPARTURES.map(async (d) => {
@@ -131,9 +72,9 @@ export async function availabilityFields(now = new Date()): Promise<{ fields: Re
     try {
       const p = uuid ? await packages(uuid) : null;
       if (p && !p.onSale) line = "No longer on sale";
+      else if (p?.soldOut) { line = "Sold out (waitlist open at checkout)"; read++; }
       else if (p) {
-        const s = seatText(seats?.[d.code]);
-        line = (s.startsWith("Sold out") ? [s] : [...p.pkgs.map((x) => `${x.name} ${usd(x.dollars)}`), s]).filter(Boolean).join(" · ");
+        line = p.pkgs.map((x) => x.open ? `${x.name} ${usd(x.dollars)}` : `${x.name}: sold out`).join(" · ");
         read++;
       }
     } catch { /* keep the fallback line */ }

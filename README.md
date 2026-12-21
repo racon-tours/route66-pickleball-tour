@@ -64,3 +64,14 @@ pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past session
 **A recording appears only once its sharing is set to public in Zoom** (Recordings → Share), so nothing is published
 without that switch. The Zoom app needs the `cloud_recording:read` scope; a session re-hosted elsewhere (e.g. YouTube)
 can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.
+
+## Today's seats and prices pop-up (20 Dec 2026, switched off)
+`assets/availability-popup.js` asks for an email and posts `kind=availability` to `/api/waitlist`. The function reads
+every departure live from WeTravel's public trip data (`netlify/lib/availability.mts`: price per person for each room
+type, and whether each room type is still open), writes one line per departure into the subscriber's MailerLite
+fields `avail_r662701` … `avail_r662716` plus `avail_as_of` and `avail_otr_link`, then (re)joins the group
+"Availability email (site popup)", whose automation "Today's seats and prices" sends the email. The email's On the
+Road buttons go to `/api/otr-join` (one-button confirm page, then the On the Road group).
+
+Switch: `LIVE = false` at the top of the pop-up file. While off it shows only on a page opened with `?avail=preview`.
+To go live: set `LIVE = true` and turn on the MailerLite automation.

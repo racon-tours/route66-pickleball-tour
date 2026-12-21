@@ -47,7 +47,7 @@
         '<button type="button" class="ap-x" aria-label="Close">&times;</button>' +
         '<span class="ap-eyebrow">2027 departures</span>' +
         '<h2 id="ap-h">Today&rsquo;s seats and prices, in your inbox</h2>' +
-        '<p>Every departure, every room type and how many seats are left, as of right now. Plus how groups save.</p>' +
+        '<p>Every departure, every room type and whatEvery departure, every room type and how many seats are left, as of right now. Plus how groups save.rsquo;s still open, as of right now. Plus how groups save.</p>' +
         '<form method="POST" action="/api/waitlist" data-lead="availability-popup">' +
           '<input type="hidden" name="kind" value="availability">' +
           '<input type="hidden" name="club" value="' + club.replace(/[^A-Z0-9]/gi, '').slice(0, 20) + '">' +
