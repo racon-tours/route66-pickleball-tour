@@ -1,7 +1,7 @@
 /* Meta Pixel for Facebook/Instagram ads (Mike, 19 Dec 2026).
  * Dataset "Route 66 Pickleball Tour" in the Pickle Dot Tours business portfolio, connected to the
- * Pickle Dot Tours ad account. Counts a PageView on every page, a Lead when a waitlist signup
- * lands on /thanks (not the ?status=error fallback), and WeTravel checkout events (below). Runs only on the live domain, so Netlify
+ * Pickle Dot Tours ad account. Counts a PageView on every page, a Lead when a signup lands on
+ * /thanks (CompleteRegistration for the pricing pop-up; nothing on the ?status=error fallback), and WeTravel checkout events (below). Runs only on the live domain, so Netlify
  * deploy previews and local checks don't send test traffic to Meta.
  * Loaded from the Google Tag Manager block in index.html, which tools/build_pages.py copies into
  * the built pages and netlify/lib/site-shell.mts. */
@@ -25,7 +25,13 @@
 
   // Waitlist signup completed: the waitlist function redirects to /thanks (or /thanks.html).
   if (/^\/thanks(\.html)?\/?$/.test(location.pathname) && !/[?&]status=error/.test(location.search)) {
-    fbq('track', 'Lead', { content_name: 'Route 66 Waitlist' });
+    // The pricing pop-up (Postcards from the Kitchen) is CompleteRegistration, the event the Meta campaign optimizes
+    // for (Mike, 21 Dec 2026: pop-up sign-ups, not On the Road). Every other sign-up stays a Lead.
+    if (/[?&]for=availability\b/.test(location.search)) {
+      fbq('track', 'CompleteRegistration', { content_name: 'Postcards from the Kitchen pop-up' });
+    } else {
+      fbq('track', 'Lead', { content_name: 'Route 66 Waitlist' });
+    }
   }
 
   // WeTravel pop-up checkout (19 Dec 2026). The embedded "Book Now" checkout tells the page what happens

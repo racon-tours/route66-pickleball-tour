@@ -447,6 +447,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
+<script src="/assets/availability-popup.js" defer></script>
 <script>
 /* "from $X pp" beside each Book button. Prices come live from WeTravel through /api/trip-prices; nothing is typed into the page. */
 (function(){
@@ -469,7 +470,10 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 /* Link from the pop-up email: /availability?c=<token>. Posting it confirms the reader into Postcards from the Kitchen. */
 (function(){
   var q; try{q=new URLSearchParams(location.search)}catch(e){return}
-  var t=q.get('c'); if(!t||!window.fetch)return;
+  var t=q.get('c'); if(!t)return;
+  window.pdtAvailConfirm=true;
+  try{localStorage.setItem('pdt-avail-popup','{"done":1}')}catch(e){}
+  if(!window.fetch)return;
   try{q.delete('c');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
   fetch('/api/avail-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t})})
     .then(function(r){return r.json()}).then(function(d){

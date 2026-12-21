@@ -53,12 +53,16 @@ head = head.replace("</head>", extra_css, 1)
 
 book = book.replace('<div class="wrap">', '<div class="wrap">\n    <p class="av-note" id="av-note" role="status"></p>', 1)
 
-tail = tail.replace('<script src="/assets/availability-popup.js" defer></script>\n', "")
+# The pop-up script stays: ads land here (Mike, 21 Dec 2026). It skips readers arriving with ?c=<token>.
+assert tail.count('/assets/availability-popup.js') == 1
 confirm_js = """<script>
 /* Link from the pop-up email: /availability?c=<token>. Posting it confirms the reader into Postcards from the Kitchen. */
 (function(){
   var q; try{q=new URLSearchParams(location.search)}catch(e){return}
-  var t=q.get('c'); if(!t||!window.fetch)return;
+  var t=q.get('c'); if(!t)return;
+  window.pdtAvailConfirm=true;
+  try{localStorage.setItem('pdt-avail-popup','{"done":1}')}catch(e){}
+  if(!window.fetch)return;
   try{q.delete('c');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}catch(e){}
   fetch('/api/avail-confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:t})})
     .then(function(r){return r.json()}).then(function(d){

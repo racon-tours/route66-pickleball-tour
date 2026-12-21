@@ -11,7 +11,12 @@
   var SNOOZE_DAYS = 7;           // after a close
   var preview = /[?&]avail=preview\b/.test(location.search);
   if (!LIVE && !preview) return;
-  if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed|availability)(\/|\.html|$)/i.test(location.pathname)) return;
+  if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed)(\/|\.html|$)/i.test(location.pathname)) return;
+  // /availability is where the ads land (Mike, 21 Dec 2026), so the pop-up runs there too, sooner than elsewhere.
+  // Not for someone confirming from our email: the page sets pdtAvailConfirm when the link carries ?c=<token>.
+  var onAvail = /^\/availability(\.html)?\/?$/i.test(location.pathname);
+  if (onAvail && window.pdtAvailConfirm) return;
+  if (onAvail) DELAY_MS = 10000;
   var KEY = 'pdt-avail-popup';
   try {
     var st = JSON.parse(localStorage.getItem(KEY) || '{}');

@@ -74,6 +74,8 @@ inbox right now.", no subtitle; double opt-in; the email holds no prices, only a
 to /availability; confirming joins Postcards from the Kitchen; no On the Road sign-up.
 
 - `assets/availability-popup.js`: the pop-up. `LIVE = false` hides it; `?avail=preview` on any page shows it.
+- The pop-up also runs on /availability after 10 seconds (the Meta ads land there), except for readers confirming from the email.
+  Its thanks page sends Meta `CompleteRegistration`; other sign-ups send `Lead`.
 - `/api/waitlist` kind=availability: saves the subscriber with field `avail_link` = /availability?c=<signed id>,
   then (re)joins MailerLite group "Availability email (site popup)", whose automation sends the email.
 - `availability.html`, built by `tools/build_availability.py` from index.html (booking section, On the Road,
