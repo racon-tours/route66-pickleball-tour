@@ -293,9 +293,9 @@ FAQ = [
     ("What level do I need to be?", "Beginner to 4.0+. There's no rating gate and no minimum. We ask for your DUPR (or your best guess) when you book, but it doesn't set your seed: the directors seed the bracket from watching everyone play at the Day 2 session."),
     ("Do I need to bring a partner?", "No. Come alone and the draw deals you in. Come as a pair and the doubles bracket is yours together, start to finish. Blind doubles mixes everyone up either way."),
     ("Do I have to play every session?", "Never. Play is always optional, and you decide when to sit one out. Every session is a morning session, so afternoons belong to the road either way."),
-    ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions with local pros along the way, and three sessions at each of the two resorts. See the <a href=\"/itinerary#westbound\">westbound</a> and <a href=\"/itinerary#eastbound\">eastbound</a> day-by-day pages."),
+    ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions along the way, some with local pros, and three sessions at each of the two resorts. See the <a href=\"/itinerary#westbound\">westbound</a> and <a href=\"/itinerary#eastbound\">eastbound</a> day-by-day pages."),
     ("What about altitude?", "We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop, not a court stop. Albuquerque sits at about 5,300 feet, so we keep water and electrolytes on hand there."),
-    ("What happens if I'm knocked out of the bracket?", "You keep playing. Every session has clinics with local pros and rec play, and nobody's tour ends in elimination."),
+    ("What happens if I'm knocked out of the bracket?", "You keep playing. Rec play carries on at every session, local pros run clinics at select club stops, and nobody's tour ends in elimination."),
   ]),
   ("Who's coming", [
     ("Who comes on these tours?", "Adults who love playing pickleball and have 11 free days. Of course, a lot of retirees fit that description, so you'll see older adults, 55+, more often than other groups. But we consider pickleball the best social sport, and it's also age and gender neutral. Everyone always has fun playing pickleball!"),
@@ -306,7 +306,7 @@ FAQ = [
     ("I'm traveling solo. Will you match me with a roommate?", "Not a match, but we can introduce you. A solo traveler has a private room and pays the single supplement, unless they choose to share. If you ask, we can introduce you to other solo travelers on your departure who have also asked. We don't screen or vouch for anyone, and whether you share a room, and with whom, is your own choice. The details are in section 5.2 of our <a href=\"https://pickle.tours/booking-terms#s5-2\">booking terms</a>."),
   ]),
   ("What's included", [
-    ("What does the price include?", "The motorcoach, ten nights of hotels, all ten sessions, club-pro coaching, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour."),
+    ("What does the price include?", "The motorcoach, ten nights of hotels, all ten pickleball sessions, three tournaments, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour."),
     ("Are dinners included?", "No, and that's on purpose. Every other evening you're loose in some of the best roadfood country in America. Each overnight has a guide to the neighborhood around the hotel — start with <a href=\"/cities/chicago\">Chicago</a>."),
     ("What are the hotels like?", "Every night is in a hotel with a story: an 1893 athletic club in Chicago, a lakeside resort on Grand Lake in Oklahoma, a restored 1926 railway hospital in Albuquerque, the desert's first resort in La Quinta, and Art Deco on the ocean in Santa Monica."),
     ("What's the motorcoach like?", "A full-size luxury motorcoach with a restroom on board and room to spread out."),

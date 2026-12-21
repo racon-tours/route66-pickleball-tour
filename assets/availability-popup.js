@@ -16,6 +16,7 @@
   // Not for someone confirming from our email: the page sets pdtAvailConfirm when the link carries ?c=<token>.
   var onAvail = /^\/availability(\.html)?\/?$/i.test(location.pathname);
   if (onAvail && window.pdtAvailConfirm) return;
+  if (/[?&]utm_medium=email\b/i.test(location.search)) return;   // came from one of our emails
   if (onAvail) DELAY_MS = 10000;
   var KEY = 'pdt-avail-popup';
   try {

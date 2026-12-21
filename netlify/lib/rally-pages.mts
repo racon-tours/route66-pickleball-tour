@@ -346,7 +346,7 @@ function codeRallyPage(o: Organizer) {
     <h2>Questions.</h2>
     ${faq}
     <h2>What the tour is.</h2>
-    <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
+    <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions, three tournaments, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
     ${ownCta}
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
   </div>
@@ -440,7 +440,7 @@ ${joinableDates(o).map((d) => `          <li><span>${esc(depShort(d))}, ${esc(DE
     </ol>
     <p class="gnote">If the group doesn&rsquo;t reach ${GROUP_MIN} guest deposits within the 3 business days, anyone who booked has 3 days to tell us whether to keep their booking. Anyone who doesn&rsquo;t reply gets a full refund.</p>`}
     <h2>What the tour is.</h2>
-    <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions with club-pro coaching, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
+    <p>Eleven days along Route 66 by motorcoach, Chicago to Santa Monica or the other way round. Every seat includes ten nights of hotels, ten pickleball sessions, three tournaments, and breakfast and lunch every day. Airfare and dinners are on you. The day-by-day plan is on the <a href="/itinerary">itinerary page</a>.</p>
     <p class="gnote">Questions? Call or text <a href="tel:+18887743465">1-888-774-DINK</a>, or email <a href="mailto:hello@pickle.tours">hello@pickle.tours</a>.</p>
   </div>
   <div class="gform-card" id="rally">

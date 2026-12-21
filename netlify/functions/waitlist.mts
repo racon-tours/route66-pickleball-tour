@@ -1,6 +1,6 @@
 import type { Context, Config } from "@netlify/functions";
 import { problem, trap, ok } from "../lib/problem.mts";
-import { confirmToken } from "../lib/availability.mts";
+import { confirmToken, otrToken } from "../lib/availability.mts";
 
 /**
  * Brochure form + Postcards from the Kitchen signup → MailerLite.
@@ -157,7 +157,9 @@ async function availability(req: Request, apiKey: string, email: string, club: s
     if (inGroup) await ml(apiKey, `/subscribers/${id}/groups/${group}`, { method: "DELETE" });
     // 3. Their own link to /availability (opening it confirms Postcards from the Kitchen), then join the group.
     const link = `https://route66pickleballtour.com/availability?c=${encodeURIComponent(await confirmToken(id))}`;
-    await ml(apiKey, "/subscribers", { method: "POST", body: JSON.stringify({ email, fields: { avail_link: link } }) });
+    // Their On the Road button in the same email (one tap on /api/otr-join; Mike, 21 Dec 2026).
+    const otrLink = `https://route66pickleballtour.com/api/otr-join?t=${encodeURIComponent(await otrToken(id))}`;
+    await ml(apiKey, "/subscribers", { method: "POST", body: JSON.stringify({ email, fields: { avail_link: link, avail_otr_link: otrLink } }) });
     await ml(apiKey, `/subscribers/${id}/groups/${group}`, { method: "POST" });
   } catch (err) {
     await problem("availability: signup failed", err);

@@ -21,7 +21,7 @@ ld = [
  {"@context":"https://schema.org","@type":"TouristTrip","@id":SITE+"/#trip","url":SITE+"/",
   "name":"Route 66 Pickleball Tour 2027",
   "description":"Ten-day guided motorcoach pickleball tour along Route 66 between Chicago and Santa Monica, "
-                "with ten court sessions, historic hotels, club-pro coaching and a bracket championship. "
+                "with ten court sessions, historic hotels and three tournaments. "
                 "Runs both westbound and eastbound; sixteen departures March–October 2027.",
   "image":SITE+"/assets/route66-pickleball-tour-2027-badge.png",
   "touristType":["Pickleball players","Active adults","Road-trip travelers"],
