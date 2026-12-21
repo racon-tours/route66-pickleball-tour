@@ -86,6 +86,18 @@ export async function availabilityFields(now = new Date()): Promise<{ fields: Re
   return { fields, read };
 }
 
+export type Fare = { name: string; dollars: number; open: boolean };
+
+/** Every fare type per trip for the date rows on /availability (Mike, 21 Dec 2026); null when a trip can't be read. */
+export async function fares(uuids: string[]): Promise<Record<string, Fare[] | null>> {
+  const out: Record<string, Fare[] | null> = {};
+  await Promise.all(uuids.map(async (u) => {
+    const p = await packages(u).catch(() => null);
+    out[u] = p?.onSale ? p.pkgs.map((x) => ({ ...x, open: x.open && !p.soldOut })) : null;
+  }));
+  return out;
+}
+
 // ---------- On the Road link in the email ----------
 
 /** HMAC key for the On the Road link, derived from the MailerLite key so no new secret is needed. */
