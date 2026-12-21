@@ -6,7 +6,7 @@
    SWITCH: LIVE = false keeps it off for visitors. While off it shows only on a link ending ?avail=preview.
    Turn it on by setting LIVE = true (and turning on the MailerLite automation for the pop-up email). */
 (function () {
-  var LIVE = false;
+  var LIVE = true;
   var DELAY_MS = 25000;          // or once the reader is 55% down the page, or (desktop) heads for the tab bar
   var SNOOZE_DAYS = 7;           // after a close
   var preview = /[?&]avail=preview\b/.test(location.search);

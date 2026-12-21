@@ -774,6 +774,7 @@ def write(path, content):
 def sitemap(paths):
     home = re.search(r"<url><loc>https://route66pickleballtour.com/</loc>.*?</url>",
                      (ROOT / "sitemap.xml").read_text(encoding="utf-8"), re.S).group(0)
+    paths = list(paths) + [p for p in ("/availability",) if p not in paths]  # built by tools/build_availability.py
     urls = "\n".join(f"  <url><loc>{SITE}{p}</loc><changefreq>monthly</changefreq><priority>{'0.8' if p == '/itinerary' else '0.7'}</priority></url>" for p in paths)
     (ROOT / "sitemap.xml").write_text(f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">

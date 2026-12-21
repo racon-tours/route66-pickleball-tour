@@ -14,7 +14,7 @@ when the pop-up goes live.
 """
 import pathlib, re
 
-INDEX = False
+INDEX = True
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 src = (ROOT / "index.html").read_text(encoding="utf-8")
 

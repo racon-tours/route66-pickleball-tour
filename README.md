@@ -65,7 +65,9 @@ pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past session
 without that switch. The Zoom app needs the `cloud_recording:read` scope; a session re-hosted elsewhere (e.g. YouTube)
 can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.
 
-## Pricing and availability pop-up (switched off; rebuilt 21 Dec 2026 to Mike's plan)
+## Pricing and availability pop-up (LIVE since 21 Dec 2026, Mike's plan)
+
+Went live 21 Dec 2026 12:30 PM CT on Mike's "Put it all live". If tools/build_pages.py rewrites sitemap.xml, keep the /availability line.
 
 Mike's plan (Trello, 00 - Big Rocks, 21 Dec 2026): pop-up headline "Get current pricing and availability sent to your
 inbox right now.", no subtitle; double opt-in; the email holds no prices, only a "Tour Prices & Availability" button
