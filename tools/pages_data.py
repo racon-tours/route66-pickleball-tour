@@ -266,22 +266,22 @@ CITIES = [
 WESTBOUND = [
   ("Day 1", "Sunday", "chicago", "The BEGIN sign", "Arrive in Chicago, a sidewalk photo at the sign on Adams Street, then the Kickoff Reception at the hotel, 7:00–9:00 pm.", "Arrival day", []),
   ("Day 2", "Monday", "st-louis", "The Mississippi", "Indoor courts on the way out of Chicago, then down the old road across Illinois to the big river by evening.", "Morning session", ["Route 66 Hall of Fame & Museum, Pontiac, Illinois"]),
-  ("Days 3–4", "Tuesday–Wednesday", "grand-lake", "Shangri-La Resort", "A Missouri morning on the courts, the Ozarks, then two nights at the lake.", "Three sessions", ["Gary's Gay Parita, a restored Sinclair station in Ash Grove, Missouri"]),
+  ("Days 3–4", "Tuesday–Wednesday", "grand-lake", "Shangri-La Resort", "A Missouri morning on the courts, the Ozarks, then two nights at the lake and the team doubles tournament.", "Three sessions · team doubles tournament", ["Gary's Gay Parita, a restored Sinclair station in Ash Grove, Missouri"]),
   ("Day 5", "Thursday", "amarillo", "Cadillac Ranch", "The road all day across Oklahoma and into Texas, then spray paint at golden hour.", "The road all day", ["The Blue Whale of Catoosa, Oklahoma", "POPS 66 Soda Ranch and its 66-foot neon bottle, Arcadia, Oklahoma"]),
   ("Day 6", "Friday", "albuquerque", "Green chile", "A morning session, then west into New Mexico and a night in a restored 1926 railway hospital.", "Morning session", ["The 1939 neon of the Blue Swallow Motel, Tucumcari, New Mexico"]),
   ("Day 7", "Saturday", "flagstaff", "Ponderosa country", "A morning session, then up to seven thousand feet in the pines.", "Morning session", ["Wigwam Motel, Holbrook, Arizona", "Standin' on the Corner Park, Winslow, Arizona"]),
-  ("Days 8–9", "Sunday–Monday", "la-quinta", "Under the lights", "A Flagstaff morning, the old road down through Arizona, then two nights in the desert and the finals under the lights.", "Three sessions · finals", ["Angel Delgadillo's barbershop in Seligman, Arizona", "Arizona Route 66 Museum, Kingman"]),
+  ("Days 8–9", "Sunday–Monday", "la-quinta", "Under the lights", "A Flagstaff morning, the old road down through Arizona, then two nights in the desert and the blind doubles tournament, with finals under the lights.", "Three sessions · blind doubles tournament", ["Angel Delgadillo's barbershop in Seligman, Arizona", "Arizona Route 66 Museum, Kingman"]),
   ("Day 10", "Tuesday", "santa-monica", "End of the Trail", "The farewell session, the pier, the Pacific, the group photo — paddles up — then the Farewell Happy Hour.", "Farewell session", []),
   ("Day 11", "Wednesday", None, "Home", "Your last hotel night is included. Fly home from LAX whenever suits you.", "Departure day", []),
 ]
 
 EASTBOUND = [
   ("Day 1", "Tuesday", "santa-monica", "End of the Trail", "Arrive in Santa Monica, the sign on the pier in the last of the light, then the Kickoff Reception at the hotel, 7:00–9:00 pm.", "Arrival day", []),
-  ("Days 2–3", "Wednesday–Thursday", "la-quinta", "Under the lights", "A morning in Los Angeles, then east into the desert for two nights.", "Three sessions", []),
+  ("Days 2–3", "Wednesday–Thursday", "la-quinta", "Under the lights", "A morning in Los Angeles, then east into the desert for two nights and the team doubles tournament, with finals under the lights.", "Three sessions · team doubles tournament", []),
   ("Day 4", "Friday", "flagstaff", "Ponderosa country", "Kingman's museum and Angel Delgadillo's barbershop in Seligman, then the climb into the pines.", "The road all day", ["Arizona Route 66 Museum, Kingman", "Angel Delgadillo's barbershop, Seligman, Arizona"]),
   ("Day 5", "Saturday", "albuquerque", "Green chile", "A high-country morning, the Wigwam Motel at Holbrook, then a restored 1926 railway hospital.", "Morning session", ["Wigwam Motel, Holbrook, Arizona"]),
   ("Day 6", "Sunday", "amarillo", "Cadillac Ranch", "The Blue Swallow at Tucumcari, then spray paint at golden hour.", "Morning session", ["The 1939 neon of the Blue Swallow Motel, Tucumcari, New Mexico", "Buc-ee's, Amarillo — a very Texas pit stop"]),
-  ("Days 7–8", "Monday–Tuesday", "grand-lake", "Shangri-La Resort", "An Amarillo morning, the Blue Whale on the way in, two nights at the lake and the finals.", "Three sessions · finals", ["POPS 66 Soda Ranch, Arcadia, Oklahoma", "The Blue Whale of Catoosa, Oklahoma"]),
+  ("Days 7–8", "Monday–Tuesday", "grand-lake", "Shangri-La Resort", "An Amarillo morning, the Blue Whale on the way in, two nights at the lake and the blind doubles tournament.", "Three sessions · blind doubles tournament", ["POPS 66 Soda Ranch, Arcadia, Oklahoma", "The Blue Whale of Catoosa, Oklahoma"]),
   ("Day 9", "Wednesday", "st-louis", "Challenge Day", "One last morning on the resort courts, then the Ozarks and the big river.", "Morning session", ["Gary's Gay Parita, Ash Grove, Missouri"]),
   ("Day 10", "Thursday", "chicago", "The BEGIN sign", "A last St. Louis morning, up the old road to the sidewalk where it all starts, then the Farewell Happy Hour.", "Morning session", ["Route 66 Hall of Fame & Museum, Pontiac, Illinois"]),
   ("Day 11", "Friday", None, "Home", "Your last hotel night is included. Fly home from O'Hare or Midway whenever suits you.", "Departure day", []),
