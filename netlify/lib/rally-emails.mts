@@ -6,6 +6,7 @@ import {
   tagged, shareText, postText, base, adminUrl, countText, depShort, groupOf, orgDates, isRateRally, rallyDeparture, currentRate,
   RATE_STEP, RATE_CAP, balanceDateText, launchOn, type PersonCode, isCodeRally, wetravelUrl,
 } from "./rally.mts";
+import { weeklyOn } from "./rally-weekly.mts";
 
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
 const PHONE = "1-888-774-DINK";
@@ -650,6 +651,7 @@ ${share.html}
 <p style="background:#F7F5EE;border-left:4px solid #D40000;padding:10px 14px;white-space:pre-wrap">${esc(postText(o))}</p>
 <p>The post leaves out a dollar amount, since the discount grows with every booking. Your rally page always shows the current one.</p>
 <p><a href="${esc(orgPageUrl(o))}">Your own page</a> shows how many have booked with your code. Keep that link to yourself.</p>
+${weeklyOn() ? `<p>Every Tuesday morning we&rsquo;ll email you where your group discount stands, with a postcard from the road. Your friends can sign up for the same update on your rally page. You can unsubscribe from any of them.</p>` : ""}
 <p>Questions? Just reply to this email, or call or text ${PHONE}.</p>
 ${road.html}`);
   const text = `Hi ${o.first},
@@ -673,7 +675,7 @@ ${postText(o)}
 The post leaves out a dollar amount, since the discount grows with every booking. Your rally page always shows the current one.
 
 Your own page (keep this link to yourself): ${orgPageUrl(o)}
-
+${weeklyOn() ? "\nEvery Tuesday morning we'll email you where your group discount stands, with a postcard from the road. Your friends can sign up for the same update on your rally page. You can unsubscribe from any of them.\n" : ""}
 Questions? Just reply, or call or text ${PHONE}.
 
 ${road.text}

@@ -7,6 +7,7 @@ import {
   isCodeRally,
 } from "./rally.mts";
 import { rateCodesOn } from "./rally-code.mts";
+import { weeklyOn } from "./rally-weekly.mts";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
@@ -268,6 +269,47 @@ function rateFaq(o: Organizer) {
  *  takes off per person right now, what the group is saving, and a Book button for the rally's one departure. Rally
  *  pages are noindex; the code and its dollars may be posted anywhere (Mike: "i'm OK with the organizers posting it
  *  publicly"). */
+/** "Get weekly updates" on a code rally's page (Mike, 21 Dec 2026). Posts to /api/rally/updates. */
+function updatesBox(o: Organizer) {
+  return `<form class="gform updbox" id="updform" method="POST" action="/api/rally/updates" novalidate>
+      <h3>Not ready to book?</h3>
+      <p>Get ${esc(o.first)}&rsquo;s rally in your inbox every Tuesday: where the group discount stands, and a postcard from the road.</p>
+      <input type="hidden" name="slug" value="${esc(o.slug)}">
+      <input class="hp" type="text" name="bot-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="field"><label for="u-nm">First name</label><input id="u-nm" name="name" autocomplete="given-name" maxlength="60" required></div>
+      <div class="field"><label for="u-em">Email</label><input id="u-em" name="email" type="email" autocomplete="email" maxlength="200" required></div>
+      <div class="cf-turnstile" data-sitekey="${isLive() ? SITEKEY : TEST_SITEKEY}" data-size="flexible" data-error-callback="pdtUpdCheckFailed"></div>
+      <button class="cta updbtn" type="submit">Get weekly updates</button>
+      <p class="rmsg" id="updmsg" role="status" aria-live="polite"></p>
+      <p class="gnote">Not a booking, and nothing to pay. Unsubscribe any time.</p>
+    </form>
+    <style>.updbox{margin-top:1.25rem;background:#fff;border:2px solid var(--blue);border-radius:18px;padding:1.1rem 1.25rem}.updbox h3{font-family:'Passion One','Arial Black',sans-serif;text-transform:none;letter-spacing:0;font-size:1.5rem;margin:0 0 .3rem}.updbox p{margin:0 0 .7rem}.updbtn{width:100%;justify-content:center;margin-top:.7rem;background:var(--blue);color:#fff;box-shadow:0 4px 0 #001f63}.updbtn:hover{box-shadow:0 6px 0 #001f63}@media(min-width:961px){.rally-layout .gform-card:has(.updbox){position:static}}</style>`;
+}
+const UPDATES_JS = `<script>
+(function(){
+  var f=document.getElementById('updform');if(!f)return;var msg=document.getElementById('updmsg'),b=f.querySelector('button[type=submit]');
+  window.pdtUpdCheckFailed=function(){msg.textContent="The quick check didn't load. Please email hello@pickle.tours and we'll add you.";};
+  f.addEventListener('submit',function(e){
+    e.preventDefault();msg.textContent='';
+    if(!f.checkValidity()){f.reportValidity();msg.textContent='Please add your first name and email.';return;}
+    var fd=new FormData(f);
+    if(!fd.get('cf-turnstile-response')){msg.textContent='One moment, please finish the quick check above the button.';return;}
+    b.disabled=true;msg.textContent='Sending\\u2026';
+    fetch(f.action,{method:'POST',body:fd,headers:{Accept:'application/json'}})
+      .then(function(r){return r.json().catch(function(){return {ok:false};});})
+      .then(function(d){
+        if(d.ok){msg.textContent='You\\u2019re on the list. Look for us on Tuesday mornings.';f.elements.email.value='';
+          try{(window.dataLayer=window.dataLayer||[]).push({event:'generate_lead',lead_source:'rally_updates'});}catch(_){}}
+        else msg.textContent=d.error||"That didn't go through. Please email hello@pickle.tours instead.";
+        if(window.turnstile)try{turnstile.reset(f.querySelector('.cf-turnstile'));}catch(_){}
+      })
+      .catch(function(){msg.textContent="That didn't go through. Please email hello@pickle.tours instead.";})
+      .finally(function(){b.disabled=false;});
+  });
+})();
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>`;
+
 function codeRallyPage(o: Organizer) {
   const name = esc(o.first), dep = rallyDeparture(o), rc = o.rally_code;
   const live = !!rc?.made_at, code = esc(rc?.code ?? "");
@@ -353,11 +395,12 @@ function codeRallyPage(o: Organizer) {
   </div>
   <div class="gform-card">
     ${codeCard}
+    ${weeklyOn() ? updatesBox(o) : ""}
   </div>
   </div>
 </section>
 <style>.codecard{text-align:center}.codecard .ckick{font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin:0}.codecard .cbig{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.6rem;letter-spacing:.06em;color:#D40000;margin:.2rem 0;word-break:break-all}.codecard .crate{font-size:1.15rem;margin:.2rem 0 .6rem}</style>`;
-  const tail = `${shareScript(o)}
+  const tail = `${shareScript(o)}${weeklyOn() ? UPDATES_JS : ""}
 <script src="https://pickle.tours/attrib.js" defer></script>
 ${dep && bookingPlatform() === "wetravel" ? WT_EMBED_JS : ""}`;
   return page(`Let's rally up on Route 66! ${o.first}'s group`,
@@ -925,7 +968,7 @@ export function outboxPage(mails: OutboxMail[]) {
 <section class="guide"><div class="wrap">
 <style>.ob{border:1px solid #e3dccf;border-radius:10px;margin:0 0 .75rem;background:#fff}.ob summary{cursor:pointer;padding:.75rem 1rem;line-height:1.4}.obw{color:#6b625b;font-size:.85rem}.ob iframe{display:block;width:100%;height:720px;border:0;border-top:1px solid #e3dccf}</style>
 ${items || "<p>No test emails yet. Start a rally on the Groups page to see the first one.</p>"}
-<p><a class="btn" href="/rally-outbox">Refresh</a></p>
+<p><a class="btn" href="/rally-outbox">Refresh</a> <a class="btn" href="/rally-outbox?weekly=1">Send this week&rsquo;s rally updates</a></p>
 </div></section>`;
   return page("Test emails", "Test emails", body, { analytics: false });
 }

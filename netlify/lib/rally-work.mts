@@ -11,6 +11,7 @@ import {
   isRateRally, isCodeRally, rallyDeparture, groupRate, balanceReached, balanceDateIso, balanceDateText, depStartIso, depShort,
   rallyUrl, flyerUrl, RATE_STEP, RATE_CAP, LAUNCH_OFF, groupSavings,
 } from "./rally.mts";
+import { weeklyOn, weeklyList, weeklyForget } from "./rally-weekly.mts";
 import { issuePersonCodes, sendMadeCodes, syncRallyCode, markRallyCodeLive, rateCodesOn } from "./rally-code.mts";
 import { orgConfirmedEmail, guestConfirmedEmail, guestClosedEmail, orgClosedEmail } from "./rally-emails.mts";
 
@@ -34,7 +35,7 @@ export type WAction = { action: string; label: string; dep?: string; inputs?: WI
 export type WStep = { label: string; state: "done" | "now" | "todo"; detail?: string };
 
 /** One rally as the work dashboard shows it: where it stands, the one thing to do next, and the buttons for it. */
-export function rallyView(o: Organizer, joins: Join[], seatsUsed: Record<string, number>) {
+export function rallyView(o: Organizer, joins: Join[], seatsUsed: Record<string, number>, weekly = 0) {
   const kind = isCodeRally(o) ? "code" : isRateRally(o) ? "rate" : "group12";
   const t = tally(joins);
   const held = rallyDeparture(o);
@@ -78,6 +79,7 @@ export function rallyView(o: Organizer, joins: Join[], seatsUsed: Record<string,
         note: `Only if the WeTravel count is wrong. Not counting ${o.first}; a couple counts as 2. Saving changes the code to match.` });
     }
     details.push(g.auto_at ? `WeTravel count ${niceDate(g.auto_at)}: ${g.auto_count ?? 0} guest${g.auto_count === 1 ? "" : "s"} on ${(g.auto_orders ?? []).length} booking${(g.auto_orders ?? []).length === 1 ? "" : "s"} made with the code.${(g.auto_count ?? 0) < n ? " That's lower than the saved count, which was kept: check for a cancellation." : ""}` : "No bookings counted from WeTravel yet. The count updates within about 5 minutes of each booking made with the code.");
+    if (weeklyOn()) details.push(`${weekly} ${weekly === 1 ? "person gets" : "people get"} the weekly update.`);
   } else {
     // Started before one-code rallies (Mike, 19 Dec 2026: the tab was "still using the old premise"). Shown on the one
     // premise: it needs one date before its one public code can be made.
@@ -112,7 +114,9 @@ export async function rallyRows(ctx: any) {
     joinsBy.set(o.token, await listJoins(ctx, o.token));
     for (const [d, g] of Object.entries(o.groups)) if (g.status === "confirmed") seatsUsed[d] = (seatsUsed[d] ?? 0) + (g.seats_awarded ?? 0);
   }
-  return orgs.map((o) => rallyView(o, joinsBy.get(o.token) ?? [], seatsUsed)).sort((a, b) => b.started.localeCompare(a.started));
+  const weekly = new Map<string, number>();
+  if (weeklyOn()) for (const o of orgs) if (isCodeRally(o)) weekly.set(o.token, (await weeklyList(ctx, o)).length);
+  return orgs.map((o) => rallyView(o, joinsBy.get(o.token) ?? [], seatsUsed, weekly.get(o.token) ?? 0)).sort((a, b) => b.started.localeCompare(a.started));
 }
 
 /** One button press. `g(name, max)` reads a field of the request. Returns the sentence to show. */
@@ -217,6 +221,7 @@ export async function rallyAct(ctx: any, o: Organizer, g: (k: string, max?: numb
       const st2 = store(ctx);
       const { blobs } = await st2.list({ prefix: `join/${o.token}/` });
       for (const b of blobs) await st2.delete(b.key);
+      await weeklyForget(ctx, o.token);
       if ((await st2.get(`slug/${o.slug}`)) === o.token) await st2.delete(`slug/${o.slug}`);
       const ek = await emailKey(o.email);
       if ((await st2.get(`orgmail/${ek}`)) === o.token) await st2.delete(`orgmail/${ek}`);

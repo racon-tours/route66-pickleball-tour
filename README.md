@@ -82,3 +82,12 @@ to /availability; confirming joins Postcards from the Kitchen; no On the Road si
   Tuesday info session). Its script posts `c` to `/api/avail-confirm`, which adds the reader to Postcards from the Kitchen.
   noindex until it goes live (set INDEX = True in the build script, re-run, add to sitemap.xml).
 - To go live: LIVE = true in the pop-up, INDEX = True and rebuild availability.html, turn on the MailerLite automation.
+
+## Weekly rally updates (21 Dec 2026, switched off until Mike's OK)
+Mike: "we need to let people subscribe to the rally page for weekly updates - rebrand the pftk email with the status of the
+rally discount added. organizer subscribed by default."
+- `lib/rally-weekly.mts` holds the list, the email and the switch (`RALLY_WEEKLY`). Sent by `rally-weekly` Tuesdays 7 am Central.
+- "Not ready to book?" box on one-code rally pages posts to `/api/rally/updates`; unsubscribe links open `/rally-updates`.
+- "From the road" comes from `lib/road-stops.mts` (word for word from the MASTER itinerary boards); the blog block from
+  pickle.tours/blog/feed.xml, posts from the last 7 days only.
+- Test copies always have it on: `/rally-outbox?weekly=1` writes this week's issue to the test outbox.

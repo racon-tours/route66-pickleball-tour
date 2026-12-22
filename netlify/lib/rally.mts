@@ -548,7 +548,7 @@ export async function turnstileOk(req: Request, token: string): Promise<boolean>
 
 export const NOTIFY_TO = () => Netlify.env.get("RALLY_NOTIFY_TO") || "hello@pickle.tours";
 
-export interface Mail { to: string; subject: string; html: string; text: string; reply_to?: string }
+export interface Mail { to: string; subject: string; html: string; text: string; reply_to?: string; headers?: Record<string, string> }
 
 /** Send through Resend. Outside production every subject starts with [TEST]. Returns true when Resend took it. */
 /** Test copies keep every email here instead of sending it. Newest first on /rally-outbox. */
@@ -575,7 +575,7 @@ export async function send(ctx: any, m: Mail): Promise<boolean> {
     headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: "Pickle Dot Tours <noreply@pickle.tours>", to: [m.to], reply_to: m.reply_to ?? "hello@pickle.tours",
-      subject, html: m.html, text: m.text,
+      subject, html: m.html, text: m.text, ...(m.headers ? { headers: m.headers } : {}),
     }),
   }).catch(() => null);
   if (!r || !r.ok) {
@@ -596,7 +596,7 @@ export async function sendBatch(ctx: any, mails: Mail[]): Promise<number> {
   for (let i = 0; i < mails.length; i += 100) {
     const chunk = mails.slice(i, i + 100).map((m) => ({
       from: "Pickle Dot Tours <noreply@pickle.tours>", to: [m.to], reply_to: m.reply_to ?? "hello@pickle.tours",
-      subject: pre + m.subject, html: m.html, text: m.text,
+      subject: pre + m.subject, html: m.html, text: m.text, ...(m.headers ? { headers: m.headers } : {}),
     }));
     const r = await fetch("https://api.resend.com/emails/batch", {
       method: "POST", headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" }, body: JSON.stringify(chunk),
