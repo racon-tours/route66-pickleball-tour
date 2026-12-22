@@ -83,7 +83,7 @@ to /availability; confirming joins Postcards from the Kitchen; no On the Road si
   noindex until it goes live (set INDEX = True in the build script, re-run, add to sitemap.xml).
 - To go live: LIVE = true in the pop-up, INDEX = True and rebuild availability.html, turn on the MailerLite automation.
 
-## Weekly rally updates (21 Dec 2026, switched off until Mike's OK)
+## Weekly rally updates: the Rally Report (live 21 Dec 2026 on Mike's yes, first issue Tue 29 Dec 2026)
 Mike: "we need to let people subscribe to the rally page for weekly updates - rebrand the pftk email with the status of the
 rally discount added. organizer subscribed by default."
 - The status box shows how many people are subscribed to the rally's updates, the reader included (Mike, 21 Dec 2026).
@@ -91,4 +91,6 @@ rally discount added. organizer subscribed by default."
 - "Not ready to book?" box on one-code rally pages posts to `/api/rally/updates`; unsubscribe links open `/rally-updates`.
 - "From the road" comes from `lib/road-stops.mts` (word for word from the MASTER itinerary boards); the blog block from
   pickle.tours/blog/feed.xml, posts from the last 7 days only.
+- The organizer's version leads with Share the rally and carries a message to copy and text to friends (Mike, 21 Dec 2026).
+- Header art: pickle.tours/assets/email/header-rally-report.jpg. Posts for clubs carry `<category>club</category>` in the blog feed and are skipped.
 - Test copies always have it on: `/rally-outbox?weekly=1` writes this week's issue to the test outbox.

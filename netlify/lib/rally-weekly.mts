@@ -1,7 +1,7 @@
 import {
   type Organizer, type Mail, SITE, store, isProduction, isLive, listOrgs, emailKey, firstName, sha256Hex, sendBatch, base, esc, TZ,
   isCodeRally, rallyDeparture, rateCount, currentRate, currentSavings, RATE_STEP, RATE_CAP, balanceDateText, balanceReached, depText,
-  depStartIso, orgPageUrl, tagged, isWest,
+  depStartIso, orgPageUrl, rallyUrl, tagged, isWest,
 } from "./rally.mts";
 import { ROAD_STOPS, type RoadStop } from "./road-stops.mts";
 import { problem } from "./problem.mts";
@@ -11,7 +11,7 @@ import { problem } from "./problem.mts";
  * rebrand the pftk email with the status of the rally discount added. organizer subscribed by default.").
  *
  * Tuesdays 7 am Central, code rallies only: the weekly Postcards template (newest blog post, one road stop, that day's
- * 2 pm info session) under the "Postcards from the Mother Road" header, with the rally's own discount status on top.
+ * 2 pm info session) under the "Rally Report" header (Mike, 21 Dec 2026), with the rally's own discount status on top.
  * The template's "2027 departures" block is left out: a rally travels on one departure, and its button is in the status.
  * No tour prices. The discount amounts may be named: these go to people on the rally only (Mike, 17 Dec 2026).
  *
@@ -21,7 +21,9 @@ import { problem } from "./problem.mts";
  * It stops on the departure date. Switch: RALLY_WEEKLY below. While false the live site shows no form, says nothing about
  * it in the kit email and sends nothing; test copies always have it.
  */
-export const RALLY_WEEKLY = false; // waits for Mike's OK on the email and the sign-up box
+export const RALLY_WEEKLY = true; // Mike, 21 Dec 2026, about 11 pm: "1. yes" to going live with the first send on Tue Dec 29
+/** No issue goes out on the live site before this day (Mike, 21 Dec 2026). */
+export const FIRST_ISSUE = "2026-12-29";
 export const weeklyOn = () => RALLY_WEEKLY || !isLive();
 
 export interface WeeklySub { email: string; first: string; at: string; off_at?: string }
@@ -106,7 +108,7 @@ const centralParts = (d: Date) => Object.fromEntries(new Intl.DateTimeFormat("en
   hour: "2-digit", hourCycle: "h23", weekday: "short" }).formatToParts(d).map((p) => [p.type, p.value]));
 export const weekOf = (d = new Date()) => { const p = centralParts(d); return `${p.year}-${p.month}-${p.day}`; };
 /** True from 7:00 to 7:59 am Central on a Tuesday, summer and winter. */
-export const isSendHour = (d = new Date()) => { const p = centralParts(d); return p.weekday === "Tue" && p.hour === "07"; };
+export const isSendHour = (d = new Date()) => { const p = centralParts(d); return p.weekday === "Tue" && p.hour === "07" && weekOf(d) >= FIRST_ISSUE; };
 
 /** One stop a week, in the rally's own direction, starting over after the last. */
 export function stopFor(o: Organizer, day: string): RoadStop {
@@ -136,6 +138,12 @@ export function weeklyStatus(o: Organizer, prev: { count: number } | null): Stat
   return { count, rate, saved: currentSavings(o), gained, next, final };
 }
 
+/** What an organizer can copy and text. No dollar amounts: it may be passed on (Mike, 17 Dec 2026). */
+export function friendText(o: Organizer, s: Status): string {
+  const more = s.final || s.rate >= RATE_CAP ? `Book with our rally code ${o.rally_code?.code ?? ""} for the group discount.` : "The more of us who book, the more we all save.";
+  return `I'm getting a group together for the Route 66 Pickleball Tour, ${depText(rallyDeparture(o))}. ${more} Want to come? ${rallyUrl(o).replace(/^https:\/\//, "")}`;
+}
+
 /** `subs`: everyone getting this rally's update, the reader included (Mike, 21 Dec 2026: "it should also say how many
  *  subscribers their rally page has, including the recipient"). */
 export async function weeklyEmail(o: Organizer, to: { ek: string; email: string; first: string; org: boolean }, s: Status, post: Post | null, stop: RoadStop, subs: number): Promise<Mail> {
@@ -147,13 +155,19 @@ export async function weeklyEmail(o: Organizer, to: { ek: string; email: string;
   const rally = tagged(o, "weekly"), info = "https://pickle.tours/webinars/info-session";
   const cell = (n: string, l: string) => `<td width="33%" valign="top" style="width:33%;padding:12px 8px 0 0"><div style="${HEAD}font-size:26px;line-height:28px;color:#fff">${n}</div><div style="${BODY}font-size:14px;line-height:19px;color:#FEEFD0">${l}</div></td>`;
   const final = s.final ? "The count is final" : `Final count ${balanceDateText(dep)}`;
+  // The organizer's job is recruiting, so sharing comes first in theirs (Mike, 21 Dec 2026).
+  const book = (bg: string, fg: string) => button("Book with the code", `${rally}#book-group`, bg, fg);
+  const buttons = to.org ? button("Share the rally", orgPageUrl(o), "#E7FB20", "#04421D") + book("#FEEFD0", "#0135A4")
+    : book("#E7FB20", "#04421D") + button("Share the rally", rally, "#FEEFD0", "#0135A4");
+  const msg = friendText(o, s), ask = to.org ? `<tr><td style="padding:18px 0 0"><div style="${LABEL}font-size:15px;color:#0135A4;margin:0 0 8px">Copy this and text it to a friend</div>
+<div style="background:#FFF6E3;border:2px dashed #F0B478;border-radius:12px;padding:16px 18px">${esc(msg)}</div></td></tr>` : "";
   const status = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0135A4;border-radius:14px"><tr><td style="padding:22px 22px 14px">
 <div style="${LABEL}font-size:15px;color:#E7FB20">${esc(whose)} rally right now</div>
 <div style="${HEAD}font-size:44px;line-height:46px;color:#E7FB20;margin:4px 0 2px">${usd(s.rate)} off per person</div>
 <div style="${BODY}font-size:16px;line-height:23px;color:#fff">${esc(news)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell(String(s.count), `guest${s.count === 1 ? "" : "s"} booked with the code`)}${cell(usd(s.saved), "saved by the group in all")}${cell(String(subs), subs === 1 ? "subscribed to this rally: you" : "subscribed to this rally, including you")}</tr></table>
 <p style="${BODY}font-size:16px;line-height:23px;color:#fff;margin:16px 0 14px">${esc(s.next)}</p>
-${button("Book with the code", `${rally}#book-group`, "#E7FB20", "#04421D")}${button("Share the rally", to.org ? orgPageUrl(o) : rally, "#FEEFD0", "#0135A4")}
+${buttons}
 <p style="${BODY}font-size:14px;line-height:20px;color:#FEEFD0;margin:4px 0 6px">Rally code <strong>${esc(code)}</strong> &middot; ${esc(depText(dep))} &middot; ${esc(final)}</p>
 </td></tr></table>`;
   const why = s.final ? "" : "Booking early never costs anyone. Everybody in the group gets the final discount before their balance is due.";
@@ -168,9 +182,9 @@ ${button("Book with the code", `${rally}#book-group`, "#E7FB20", "#04421D")}${bu
 <body style="margin:0;padding:0;background:#fff"><div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#fff">${esc(preview)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:20px 14px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:608px;${BODY}font-size:17px;line-height:26px;color:#2E2925;text-align:left">
-<tr><td style="background:#D40000;padding:5px;border-radius:12px"><a href="${esc(rally)}"><img src="https://pickle.tours/assets/email/header-route66-tour.jpg" width="598" alt="Postcards from the Mother Road: news from the Route 66 Pickleball Tour" style="display:block;width:100%;height:auto;border:0;border-radius:8px"></a></td></tr>
+<tr><td style="background:#D40000;padding:5px;border-radius:12px"><a href="${esc(rally)}"><img src="https://pickle.tours/assets/email/header-rally-report.jpg" width="598" alt="Rally Report: weekly news from your Route 66 rally" style="display:block;width:100%;height:auto;border:0;border-radius:8px"></a></td></tr>
 <tr><td style="padding:22px 0 0">${p(`Hi ${esc(to.first || "there")},`)}${p(to.org ? "Here's where your rally stands this week, and a postcard from the road to go with it." : `Here's where ${esc(o.first)}'s rally stands this week, and a postcard from the road to go with it.`)}</td></tr>
-<tr><td>${status}</td></tr>
+<tr><td>${status}</td></tr>${ask}
 <tr><td style="padding:18px 0 10px">${why ? p(why) : ""}</td></tr>
 ${blog}${road}${session}
 <tr><td style="padding:22px 0 0;border-top:1px solid #F0B478">${p("See you on the road,")}
@@ -192,7 +206,7 @@ ${s.next}
 ${why ? why + "\n" : ""}
 Rally code ${code}, ${depText(dep)}. ${final}.
 Book with the code: ${rally}
-${to.org ? `Your page, with everything to share: ${orgPageUrl(o)}\n` : ""}
+${to.org ? `Your page, with everything to share: ${orgPageUrl(o)}\n\nCopy this and text it to a friend:\n${msg}\n` : ""}
 ${post ? `This week on the blog: ${post.title}\n${post.desc}\n${post.link}\n\n` : ""}From the road: ${stop.name}, ${stop.where}
 ${stop.story}
 Fun fact: ${stop.fact}
