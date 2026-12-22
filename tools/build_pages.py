@@ -451,8 +451,8 @@ def itinerary_page():
     body = f"""<header class="sub-hero">
   <div class="wrap with-photo"><div>
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Itinerary</p>
-    <h1>The itinerary</h1>
-    <span class="state">11 days, 10 nights &middot; Chicago to Santa Monica, or back</span>
+    <h1>The Journey IS the Destination.</h1>
+    <span class="state">The itinerary &middot; 11 days, 10 nights &middot; Chicago to Santa Monica, or back</span>
     <p class="lede">One tour, run both ways: same resorts, same landmarks, ten morning pickleball sessions. Pick your direction to see how the days fall.</p>
   </div>
   {collage}
