@@ -7,9 +7,10 @@ import { trap } from "../lib/problem.mts";
 /**
  * Weekly rally updates (lib/rally-weekly.mts).
  *   POST /api/rally/updates                  the "Get weekly updates" box on a rally page: slug, name, email
- *   GET  /rally-updates?r=<slug>&u=&s=       the unsubscribe link: shows a button, so a mail scanner that opens links
+ *   GET  /api/rally/unsubscribe?r=&u=&s=     the unsubscribe link: shows a button, so a mail scanner that opens links
  *                                            can't unsubscribe anyone
- *   POST /rally-updates?r=<slug>&u=&s=       that button, and the one-click unsubscribe in Gmail and Apple Mail
+ *   POST /api/rally/unsubscribe?r=&u=&s=     that button, and the one-click unsubscribe in Gmail and Apple Mail
+ * Unsubscribe sits under /api/ because club-page.mts answers every one-word address on the live site.
  */
 const json = (b: Record<string, unknown>, status = 200) => Response.json(b, { status, headers: { "cache-control": "no-store" } });
 
@@ -17,7 +18,7 @@ export default async (req: Request, ctx: Context) => {
   useBase(req, ctx);
   const url = new URL(req.url);
 
-  if (url.pathname === "/rally-updates") {
+  if (url.pathname === "/api/rally/unsubscribe") {
     const o = await orgBySlug(ctx, (url.searchParams.get("r") ?? "").toLowerCase());
     const u = url.searchParams.get("u") ?? "", s = url.searchParams.get("s") ?? "";
     if (!o || !/^[a-f0-9]{64}$/.test(u) || s !== (await updatesSig(o, u))) {
@@ -49,4 +50,4 @@ export default async (req: Request, ctx: Context) => {
   return json({ ok: true });
 };
 
-export const config: Config = { path: ["/api/rally/updates", "/rally-updates"] };
+export const config: Config = { path: ["/api/rally/updates", "/api/rally/unsubscribe"] };

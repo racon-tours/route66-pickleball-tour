@@ -88,7 +88,7 @@ Mike: "we need to let people subscribe to the rally page for weekly updates - re
 rally discount added. organizer subscribed by default."
 - The status box shows how many people are subscribed to the rally's updates, the reader included (Mike, 21 Dec 2026).
 - `lib/rally-weekly.mts` holds the list, the email and the switch (`RALLY_WEEKLY`). Sent by `rally-weekly` Tuesdays 7 am Central.
-- "Not ready to book?" box on one-code rally pages posts to `/api/rally/updates`; unsubscribe links open `/rally-updates`.
+- "Not ready to book?" box on one-code rally pages posts to `/api/rally/updates`; unsubscribe links open `/api/rally/unsubscribe`.
 - "From the road" comes from `lib/road-stops.mts` (word for word from the MASTER itinerary boards); the blog block from
   pickle.tours/blog/feed.xml, posts from the last 7 days only.
 - The organizer's version leads with Share the rally and carries a message to copy and text to friends (Mike, 21 Dec 2026).

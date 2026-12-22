@@ -35,7 +35,7 @@ const many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 
 /** Signs an unsubscribe link: only someone holding the email can use it. */
 export const updatesSig = async (o: Organizer, ek: string) => (await sha256Hex(`weekly:${o.token}:${ek}`)).slice(0, 32);
-export const updatesUrl = async (o: Organizer, ek: string) => `${base()}/rally-updates?r=${o.slug}&u=${ek}&s=${await updatesSig(o, ek)}`;
+export const updatesUrl = async (o: Organizer, ek: string) => `${base()}/api/rally/unsubscribe?r=${o.slug}&u=${ek}&s=${await updatesSig(o, ek)}`;
 
 const isOrgKey = async (o: Organizer, ek: string) => ek === (await emailKey(o.email));
 
