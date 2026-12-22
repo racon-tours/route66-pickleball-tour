@@ -136,20 +136,22 @@ export function weeklyStatus(o: Organizer, prev: { count: number } | null): Stat
   return { count, rate, saved: currentSavings(o), gained, next, final };
 }
 
-export async function weeklyEmail(o: Organizer, to: { ek: string; email: string; first: string; org: boolean }, s: Status, post: Post | null, stop: RoadStop): Promise<Mail> {
+/** `subs`: everyone getting this rally's update, the reader included (Mike, 21 Dec 2026: "it should also say how many
+ *  subscribers their rally page has, including the recipient"). */
+export async function weeklyEmail(o: Organizer, to: { ek: string; email: string; first: string; org: boolean }, s: Status, post: Post | null, stop: RoadStop, subs: number): Promise<Mail> {
   const dep = rallyDeparture(o), code = o.rally_code?.code ?? "", off = await updatesUrl(o, to.ek);
   const whose = to.org ? "Your" : `${o.first}'s`;
   const news = s.gained ? `${many(s.gained, "more guest")} booked since last week.` : s.count ? `${many(s.count, "guest")} ${s.count === 1 ? "has" : "have"} booked so far.` : "The first booking is still up for grabs.";
   const subject = `${whose} rally: ${usd(s.rate)} off per person${s.final ? ", final" : s.rate >= RATE_CAP ? ", the maximum" : " and growing"}`;
   const preview = `${news}${post ? ` Plus this week's postcard: ${post.title}` : ` Plus a stop on the Mother Road: ${stop.name}`}`;
   const rally = tagged(o, "weekly"), info = "https://pickle.tours/webinars/info-session";
-  const cell = (n: string, l: string) => `<td width="50%" valign="top" style="width:50%;padding:12px 8px 0 0"><div style="${HEAD}font-size:26px;line-height:28px;color:#fff">${n}</div><div style="${BODY}font-size:14px;line-height:19px;color:#FEEFD0">${l}</div></td>`;
+  const cell = (n: string, l: string) => `<td width="33%" valign="top" style="width:33%;padding:12px 8px 0 0"><div style="${HEAD}font-size:26px;line-height:28px;color:#fff">${n}</div><div style="${BODY}font-size:14px;line-height:19px;color:#FEEFD0">${l}</div></td>`;
   const final = s.final ? "The count is final" : `Final count ${balanceDateText(dep)}`;
   const status = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0135A4;border-radius:14px"><tr><td style="padding:22px 22px 14px">
 <div style="${LABEL}font-size:15px;color:#E7FB20">${esc(whose)} rally right now</div>
 <div style="${HEAD}font-size:44px;line-height:46px;color:#E7FB20;margin:4px 0 2px">${usd(s.rate)} off per person</div>
 <div style="${BODY}font-size:16px;line-height:23px;color:#fff">${esc(news)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell(String(s.count), `guest${s.count === 1 ? "" : "s"} booked with the code`)}${cell(usd(s.saved), "saved by the group in all")}</tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${cell(String(s.count), `guest${s.count === 1 ? "" : "s"} booked with the code`)}${cell(usd(s.saved), "saved by the group in all")}${cell(String(subs), subs === 1 ? "subscribed to this rally: you" : "subscribed to this rally, including you")}</tr></table>
 <p style="${BODY}font-size:16px;line-height:23px;color:#fff;margin:16px 0 14px">${esc(s.next)}</p>
 ${button("Book with the code", `${rally}#book-group`, "#E7FB20", "#04421D")}${button("Share the rally", to.org ? orgPageUrl(o) : rally, "#FEEFD0", "#0135A4")}
 <p style="${BODY}font-size:14px;line-height:20px;color:#FEEFD0;margin:4px 0 6px">Rally code <strong>${esc(code)}</strong> &middot; ${esc(depText(dep))} &middot; ${esc(final)}</p>
@@ -185,6 +187,7 @@ ${blog}${road}${session}
 ${whose} rally right now: ${usd(s.rate)} off per person
 ${news}
 ${many(s.count, "guest")} booked with the code. ${usd(s.saved)} saved by the group in all.
+${subs === 1 ? "You're the first to subscribe to this rally's updates." : `${subs} people are subscribed to this rally's updates, including you.`}
 ${s.next}
 ${why ? why + "\n" : ""}
 Rally code ${code}, ${depText(dep)}. ${final}.
@@ -249,7 +252,7 @@ export async function sendWeekly(ctx: any, again = false): Promise<{ rallies: nu
       await st.setJSON(`weekly/sent/${o.token}`, { week: day, count: s.count, rate: s.rate });
       if (!list.length) continue;
       const stop = stopFor(o, day);
-      const mails = await Promise.all(list.map((to) => weeklyEmail(o, to, s, post, stop)));
+      const mails = await Promise.all(list.map((to) => weeklyEmail(o, to, s, post, stop, list.length)));
       const n = await sendBatch(ctx, mails);
       if (n < mails.length) await problem(`rally weekly ${o.slug}: ${n} of ${mails.length} emails sent`);
       out.rallies++; out.emails += n;
