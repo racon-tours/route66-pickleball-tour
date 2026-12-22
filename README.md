@@ -65,6 +65,11 @@ pickle.tours/webinars/widget.js (kind `info-session`). Bottom half: past session
 without that switch. The Zoom app needs the `cloud_recording:read` scope; a session re-hosted elsewhere (e.g. YouTube)
 can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.
 
+## Gift certificates (`/gift`)
+Printable card inserts and stocking stuffers (Mike, 22 Dec 2026). Static page `gift.html`, files in `assets/gift/`. The QR code on
+every certificate opens the home page with `utm_source=gift_certificate&utm_medium=qr&utm_campaign=r66_2027_gift&utm_content=<design>_<wording>_<size>`,
+so the home page must keep working at `/`. Printed codes can't be changed.
+
 ## Pricing and availability pop-up (LIVE since 21 Dec 2026, Mike's plan)
 
 Went live 21 Dec 2026 12:30 PM CT on Mike's "Put it all live". If tools/build_pages.py rewrites sitemap.xml, keep the /availability line.
