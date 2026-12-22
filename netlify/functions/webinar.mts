@@ -80,13 +80,17 @@ function cors(req: Request): Record<string, string> {
 type Questions = { questions: { field_name: string; required: boolean }[]; custom_questions: { title: string; type: string; required: boolean; answers: string[] }[] };
 const qCache: Record<string, { q: Questions; until: number }> = {};
 
-async function questions(kind: string): Promise<Questions> {
-  const c = qCache[kind];
+/** One meeting's questions, or (no meeting given) the main series' questions, which are what the form asks.
+ *  A short add-on series (Dec 22 and 29, 2026) can have fewer questions than the main one. */
+async function questions(kind: string, meeting?: number): Promise<Questions> {
+  const ids = await meetingsFor(kind);
+  const id = meeting ?? (ids.includes(SERIES[kind].fallback) ? SERIES[kind].fallback : ids[0]);
+  const c = qCache[id];
   if (c && c.until > Date.now()) return c.q;
-  const r = await zoom(`/meetings/${(await meetingsFor(kind))[0]}/registrants/questions`);
+  const r = await zoom(`/meetings/${id}/registrants/questions`);
   if (!r.ok) throw new Error(`Zoom questions ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
   const q = { questions: r.body.questions ?? [], custom_questions: r.body.custom_questions ?? [] };
-  qCache[kind] = { q, until: Date.now() + 10 * 60000 };
+  qCache[id] = { q, until: Date.now() + 10 * 60000 };
   return q;
 }
 
@@ -199,7 +203,12 @@ export default async (req: Request) => {
       else if (x.required) missing.push(x.title.toLowerCase());
     }
     if (missing.length) return json({ ok: false, message: "Please fill in: " + missing.join(", ") + "." }, 400);
-    if (custom.length) reg.custom_questions = custom;
+    // Send Zoom only the questions this meeting has; keep any other answer in the log so it isn't lost.
+    const own = await questions(kind, Number(meeting));
+    const known = custom.filter((c) => own.custom_questions.some((x) => x.title === c.title));
+    const extra = custom.filter((c) => !known.includes(c));
+    if (extra.length) console.log("webinar answers Zoom has no question for", JSON.stringify({ session: pick.id, email: reg.email, extra }));
+    if (known.length) reg.custom_questions = known;
 
     const r = await zoom(`/meetings/${meeting}/registrants${occ ? `?occurrence_ids=${occ}` : ""}`, { method: "POST", body: JSON.stringify(reg) });
     if (!r.ok) {
