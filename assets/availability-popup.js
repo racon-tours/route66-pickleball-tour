@@ -12,12 +12,10 @@
   var preview = /[?&]avail=preview\b/.test(location.search);
   if (!LIVE && !preview) return;
   if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed)(\/|\.html|$)/i.test(location.pathname)) return;
-  // /availability is where the ads land (Mike, 21 Dec 2026), so the pop-up runs there too, sooner than elsewhere.
-  // Not for someone confirming from our email: the page sets pdtAvailConfirm when the link carries ?c=<token>.
+  // Never on /availability: that page shows the prices itself (Mike, 23 Dec 2026; reverses 21 Dec).
   var onAvail = /^\/availability(\.html)?\/?$/i.test(location.pathname);
-  if (onAvail && window.pdtAvailConfirm) return;
+  if (onAvail) return;
   if (/[?&]utm_medium=email\b/i.test(location.search)) return;   // came from one of our emails
-  if (onAvail) DELAY_MS = 10000;
   var KEY = 'pdt-avail-popup';
   try {
     var st = JSON.parse(localStorage.getItem(KEY) || '{}');

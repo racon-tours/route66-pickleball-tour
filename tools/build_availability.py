@@ -71,8 +71,10 @@ head = head.replace("</head>", extra_css, 1)
 
 book = book.replace('<div class="wrap">', '<div class="wrap">\n    <p class="av-note" id="av-note" role="status"></p>', 1)
 
-# The pop-up script stays: ads land here (Mike, 21 Dec 2026). It skips readers arriving with ?c=<token>.
-assert tail.count('/assets/availability-popup.js') == 1
+# No sign-up pop-up on /availability (Mike, 23 Dec 2026; reverses 21 Dec). The page shows the prices itself.
+popup_tag = '<script src="/assets/availability-popup.js" defer></script>\n'
+assert tail.count(popup_tag) == 1
+tail = tail.replace(popup_tag, '', 1)
 confirm_js = """<script>
 /* Link from the pop-up email: /availability?c=<token>. Posting it confirms the reader into Postcards from the Kitchen. */
 (function(){
