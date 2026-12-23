@@ -7,7 +7,7 @@
    Turn it on by setting LIVE = true (and turning on the MailerLite automation for the pop-up email). */
 (function () {
   var LIVE = true;
-  var DELAY_MS = 25000;          // or once the reader is 55% down the page, or (desktop) heads for the tab bar
+  var DELAY_MS = 10000;          // never more than 10 seconds after load (Mike, 23 Dec 2026); sooner at 55% down the page, or (desktop) heading for the tab bar
   var SNOOZE_DAYS = 7;           // after a close
   var preview = /[?&]avail=preview\b/.test(location.search);
   if (!LIVE && !preview) return;

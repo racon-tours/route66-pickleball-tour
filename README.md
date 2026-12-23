@@ -80,7 +80,7 @@ Mike's plan (Trello, 00 - Big Rocks, 21 Dec 2026): pop-up headline "Get current 
 inbox right now.", no subtitle; double opt-in; the email holds no prices, only a "Tour Prices & Availability" button
 to /availability; confirming joins Postcards from the Kitchen; no On the Road sign-up.
 
-- `assets/availability-popup.js`: the pop-up. `LIVE = false` hides it; `?avail=preview` on any page shows it.
+- `assets/availability-popup.js`: the pop-up. Shows 10 seconds after load at most (Mike, 23 Dec 2026). `LIVE = false` hides it; `?avail=preview` on any page shows it.
 - The pop-up never runs on /availability (Mike, 23 Dec 2026): that page shows the prices itself. Readers confirming from the email still land there.
   Its thanks page sends Meta `CompleteRegistration`; other sign-ups send `Lead`.
 - `/api/waitlist` kind=availability: saves the subscriber with field `avail_link` = /availability?c=<signed id>,
