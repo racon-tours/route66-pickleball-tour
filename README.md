@@ -43,7 +43,7 @@ version on the page and in the form's hidden field together.
 
 ## Tour-director applications
 `netlify/functions/director-apply.mts` serves `POST /api/director-apply`, the target of the form at
-https://pickle.tours/workwithus (married/partnered couples applying to be tour directors). It saves each
+https://pickle.tours/workwithus (teams of two applying to be tour directors). It saves each
 application to Netlify Blobs (store `directors`, key `director/<email>`), and in production opens a card on
 Trello board "Hiring Pipeline" (list Applied) and emails mike@pickle.tours via Resend — same `TRELLO_KEY`,
 `TRELLO_TOKEN`, `RESEND_API_KEY` as the advisor sign-up (optional `TRELLO_DIRECTOR_LIST_ID`, `DIRECTOR_ALERT_TO`).

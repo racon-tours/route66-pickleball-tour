@@ -2,7 +2,7 @@ import type { Context, Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 
 /**
- * Tour-director couple application (Director Bench hiring pipeline, Nov 2026).
+ * Tour-director team application (a proven team of two, Mike 23 Dec 2026; was "couple") (Director Bench hiring pipeline, Nov 2026).
  *
  * The form at https://pickle.tours/workwithus posts here natively (no JS needed).
  * Each application is:
@@ -45,6 +45,7 @@ export default async (req: Request, ctx: Context) => {
     start: s("start", 40),
     months: all("months"),
     lead_experience: s("lead_experience", 1500),
+    connection: s("connection", 1500),
     why: s("why", 1500),
     agree: form.get("agree") ? "yes" : "no",
     submitted_at: new Date().toISOString(),
@@ -63,11 +64,14 @@ export default async (req: Request, ctx: Context) => {
     console.error("director-apply: blob save failed", err);
   }
 
-  const couple = `${rec.name_1} & ${rec.name_2}`;
+  const team = `${rec.name_1} & ${rec.name_2}`;
   const summary = [
-    `${couple} — ${[rec.city, rec.state].filter(Boolean).join(", ") || "(no city)"}`,
+    `${team} — ${[rec.city, rec.state].filter(Boolean).join(", ") || "(no city)"}`,
     `Email: ${rec.email}   Phone: ${rec.phone || "-"}`,
     `Home club: ${rec.home_club || "-"}   Referred by: ${rec.referred_by || "-"}`,
+    `How they know each other:`,
+    rec.connection || "-",
+    ``,
     `Play level: ${rec.name_1}: ${rec.level_1 || "-"} / ${rec.name_2}: ${rec.level_2 || "-"}`,
     `Could start: ${rec.start || "-"}   Months available: ${rec.months.join(", ") || "-"}`,
     ``,
@@ -88,7 +92,7 @@ export default async (req: Request, ctx: Context) => {
     const list = Netlify.env.get("TRELLO_DIRECTOR_LIST_ID") || APPLIED_LIST;
     const tag = rec.referred_by ? ` (ref: ${rec.referred_by})` : "";
     const q = new URLSearchParams({ key: tk, token: tt, idList: list, pos: "top",
-      name: `${couple} — ${rec.state || rec.city || "?"}${tag}`, desc: summary });
+      name: `${team} — ${rec.state || rec.city || "?"}${tag}`, desc: summary });
     try {
       const r = await fetch(`https://api.trello.com/1/cards?${q}`, { method: "POST" });
       if (r.ok) carded = true; else console.error(`director-apply: Trello ${r.status} ${(await r.text()).slice(0, 300)}`);
@@ -105,7 +109,7 @@ export default async (req: Request, ctx: Context) => {
           from: "Pickle Dot Tours <noreply@pickle.tours>",
           to: [Netlify.env.get("DIRECTOR_ALERT_TO") || "mike@pickle.tours"],
           reply_to: rec.email,
-          subject: `Tour director application: ${couple}${rec.referred_by ? ` (ref: ${rec.referred_by})` : ""}`,
+          subject: `Tour director application: ${team}${rec.referred_by ? ` (ref: ${rec.referred_by})` : ""}`,
           text: summary,
         }),
       });
