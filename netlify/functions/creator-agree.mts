@@ -98,7 +98,7 @@ export default async (req: Request) => {
   const mine = await send([Netlify.env.get("CREATOR_SIGN_TO") || "mike@pickle.tours"],
     `Signed: Creator Referral Agreement — ${r.name} (${r.code})`, `${r.name} agreed to the Creator Referral Agreement online.`);
   const theirs = await send([r.email], "Your signed Creator Referral Agreement — Pickle Dot Tours",
-    `Thank you, ${r.name.split(" ")[0]}. This is your copy of what you agreed to. The full terms stay at ${pageUrl}. Next step: please send Mike a completed IRS Form W-9 so we can pay your referral fees.`);
+    `Thank you, ${r.name.split(" ")[0]}. This is your copy of what you agreed to. The full terms stay at ${pageUrl}. Once someone books with your code, we'll send you a W-9 so we're ready to pay your first fee.`);
   if (!mine || !mine.ok || !theirs || !theirs.ok) await problem(`creator-agree: Resend ${mine?.status}/${theirs?.status} for ${id}`);
   ok("creator-agree", r.code);
   return json({ ok: true });
