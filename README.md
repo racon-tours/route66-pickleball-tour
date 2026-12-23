@@ -69,6 +69,8 @@ can be added to `YOUTUBE` in `netlify/functions/webinar.mts`.
 Printable card inserts and stocking stuffers (Mike, 22 Dec 2026). Static page `gift.html`, files in `assets/gift/`. The QR code on
 every certificate opens the home page with `utm_source=gift_certificate&utm_medium=qr&utm_campaign=r66_2027_gift&utm_content=<design>_<wording>_<size>`,
 so the home page must keep working at `/`. Printed codes can't be changed.
+Since 22 Dec 2026 (Mike) the page carries the shared menu, footer, launch banner and sticky bar, plus the On the Road and Zoom
+sections copied from `availability.html`; a change to those on the other pages must be made in `gift.html` too.
 
 ## Pricing and availability pop-up (LIVE since 21 Dec 2026, Mike's plan)
 
