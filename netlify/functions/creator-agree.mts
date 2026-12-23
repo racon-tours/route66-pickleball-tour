@@ -34,7 +34,11 @@ export default async (req: Request) => {
     code: s("code", 20).toUpperCase(), channels: s("channels", 300),
     email: s("email").toLowerCase(), address: s("address", 300), city: s("city", 100), state: s("state", 40),
     signature: s("signature", 120), agree: s("agree", 5),
+    tiktok: s("h_tiktok", 80), youtube: s("h_youtube", 80), facebook: s("h_facebook", 120), x: s("h_x", 80),
+    threads: s("h_threads", 80), pinterest: s("h_pinterest", 80), linkedin: s("h_linkedin", 120),
   };
+  const handles: [string, string][] = [["Instagram", r.handle], ["TikTok", r.tiktok], ["YouTube", r.youtube], ["Facebook", r.facebook],
+    ["X", r.x], ["Threads", r.threads], ["Pinterest", r.pinterest], ["LinkedIn", r.linkedin], ["Elsewhere", r.channels]];
   const missing = !r.name || !r.handle || !r.code || !r.address || !r.city || !r.state || !r.signature;
   if (missing || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r.email)) return json({ ok: false, error: "Please fill in every required box." }, 400);
   if (r.agree !== "yes") return json({ ok: false, error: "Please tick the box to agree." }, 400);
@@ -71,7 +75,8 @@ export default async (req: Request) => {
     `Creator Referral Agreement, version ${r.version}, agreed online at ${pageUrl}`,
     ``,
     `Creator: ${r.name}${r.business ? ` (${r.business})` : ""}`,
-    `Handle: ${r.handle}${r.channels ? ` · also ${r.channels}` : ""}`,
+    `Accounts covered:`,
+    ...handles.filter(([, v]) => v).map(([k, v]) => `  ${k}: ${v}`),
     `Code: ${r.code}`,
     `Email: ${r.email}`,
     `Address: ${r.address}, ${r.city}, ${r.state}`,
