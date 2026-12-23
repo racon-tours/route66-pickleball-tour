@@ -282,8 +282,8 @@ EASTBOUND = [
   ("Day 5", "Saturday", "albuquerque", "Green chile", "A high-country morning, the Wigwam Motel at Holbrook, then a restored 1926 railway hospital.", "Morning session", ["Wigwam Motel, Holbrook, Arizona"]),
   ("Day 6", "Sunday", "amarillo", "Cadillac Ranch", "The Blue Swallow at Tucumcari, then spray paint at golden hour.", "Morning session", ["The 1939 neon of the Blue Swallow Motel, Tucumcari, New Mexico", "Buc-ee's, Amarillo — a very Texas pit stop"]),
   ("Days 7–8", "Monday–Tuesday", "grand-lake", "Shangri-La Resort", "An Amarillo morning, the Blue Whale on the way in, two nights at the lake and the blind doubles tournament.", "Three sessions · blind doubles tournament", ["POPS 66 Soda Ranch, Arcadia, Oklahoma", "The Blue Whale of Catoosa, Oklahoma"]),
-  ("Day 9", "Wednesday", "st-louis", "Challenge Day", "One last morning on the resort courts, then the Ozarks and the big river.", "Morning session", ["Gary's Gay Parita, Ash Grove, Missouri"]),
-  ("Day 10", "Thursday", "chicago", "The BEGIN sign", "A last St. Louis morning, up the old road to the sidewalk where it all starts, then the Farewell Happy Hour.", "Morning session", ["Route 66 Hall of Fame & Museum, Pontiac, Illinois"]),
+  ("Day 9", "Wednesday", "st-louis", "The Mississippi", "A leisurely breakfast by the lake, then the Ozarks and the big river.", "The road all day", ["Gary's Gay Parita, Ash Grove, Missouri"]),
+  ("Day 10", "Thursday", "chicago", "The BEGIN sign", "Challenge Day in Springfield, Illinois: one more game against anyone you like. Then up the old road to the sidewalk where it all starts, and the Farewell Happy Hour.", "Challenge Day session", ["Route 66 Hall of Fame & Museum, Pontiac, Illinois"]),
   ("Day 11", "Friday", None, "Home", "Your last hotel night is included. Fly home from O'Hare or Midway whenever suits you.", "Departure day", []),
 ]
 
