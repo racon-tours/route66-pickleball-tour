@@ -52,6 +52,12 @@ export default async (req: Request) => {
     await problem(`ambassador-signup: blocked state ${r.state} — ${r.name} <${r.email}> wants to sign up; follow up by hand`);
     return json({ ok: false, error: "Sorry, we can't accept ambassador sign-ups from Hawaii." }, 400);
   }
+  // Florida clubs get only the plan with no referral fee (Mike, 18 Dec 2026), and ambassadors have no such plan,
+  // so Florida sign-ups are held until Mike decides how they work.
+  if (r.state === "FL") {
+    await problem(`ambassador-signup: Florida — ${r.name} <${r.email}> (${r.mainHandle}) wants to sign up; follow up by hand`);
+    return json({ ok: false, error: "Ambassador sign-ups aren't open in Florida yet. Questions? Email hello@pickle.tours." }, 400);
+  }
   if (!/^[A-Z0-9]{3,12}$/.test(r.code)) return json({ ok: false, error: "Your code needs 3 to 12 letters or numbers." }, 400);
   if (r.agree !== "yes") return json({ ok: false, error: "Please tick the box to agree to the Ambassador Referral Agreement." }, 400);
 
