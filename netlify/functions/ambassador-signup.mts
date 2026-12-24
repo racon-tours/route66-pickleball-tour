@@ -2,6 +2,7 @@ import type { Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import { STATES, BLOCKED_STATES, clientIp } from "../lib/clubs.mts";
 import { problem, trap, ok } from "../lib/problem.mts";
+import { leaderHookKey } from "../lib/rally-code.mts";
 
 /**
  * Ambassador sign-up on pickle.tours/ambassadors, served there at /api/ambassador-signup by a 200 rewrite.
@@ -12,7 +13,7 @@ import { problem, trap, ok } from "../lib/problem.mts";
  *   - saves the sign-up and the agreement (time, IP, browser, terms version) in the "ambassadors" blob store
  *   - opens a card on 01 - Inbound › Needs Reply with the Ambassador label (Mike, 23 Dec 2026)
  *   - emails Mike, and emails the ambassador a short note with the terms link
- * The code itself is still made by hand in the booking platform; the card says which one.
+ * The code is made in WeTravel by the club-kit Worker (/ambassador-code), which emails the ambassador when it's live.
  * The ambassador kit ("Who's Coming With Me?" assets) is not built yet; Mike wants to talk it through first.
  *
  * Env: TRELLO_KEY, TRELLO_TOKEN, RESEND_API_KEY (all already set for club sign-ups).
@@ -54,6 +55,23 @@ export default async (req: Request) => {
   if (!/^[A-Z0-9]{3,12}$/.test(r.code)) return json({ ok: false, error: "Your code needs 3 to 12 letters or numbers." }, 400);
   if (r.agree !== "yes") return json({ ok: false, error: "Please tick the box to agree to the Ambassador Referral Agreement." }, 400);
 
+  // Make the code in WeTravel through the club-kit Worker (Mike, 23 Dec 2026: "you need to make the code via API").
+  // The Worker answers at once: taken, or reserved and being made (it emails the ambassador when it's live).
+  let codeState: "making" | "failed" = "failed";
+  const hk = leaderHookKey();
+  if (hk) {
+    try {
+      const w = await fetch("https://kit.pickle.tours/ambassador-code", {
+        method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${hk}` },
+        body: JSON.stringify({ code: r.code, name: r.name, email: r.email, handle: r.mainHandle }), signal: AbortSignal.timeout(9000),
+      });
+      const b = (await w.json().catch(() => null)) as { ok?: boolean; taken?: boolean } | null;
+      if (b?.taken) return json({ ok: false, error: `The code ${r.code} is already taken. Please choose another.` }, 400);
+      if (b?.ok) codeState = "making";
+      else await problem(`ambassador-signup: Worker ${w.status} for ${r.code}`);
+    } catch (e) { await problem(`ambassador-signup: Worker for ${r.code}: ${(e as Error).message}`); }
+  }
+
   const at = new Date().toISOString();
   const ip = clientIp(req) ?? "";
   const ua = (req.headers.get("user-agent") ?? "").slice(0, 300);
@@ -82,7 +100,9 @@ export default async (req: Request) => {
     const desc = [
       `**Ambassador sign-up** from [pickle.tours/ambassadors](https://pickle.tours/ambassadors), ${atCT}.`, ``,
       ...details.map((d) => (d.startsWith("  ") ? `- ${d.trim()}` : d)), ``,
-      `**Next:** make the code ${r.code} in the booking platform ($500 off per person), then confirm it to them.`,
+      codeState === "making"
+        ? `**Code:** ${r.code} is being made in WeTravel automatically ($500 off per person on every departure); the ambassador gets an email when it's live.`
+        : `**Next:** the automatic code didn't start. Make ${r.code} in WeTravel ($500 off per person), then confirm it to them.`,
       `Terms: [Ambassador Referral Agreement](https://pickle.tours/ambassador-terms). Record: ${id}`,
     ].join("\n");
     const q = new URLSearchParams({ key: tk, token: tt, idList: INBOUND_NEEDS_REPLY, idLabels: AMBASSADOR_LABEL, pos: "top",
