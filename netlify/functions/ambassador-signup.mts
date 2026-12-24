@@ -21,7 +21,7 @@ import { approveUrl } from "../lib/ambassador.mts";
  *
  * Env: TRELLO_KEY, TRELLO_TOKEN, RESEND_API_KEY (all already set for club sign-ups).
  */
-const TERMS_VERSION = "2026-12-24";
+const TERMS_VERSION = "2026-12-24b";
 const INBOUND_NEEDS_REPLY = "6ab9b0a1ac0636ad79f5d3d0";
 const AMBASSADOR_LABEL = "6ab9b09d86c07b36195363d8";
 const PLATFORMS: [string, string][] = [
