@@ -115,6 +115,8 @@ free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/
 - The packet: the first send is a press; after that `coach-packets` runs daily and sends it to anyone who booked since. Once per person.
 - Every promo piece carries Mike's line (24 Dec 2026): "Join Coach (name) in Chicago/LA on (date) for an 11-day pickleball adventure. Book with code (code) for our
   group price" (`promoLine` in `lib/coach.mts`), never a dollar amount. The fee disclosure stays on each piece.
+  It sits under the headline, which stays: "Who's coming with me?" on the post and story, "Come play Route 66 with (first name)" on the flyer and page (Mike, same day).
+- The public page pitches the tour, not the program (Mike, 24 Dec 2026): no court steps, seat counts or free seats on it.
 - Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes.
 - **To go live, in this order:** club-kit branch `coach-program` to master, this branch to main, pdt-work branch `coach-program` to main, pickle-tours branch
   `coach-program` to main, then `COACHES_OPEN=on` in Netlify.

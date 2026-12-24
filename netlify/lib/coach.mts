@@ -27,12 +27,12 @@ export const COURTS_MAX = 4;    // coach courts per departure, all coaches toget
 export const TERMS_VERSION = "2026-12-23-draft";
 export const TERMS_URL = "https://pickle.tours/coach-terms";
 
-export interface Tier { at: number; short: string; coach: string; guest: string }
+export interface Tier { at: number; short: string; coach: string }
 export const TIERS: Tier[] = [
-  { at: 6, short: "Your own court", coach: "Your own court for half of each regular club session", guest: "has a court of their own to coach on for half of each regular club session" },
-  { at: 12, short: "Your seat is free", coach: "Your seat is free, and you get a second court", guest: "has two courts for half of each regular club session" },
-  { at: 18, short: "A third court", coach: "A third court", guest: "has three courts for half of each regular club session" },
-  { at: 24, short: "Featured coach", coach: "A fourth court, a second free seat, and you're the featured coach on the departure", guest: "is the featured coach on this departure" },
+  { at: 6, short: "Your own court", coach: "Your own court for half of each regular club session" },
+  { at: 12, short: "Your seat is free", coach: "Your seat is free, and you get a second court" },
+  { at: 18, short: "A third court", coach: "A third court" },
+  { at: 24, short: "Featured coach", coach: "A fourth court, a second free seat, and you're the featured coach on the departure" },
 ];
 
 export interface Coach {
@@ -145,7 +145,7 @@ export const texts = (c: Coach) => {
     post: `${promoLine(c)} #ad I earn a fee when you book with my code. ${u}`,
     text: `${promoLine(c)} I earn a fee when you book with it. Details: ${u}`,
     subject: `Join ${coachName(c)} in ${city} on ${day}`,
-    email: `Hi,\n\nJoin me in ${city} on ${day}, 2027 for an 11-day pickleball adventure: the Route 66 Pickleball Tour. We travel by motorcoach between Chicago and Santa Monica, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.\n\nBook with code ${c.code} for our group price. The bigger our group gets, the more court time I have with you along the way.\n\nEverything is on my page: ${u}\n\nI earn a fee when you book with my code. Pickle Dot Tours runs the tour and handles every booking.\n\n${c.first}`,
+    email: `Hi,\n\nJoin me in ${city} on ${day}, 2027 for an 11-day pickleball adventure: the Route 66 Pickleball Tour. We travel by motorcoach between Chicago and Santa Monica, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.\n\nBook with code ${c.code} for our group price.\n\nEverything is on my page: ${u}\n\nI earn a fee when you book with my code. Pickle Dot Tours runs the tour and handles every booking.\n\n${c.first}`,
   };
 };
 /** True on the live site; test copies make no code in WeTravel. */
