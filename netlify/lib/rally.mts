@@ -428,6 +428,8 @@ export function depText(code: string): string {
   const range = sm === em ? `${d.start}–${ed}` : `${d.start}–${d.end}`;
   return `${range}, 2027, ${d.dir.toLowerCase()} (${d.route})`;
 }
+/** "Chicago to Santa Monica" */
+export const depRoute = (code: string): string => DEP[code]?.route ?? "";
 /** "May 9", a departure's first day. */
 export const depStart = (code: string): string => DEP[code]?.start ?? code;
 export function depShort(code: string): string {

@@ -1,7 +1,8 @@
 /** Pages and emails for the Coaches program (lib/coach.mts), in the Route 66 site's own look. No tour prices anywhere.
  *  Never put "ten sessions" beside coaching (Mike, 21 Dec 2026), and it's always a "motorcoach", "tour" or "departure". */
-import { esc, depText, depShort, isWest, wetravelUrl, type Mail } from "./rally.mts";
+import { esc, depText, depShort, depRoute, isWest, wetravelUrl, type Mail } from "./rally.mts";
 import { page, wtButton, WT_EMBED_JS } from "./rally-pages.mts";
+import { OTR_SECTION } from "./site-shell.mts";
 import { layout } from "./rally-emails.mts";
 import {
   type Coach, TIERS, OFF_PP, FEE_PP, TERMS_URL, tierOf, nextTier, isFeatured, feeSeats, freeSeats, courtsOf, texts, partnerLine,
@@ -17,12 +18,20 @@ const face = (c: Coach, cls: string, k: string) => (c.photo
   ? `<img class="${cls}" src="${photoUrl(c, k)}" alt="${esc(c.name)}">`
   : `<img class="${cls} nophoto" src="/assets/route66-pickleball-tour-logo.png" alt="">`);
 
+/** The Tuesday Zoom session, same words as the home page (index.html #info-session). The widget lists the next dates. */
+const INFO_SECTION = `<section class="live" id="info-session"><div class="wrap">
+  <div><span class="script">Every Tuesday, live</span><h2>Ask us anything.</h2>
+    <p>Join us for a free 45-minute info session on Zoom. We walk the route day by day, cover what's included, pricing and how to reserve, and answer every question you bring. Bring a friend.</p></div>
+  <div class="widget-slot" data-pdt-webinar="info-session"><noscript><p><a class="btn" href="/info-session">Join a Tuesday info session</a></p></noscript></div>
+</div></section>`;
+
 const CSS2 = `<style>
 .cface{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:18px;margin:0 0 1.1rem}.cface.nophoto{object-fit:contain;padding:12%;background:#FEEFD0}
 .codecard{text-align:center}.codecard .ckick{font-weight:700;margin:0}.codecard .cbig{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:clamp(1.7rem,2.4vw,2.3rem);letter-spacing:.03em;color:#D40000;margin:.2rem 0;overflow-wrap:anywhere}.codecard .crate{font-size:1.15rem;margin:.2rem 0 .6rem}
 .csteps{list-style:none;margin:1.2rem 0 1.6rem;padding:0}.csteps li{display:grid;grid-template-columns:4.2rem 1fr;gap:1rem;align-items:center;padding:.7rem 0;border-top:1px solid rgba(46,41,37,.16)}.csteps li:last-child{border-bottom:1px solid rgba(46,41,37,.16)}
 .csteps b{font-family:'Passion One','Arial Black',sans-serif;font-size:2.3rem;line-height:1;color:var(--blue);text-align:center}.csteps .got b{color:var(--red)}.csteps span{display:block}.csteps .st{font-weight:700;color:var(--red)}
 .meter{height:14px;border-radius:7px;background:rgba(1,53,164,.15);overflow:hidden;margin:.6rem 0}.meter i{display:block;height:100%;background:var(--red)}
+.otr-band{padding-top:clamp(48px,6vw,96px)}
 .cpitch h2:not(:first-child){margin-top:2.2rem}.cpitch h3{margin:1.4rem 0 .35rem}.cpitch p{margin:0 0 .9rem}.codecard .gnote{margin-top:.9rem}
 .cshots{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin:1.2rem 0 1.6rem}.cshots figure{margin:0}.cshots img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}.cshots figcaption{font-weight:700;font-size:.95rem;margin-top:.3rem}@media(max-width:600px){.cshots{grid-template-columns:1fr 1fr}}
 .partner{font-size:.92rem;line-height:1.5;border-top:1px solid rgba(46,41,37,.2);padding-top:1rem;margin-top:1.6rem}
@@ -50,7 +59,9 @@ const shots = (dep: string) => (isWest(dep) ? SHOTS : [...SHOTS].reverse())
   .map(([f, name, alt]) => `<figure><img src="/assets/cities/${f}.webp" alt="${alt}" loading="lazy"><figcaption>${name}</figcaption></figure>`).join("");
 
 /** The public page guests book from. It pitches the tour (Mike, 24 Dec 2026: "the court time tiers don't mean anything to the guests, get
- *  that off the page and pitch the tour, not the coaches program"): no seat counts, court steps or free seats here. The words are the home page's. */
+ *  that off the page and pitch the tour, not the coaches program"): no seat counts, court steps or free seats here. The words are the home page's.
+ *  Same day: "our group code", never "Dana's code"; no "westbound"; nothing under the button; On the Road and the Tuesday Zoom at the
+ *  bottom instead of a weekly-update sign-up. */
 export function coachPage(c: Coach) {
   const n = esc(c.first), code = esc(c.code), when = esc(depShort(c.dep)), url = wetravelUrl(c.dep);
   const q = (s: string, a: string) => `<details><summary>${s}</summary><p>${a}</p></details>`;
@@ -58,9 +69,9 @@ export function coachPage(c: Coach) {
   <div class="hero-main">
     <span class="label">Route 66 Pickleball Tour</span>
     <h1>Come play Route 66 with ${n}.</h1>
-    <p class="lede">${esc(c.name)} is taking a group on the Route 66 Pickleball Tour, <strong>${when}</strong>. Save <strong>${usd(OFF_PP)} per person</strong> with ${esc(possessive(c.first))} code.</p>
+    <p class="lede">${esc(c.name)} is taking a group on the Route 66 Pickleball Tour, <strong>${when}</strong>. Save <strong>${usd(OFF_PP)} per person</strong> with our group code.</p>
     <div class="orgnote"><p class="who">From ${n}</p><q>${esc(c.bio)}</q></div>
-    <p><a class="cta" href="#book-group">Book with ${esc(possessive(c.first))} code</a></p>
+    <p><a class="cta" href="#book-group">Book with our group code</a></p>
   </div>
   <aside class="pitch">${face(c, "cface", isOn(c) ? "" : `?k=${c.token}`)}
     <h2>${esc(c.name)}</h2><p>${esc(c.cert)}<br>Teaches at ${esc(c.teaches)}</p></aside>
@@ -90,14 +101,15 @@ export function coachPage(c: Coach) {
     <p class="gnote">${CONTACT}</p>
   </div>
   <div class="gform-card"><div class="bookgrp codecard" id="book-group">
-    <p class="ckick">${esc(possessive(c.first))} code</p><p class="cbig">${code}</p>
-    <p class="crate"><strong>${usd(OFF_PP)} off per person</strong></p>
-    <p class="when">${esc(depText(c.dep))}</p>
+    <p class="ckick">Use our group code</p><p class="cbig">${code}</p>
+    <p class="crate"><strong>to save ${usd(OFF_PP)} per person</strong></p>
+    <p class="when">${when} (${esc(depRoute(c.dep))})</p>
     <p>${wtButton(url, `Book ${when}`)}</p>
-    <p class="gnote">Enter <strong>${code}</strong> in the discount code box at checkout.</p>
   </div></div>
-</div></section>`;
-  return page(`Come play Route 66 with ${c.name}`, `${c.name} is taking a group on the Route 66 Pickleball Tour, ${depShort(c.dep)}.`, body, { tail: WT_EMBED_JS, url: coachUrl(c) });
+</div></section>
+${OTR_SECTION}
+${INFO_SECTION}`;
+  return page(`Come play Route 66 with ${c.name}`, `${c.name} is taking a group on the Route 66 Pickleball Tour, ${depShort(c.dep)}.`, body, { tail: `${WT_EMBED_JS}\n<script src="https://pickle.tours/webinars/widget.js" defer></script>`, url: coachUrl(c) });
 }
 
 /** Draws the post and story: the "Who's coming with me?" headline stays (Mike, 24 Dec 2026: "i didn't want the headline replaced"), with his
@@ -121,7 +133,7 @@ function draw(cv,kind,logo,photo){
  x.fillStyle='#FFF4E0';for(var i=0;i<8;i++){[cx-tw/2,cx+tw/2].forEach(function(e){x.beginPath();x.arc(e,ty+th*(i+.5)/8,9,0,7);x.fill();});}
  line(x,'BOOK WITH CODE',cx,ty+th*.27,s?58:48,tw-90,B,'#fff');line(x,K.code,cx,ty+th*.63,s?112:90,tw-90,P,'#E7FB20');line(x,'FOR OUR GROUP PRICE',cx,ty+th*.88,s?58:48,tw-90,B,'#fff');
  var fy=ty+th+(s?90:54);line(x,K.url,cx,fy,s?46:38,w-140,B,'#04421D');
- line(x,'Paid partnership: I earn a fee when you book with my code.',cx,fy+(s?56:40),s?34:28,w-120,"400 SZpx 'Atkinson Hyperlegible Next'",'#2E2925');
+ line(x,'#ad',cx,fy+(s?62:44),s?46:38,w-120,"700 SZpx 'Barlow Condensed'",'#2E2925');
  line(x,'Pickle Dot Tours \\u00b7 CST 2175274-50 \\u00b7 Fla. Seller of Travel Reg. No. ST150318 \\u00b7 WA UBI 606297094',cx,h-(s?130:102),s?24:19,w-120,"400 SZpx 'Atkinson Hyperlegible Next'",'#2E2925');
 }
 Promise.all([document.fonts.load("700 60px 'Passion One'"),document.fonts.load("700 60px 'Barlow Condensed'"),document.fonts.load("400 30px 'Atkinson Hyperlegible Next'"),load('/assets/route66-pickleball-tour-logo.png'),load(K.photo)]).then(function(a){
@@ -151,7 +163,7 @@ export function kitPage(c: Coach) {
   <div><h3>Your page</h3><p><a href="${coachUrl(c)}${isOn(c) ? "" : k}">See your page</a>. It&rsquo;s where your players read about you and book.</p><h3>Your flyer</h3><p><a href="/coach/${c.slug}/flyer${k}">Print your flyer</a>, with a QR code to your page, for lessons and club notice boards.</p></div></div>
   <h2>Words to go with them.</h2>
   ${copy("w-post", "Social post", t.post)}${copy("w-text", "Text message", t.text)}${copy("w-mail", `Email, subject &ldquo;${esc(t.subject)}&rdquo;`, t.email)}
-  <p>Two rules: always say you earn a fee, and never post tour prices. The rest are in the <a href="${TERMS_URL}">Coach Program Terms</a>.</p>
+  <p>Two rules. Start every social post with #ad, and leave the #ad showing on the picture; in a text, an email or in person, say you earn a fee. And never post tour prices. The rest are in the <a href="${TERMS_URL}">Coach Program Terms</a>.</p>
 </div></section>`;
   return page(`${c.first}'s coach kit`, "Your coach kit", body, { analytics: false, tail: `<script>var K=${data};${KIT_JS}</script>` });
 }
@@ -159,7 +171,7 @@ export function kitPage(c: Coach) {
 const SHEET = `@page{size:letter;margin:.5in}*{box-sizing:border-box}body{margin:0;background:#ddd;font-family:'Atkinson Hyperlegible Next',Arial,sans-serif;color:#2E2925;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sheet{width:7.5in;min-height:9.9in;margin:24px auto;background:#FEEFD0;border:3px solid #0135A4;border-radius:28px;padding:.42in .5in;display:flex;flex-direction:column;gap:.17in}
 h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:58px;line-height:.98;margin:0;text-wrap:balance}h2{font-family:'Passion One','Arial Black',sans-serif;color:#0135A4;font-size:28px;line-height:1;margin:0}p{margin:0;font-size:17px;line-height:1.45}
-.top{display:grid;grid-template-columns:2.5in 1fr;gap:.32in;align-items:center}.pic{width:2.5in;height:2.5in;object-fit:cover;border-radius:50%;border:7px solid #0135A4;background:#fff}.pic.nophoto{object-fit:contain;padding:.35in}
+.top{display:grid;grid-template-columns:2.5in 1fr;gap:.32in;align-items:center}.pic{width:2.5in;height:2.5in;object-fit:cover;border-radius:50%;border:7px solid #0135A4;background:#fff}.pic.nophoto{object-fit:contain;border:0;border-radius:0;background:none}
 .logo{height:.9in}.tick{background:#C51D1A;color:#fff;border-radius:14px;text-align:center;padding:.1in}.tick span{display:block;font:700 24px 'Barlow Condensed',sans-serif}.tick b{display:block;font:700 50px/1 'Passion One',sans-serif;color:#E7FB20;overflow-wrap:anywhere}
 .row{display:grid;grid-template-columns:1.6in 1fr;gap:.3in;align-items:center}.qr{width:1.6in;height:1.6in;background:#fff;padding:.12in;border-radius:12px}.qr svg{width:100%;height:100%;display:block}.fine{font-size:12px;line-height:1.45;margin-top:auto}
 .bar{text-align:center;margin:16px}.bar button{font:700 18px 'Barlow Condensed',sans-serif;background:#D40000;color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}@media print{body{background:#fff}.bar{display:none}.sheet{margin:0 auto;min-height:0;height:9.9in}}`;
@@ -168,7 +180,7 @@ const sheet = (title: string, inner: string) => `<!DOCTYPE html><html lang="en">
 
 export function coachFlyer(c: Coach, qr: string) {
   return sheet(`${c.first}'s Route 66 flyer`, `<div class="top">${face(c, "pic", `?k=${c.token}`)}<div><h1>Come play Route&nbsp;66 with ${esc(c.first)}.</h1><h2 style="margin-top:.12in">Join ${esc(coachName(c))} in ${meets(c).city} on ${esc(meets(c).day)}, 2027 for an 11&#8209;day pickleball adventure.</h2></div></div>
-<p>The Route 66 Pickleball Tour, <strong>${esc(depText(c.dep))}</strong>, by motorcoach, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.</p>
+<p>The Route 66 Pickleball Tour, <strong>${esc(depShort(c.dep))}</strong> (${esc(depRoute(c.dep))}), by motorcoach, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.</p>
 <p>Mornings on courts booked for our group alone. Afternoons on the old road, with stops like Cadillac Ranch and the Blue Whale. Evenings yours to enjoy.</p>
 <div class="tick"><span>Book with code</span><b>${esc(c.code)}</b><span>for our group price</span></div>
 <div class="row"><div class="qr" role="img" aria-label="QR code to ${esc(possessive(c.first))} page">${qr}</div><div><h2>See the tour and book</h2><p style="margin-top:.08in">Scan the code, or go to<br><strong>${esc(coachUrl(c).replace("https://", ""))}</strong></p></div></div>
@@ -200,7 +212,7 @@ export function agreementPage(c: Coach, error = "") {
     `You earn ${usd(FEE_PP)} for each person who travels on your code, not counting you or a free seat, paid within 30 days after the departure ends.`,
     "You carry your own coaching liability insurance and send us proof before you teach.",
     "You teach only on the courts and in the sessions we confirm, and only where the host club agrees.",
-    "You are an independent coach. You always say you earn a fee, and you never take payment for the tour.",
+    "You are an independent coach. You start every social post with #ad, say you earn a fee anywhere else you share your code, and never take payment for the tour.",
     `This line stays on your page and every printed piece: &ldquo;${esc(partnerLine(c))}&rdquo;`,
   ].map(li).join("")}</ul>
   ${c.contract ? `<div class="todo"><h2>Signed.</h2><p>Signed by ${esc(c.contract.name)} on ${esc(new Date(c.contract.at).toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "long", timeStyle: "short" }))} Central.</p></div>` : `

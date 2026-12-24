@@ -12,6 +12,43 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
 
+# Build notes and page code are not for visitors (Mike, 24 Dec 2026: "2. yes"). force: the files exist, so the rule has to win over them.
+[[redirects]]
+  from = "/tools/*"
+  to = "/not-served"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/netlify/*"
+  to = "/not-served"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/not-served"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/not-served"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/not-served"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/not-served"
+  status = 404
+  force = true
+
 # SEO (2 Dec 2026): repo tooling under /tools/ is served but must never be indexed (tools/kimp/source-copy-index.html duplicated the home page).
 [[headers]]
   for = "/tools/*"

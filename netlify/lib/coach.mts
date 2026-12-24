@@ -24,7 +24,7 @@ import { base, isProduction, isLive, sha256Hex, depShort, depStart, isWest } fro
 export const OFF_PP = 500;      // dollars per person the group saves
 export const FEE_PP = 500;      // dollars per person the coach earns
 export const COURTS_MAX = 4;    // coach courts per departure, all coaches together
-export const TERMS_VERSION = "2026-12-23-draft";
+export const TERMS_VERSION = "2026-12-24-draft";
 export const TERMS_URL = "https://pickle.tours/coach-terms";
 
 export interface Tier { at: number; short: string; coach: string }
@@ -142,7 +142,7 @@ export const promoLine = (c: Coach) =>
 export const texts = (c: Coach) => {
   const u = coachUrl(c), { city, day } = meets(c);
   return {
-    post: `${promoLine(c)} #ad I earn a fee when you book with my code. ${u}`,
+    post: `#ad ${promoLine(c)} ${u}`,
     text: `${promoLine(c)} I earn a fee when you book with it. Details: ${u}`,
     subject: `Join ${coachName(c)} in ${city} on ${day}`,
     email: `Hi,\n\nJoin me in ${city} on ${day}, 2027 for an 11-day pickleball adventure: the Route 66 Pickleball Tour. We travel by motorcoach between Chicago and Santa Monica, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.\n\nBook with code ${c.code} for our group price.\n\nEverything is on my page: ${u}\n\nI earn a fee when you book with my code. Pickle Dot Tours runs the tour and handles every booking.\n\n${c.first}`,

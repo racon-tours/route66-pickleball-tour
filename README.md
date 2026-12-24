@@ -16,6 +16,10 @@ Live at https://route66pickleballtour.com
 | `MAILERLITE_API_KEY` | MailerLite API token (secret) |
 | `MAILERLITE_GROUP_ID` | `202160777372632936` — Route 66 Waitlist group |
 
+## Not served
+The whole repo is published, so `netlify.toml` answers 404 for `/tools`, `/netlify`, `/node_modules`, this README and the package files
+(Mike, 24 Dec 2026: yes). Add a rule there for any new non-page folder.
+
 ## Deploy
 **Continuous deployment.** Netlify builds every push to `main` on
 `github.com/racon-tours/route66-pickleball-tour`; branches get deploy previews.
@@ -114,9 +118,13 @@ free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/
   Delete sign-up (before approval only).
 - The packet: the first send is a press; after that `coach-packets` runs daily and sends it to anyone who booked since. Once per person.
 - Every promo piece carries Mike's line (24 Dec 2026): "Join Coach (name) in Chicago/LA on (date) for an 11-day pickleball adventure. Book with code (code) for our
-  group price" (`promoLine` in `lib/coach.mts`), never a dollar amount. The fee disclosure stays on each piece.
+  group price" (`promoLine` in `lib/coach.mts`), never a dollar amount. The disclosure stays on each piece.
   It sits under the headline, which stays: "Who's coming with me?" on the post and story, "Come play Route 66 with (first name)" on the flyer and page (Mike, same day).
 - The public page pitches the tour, not the program (Mike, 24 Dec 2026): no court steps, seat counts or free seats on it.
+  It says "our group code", has nothing under the Book button and no "westbound", and ends with On the Road and the Tuesday Zoom session
+  (Mike, same day, instead of a weekly-update sign-up box).
+- Disclosure on social: #ad, first in the caption and printed on the post and story, like ambassadors (Mike, 24 Dec 2026). Texts, email and the
+  partnership line still say the coach earns a fee.
 - Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes.
 - **To go live, in this order:** club-kit branch `coach-program` to master, this branch to main, pdt-work branch `coach-program` to main, pickle-tours branch
   `coach-program` to main, then `COACHES_OPEN=on` in Netlify.
