@@ -5,7 +5,7 @@ import { page, wtButton, WT_EMBED_JS } from "./rally-pages.mts";
 import { layout } from "./rally-emails.mts";
 import {
   type Coach, TIERS, OFF_PP, FEE_PP, TERMS_URL, tierOf, nextTier, isFeatured, feeSeats, freeSeats, courtsOf, texts, partnerLine,
-  possessive, coachUrl, coachKitUrl, coachSignUrl, packetUrl, isOn,
+  possessive, coachUrl, coachKitUrl, coachSignUrl, packetUrl, isOn, coachName, meets, promoLine,
 } from "./coach.mts";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -85,7 +85,7 @@ export function coachPage(c: Coach) {
   return page(`Come play Route 66 with ${c.name}`, `${c.name} is taking a group on the Route 66 Pickleball Tour, ${depShort(c.dep)}.`, body, { tail: WT_EMBED_JS, url: coachUrl(c) });
 }
 
-/** Draws the "Who's coming with me?" pieces on the page from the rally art, with this coach's face, date and code. */
+/** Draws the "Join Coach ..." pieces on the page, with this coach's face, date and code. The words are Mike's (24 Dec 2026). */
 const KIT_JS = `
 var W={post:[1080,1350],story:[1080,1920]};
 function load(s){return new Promise(function(r){if(!s)return r(null);var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=s;});}
@@ -95,15 +95,15 @@ function draw(cv,kind,logo,photo){
  var P="700 SZpx 'Passion One'",B="700 SZpx 'Barlow Condensed'";
  x.fillStyle='#FFF4E0';x.fillRect(0,0,w,h);
  [['#C51D1A',0],['#F2B51D',16],['#04421D',32]].forEach(function(b){x.fillStyle=b[0];x.fillRect(0,24+b[1],w,16);x.fillRect(0,h-88+b[1],w,16);});
- var y=s?300:184;line(x,"WHO'S COMING",cx,y,s?190:160,w-110,P,'#04421D');line(x,'WITH ME?',cx,y+(s?160:134),s?190:160,w-110,P,'#C51D1A');
- var r=s?265:178,cy=y+(s?500:340);
+ var y=s?290:176;line(x,'JOIN COACH',cx,y,s?150:124,w-110,P,'#04421D');line(x,K.name,cx,y+(s?165:134),s?190:156,w-110,P,'#C51D1A');
+ var r=s?250:166,cy=y+(s?490:334);
  if(photo){var m=Math.min(photo.width,photo.height);x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(photo,(photo.width-m)/2,(photo.height-m)/2,m,m,cx-r,cy-r,2*r,2*r);x.restore();x.lineWidth=12;x.strokeStyle='#0135A4';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
   if(logo){var lh=r*.95,lw=lh*logo.width/logo.height;x.drawImage(logo,cx+r*.42,cy+r*.18,lw,lh);}}
  else if(logo){var h2=2*r,w2=h2*logo.width/logo.height;x.drawImage(logo,cx-w2/2,cy-r,w2,h2);}
- y=cy+r+(s?130:88);line(x,K.name,cx,y,s?96:80,w-140,B,'#2E2925');line(x,K.when,cx,y+(s?76:62),s?60:50,w-140,B,'#0135A4');
- var tw=s?820:760,th=s?230:176,ty=y+(s?130:88);x.fillStyle='#C51D1A';x.beginPath();x.roundRect(cx-tw/2,ty,tw,th,18);x.fill();
- x.fillStyle='#FFF4E0';for(var i=0;i<6;i++){[cx-tw/2,cx+tw/2].forEach(function(e){x.beginPath();x.arc(e,ty+th*(i+.5)/6,9,0,7);x.fill();});}
- line(x,K.off,cx,ty+th*.42,s?62:54,tw-90,B,'#fff');line(x,K.code,cx,ty+th*.84,s?96:82,tw-90,P,'#E7FB20');
+ y=cy+r+(s?125:92);line(x,K.when,cx,y,s?100:84,w-140,B,'#0135A4');line(x,'for an 11-day pickleball adventure',cx,y+(s?78:62),s?64:54,w-140,B,'#2E2925');
+ var tw=s?820:760,th=s?300:232,ty=y+(s?125:92);x.fillStyle='#C51D1A';x.beginPath();x.roundRect(cx-tw/2,ty,tw,th,18);x.fill();
+ x.fillStyle='#FFF4E0';for(var i=0;i<8;i++){[cx-tw/2,cx+tw/2].forEach(function(e){x.beginPath();x.arc(e,ty+th*(i+.5)/8,9,0,7);x.fill();});}
+ line(x,'BOOK WITH CODE',cx,ty+th*.27,s?58:48,tw-90,B,'#fff');line(x,K.code,cx,ty+th*.63,s?112:90,tw-90,P,'#E7FB20');line(x,'FOR OUR GROUP PRICE',cx,ty+th*.88,s?58:48,tw-90,B,'#fff');
  var fy=ty+th+(s?90:54);line(x,K.url,cx,fy,s?46:38,w-140,B,'#04421D');
  line(x,'Paid partnership: I earn a fee when you book with my code.',cx,fy+(s?56:40),s?34:28,w-120,"400 SZpx 'Atkinson Hyperlegible Next'",'#2E2925');
  line(x,'Pickle Dot Tours \\u00b7 CST 2175274-50 \\u00b7 Fla. Seller of Travel Reg. No. ST150318 \\u00b7 WA UBI 606297094',cx,h-(s?130:102),s?24:19,w-120,"400 SZpx 'Atkinson Hyperlegible Next'",'#2E2925');
@@ -117,7 +117,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('button');i
 /** The coach's own page: seats, earnings, contract, and the "join me" kit. */
 export function kitPage(c: Coach) {
   const t = texts(c), next = nextTier(c.seats), k = `?k=${c.token}`, free = freeSeats(c.seats), fees = feeSeats(c) * FEE_PP;
-  const data = JSON.stringify({ name: c.name, code: c.code, when: depShort(c.dep), off: `$${OFF_PP} OFF PER PERSON WITH MY CODE`, url: coachUrl(c).replace("https://", ""), photo: c.photo ? photoUrl(c, k) : "" }).replace(/</g, "\\u003c");
+  const data = JSON.stringify({ name: coachName(c).slice(6).toUpperCase(), code: c.code, when: `in ${meets(c).city} on ${meets(c).day}, 2027`, url: coachUrl(c).replace("https://", ""), photo: c.photo ? photoUrl(c, k) : "" }).replace(/</g, "\\u003c");
   const copy = (id: string, title: string, text: string) => `<div class="copyblk"><h3>${title}</h3><div class="postbox" id="${id}">${esc(text)}</div><button type="button" class="shb shb-copy" data-copy="${id}" style="margin-top:.6rem">Copy</button></div>`;
   const body = `${CSS2}<header class="sub-hero"><div class="wrap"><span class="label">Your coach page</span><h1>${esc(c.first)}, here&rsquo;s your kit.</h1>
   <p class="lede">${esc(depText(c.dep))}. Keep this page&rsquo;s link to yourself.</p></div></header>
@@ -130,8 +130,8 @@ export function kitPage(c: Coach) {
   <p>${next ? `${next.at - c.seats} more ${next.at - c.seats === 1 ? "seat" : "seats"} to go: ${esc(next.short.charAt(0).toLowerCase() + next.short.slice(1))}.` : `You&rsquo;re the featured coach. Every passenger on your departure gets <a href="/coach/${c.slug}/packet${k}">your packet</a>.`} You earn ${usd(FEE_PP)} for every person who travels on your code, and they each save ${usd(OFF_PP)}.</p>
   ${steps(c, true)}
   <h2>Who&rsquo;s coming with you?</h2>
-  <div class="kitgrid"><div><canvas data-k="post" role="img" aria-label="Post image: Who's coming with me? ${esc(c.name)}, code ${esc(c.code)}"></canvas><button type="button" class="shb shb-mail" data-save="post">Save the post</button></div>
-  <div><canvas data-k="story" role="img" aria-label="Story image: Who's coming with me? ${esc(c.name)}, code ${esc(c.code)}"></canvas><button type="button" class="shb shb-mail" data-save="story">Save the story</button></div>
+  <div class="kitgrid"><div><canvas data-k="post" role="img" aria-label="Post image: ${esc(promoLine(c))}"></canvas><button type="button" class="shb shb-mail" data-save="post">Save the post</button></div>
+  <div><canvas data-k="story" role="img" aria-label="Story image: ${esc(promoLine(c))}"></canvas><button type="button" class="shb shb-mail" data-save="story">Save the story</button></div>
   <div><h3>Your page</h3><p><a href="${coachUrl(c)}${isOn(c) ? "" : k}">See your page</a>. It&rsquo;s where your players read about you and book.</p><h3>Your flyer</h3><p><a href="/coach/${c.slug}/flyer${k}">Print your flyer</a>, with a QR code to your page, for lessons and club notice boards.</p></div></div>
   <h2>Words to go with them.</h2>
   ${copy("w-post", "Social post", t.post)}${copy("w-text", "Text message", t.text)}${copy("w-mail", `Email, subject &ldquo;${esc(t.subject)}&rdquo;`, t.email)}
@@ -144,17 +144,17 @@ const SHEET = `@page{size:letter;margin:.5in}*{box-sizing:border-box}body{margin
 .sheet{width:7.5in;min-height:9.9in;margin:24px auto;background:#FEEFD0;border:3px solid #0135A4;border-radius:28px;padding:.42in .5in;display:flex;flex-direction:column;gap:.17in}
 h1{font-family:'Passion One','Arial Black',sans-serif;color:#D40000;font-size:58px;line-height:.98;margin:0;text-wrap:balance}h2{font-family:'Passion One','Arial Black',sans-serif;color:#0135A4;font-size:28px;line-height:1;margin:0}p{margin:0;font-size:17px;line-height:1.45}
 .top{display:grid;grid-template-columns:2.5in 1fr;gap:.32in;align-items:center}.pic{width:2.5in;height:2.5in;object-fit:cover;border-radius:50%;border:7px solid #0135A4;background:#fff}.pic.nophoto{object-fit:contain;padding:.35in}
-.logo{height:1.05in}.tick{background:#C51D1A;color:#fff;border-radius:14px;text-align:center;padding:.15in}.tick span{display:block;font:700 24px 'Barlow Condensed',sans-serif}.tick b{display:block;font:700 50px/1 'Passion One',sans-serif;color:#E7FB20;overflow-wrap:anywhere}
-.row{display:grid;grid-template-columns:1.9in 1fr;gap:.3in;align-items:center}.qr{width:1.9in;height:1.9in;background:#fff;padding:.12in;border-radius:12px}.qr svg{width:100%;height:100%;display:block}.fine{font-size:12px;line-height:1.45;margin-top:auto}
+.logo{height:.9in}.tick{background:#C51D1A;color:#fff;border-radius:14px;text-align:center;padding:.1in}.tick span{display:block;font:700 24px 'Barlow Condensed',sans-serif}.tick b{display:block;font:700 50px/1 'Passion One',sans-serif;color:#E7FB20;overflow-wrap:anywhere}
+.row{display:grid;grid-template-columns:1.6in 1fr;gap:.3in;align-items:center}.qr{width:1.6in;height:1.6in;background:#fff;padding:.12in;border-radius:12px}.qr svg{width:100%;height:100%;display:block}.fine{font-size:12px;line-height:1.45;margin-top:auto}
 .bar{text-align:center;margin:16px}.bar button{font:700 18px 'Barlow Condensed',sans-serif;background:#D40000;color:#fff;border:0;border-radius:999px;padding:12px 28px;cursor:pointer}@media print{body{background:#fff}.bar{display:none}.sheet{margin:0 auto;min-height:0;height:9.9in}}`;
 const FINE = "Pickle Dot Tours, St. Louis, MO. 1-888-774-DINK. CA Registered Seller of Travel CST 2175274-50. WA Seller of Travel UBI 606297094. Fla. Seller of Travel Reg. No. ST150318.";
 const sheet = (title: string, inner: string) => `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><meta name="robots" content="noindex,nofollow">${FONTS}<style>${SHEET}</style></head><body><div class="bar"><button type="button" onclick="window.print()">Print or save as PDF</button></div><main class="sheet">${inner}</main></body></html>`;
 
 export function coachFlyer(c: Coach, qr: string) {
-  return sheet(`${c.first}'s Route 66 flyer`, `<div class="top">${face(c, "pic", `?k=${c.token}`)}<h1>Come play Route&nbsp;66 with ${esc(c.first)}.</h1></div>
-<p>${esc(c.name)} is taking a group on the Route 66 Pickleball Tour, <strong>${esc(depText(c.dep))}</strong>. Eleven days by motorcoach, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.</p>
+  return sheet(`${c.first}'s Route 66 flyer`, `<div class="top">${face(c, "pic", `?k=${c.token}`)}<div><h1 style="font-size:${Math.max(...c.name.split(/\s+/).map((w) => w.length)) > 13 ? 36 : 50}px">Join ${esc(coachName(c))}</h1><h2 style="margin-top:.1in">in ${meets(c).city} on ${esc(meets(c).day)}, 2027 for an 11&#8209;day pickleball adventure.</h2></div></div>
+<p>The Route 66 Pickleball Tour, <strong>${esc(depText(c.dep))}</strong>, by motorcoach, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.</p>
 <p>The bigger the group, the more court time with ${esc(c.first)} along the way.</p>
-<div class="tick"><span>Save ${usd(OFF_PP)} per person with code</span><b>${esc(c.code)}</b></div>
+<div class="tick"><span>Book with code</span><b>${esc(c.code)}</b><span>for our group price</span></div>
 <div class="row"><div class="qr" role="img" aria-label="QR code to ${esc(possessive(c.first))} page">${qr}</div><div><h2>See the tour and book</h2><p style="margin-top:.08in">Scan the code, or go to<br><strong>${esc(coachUrl(c).replace("https://", ""))}</strong></p></div></div>
 <img class="logo" style="align-self:center" src="/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour">
 <p class="fine">${esc(partnerLine(c))}<br>${FINE}</p>`);

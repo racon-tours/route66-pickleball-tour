@@ -19,7 +19,7 @@
  *   photo/<token>   the coach's photo (JPEG made in their browser)
  */
 import { getStore } from "@netlify/blobs";
-import { base, isProduction, isLive, sha256Hex, depShort } from "./rally.mts";
+import { base, isProduction, isLive, sha256Hex, depShort, depStart, isWest } from "./rally.mts";
 
 export const OFF_PP = 500;      // dollars per person the group saves
 export const FEE_PP = 500;      // dollars per person the coach earns
@@ -131,13 +131,21 @@ export const possessive = (n: string) => (/s$/i.test(n) ? `${n}'` : `${n}'s`);
 export const partnerLine = (c: Coach) =>
   `Produced in partnership with ${c.name}. The Route 66 Pickleball Tour is sold and operated by Pickle Dot Tours. ${c.name} is an independent coach who earns a fee, and may receive free travel, when you book.`;
 
+/** "Coach Dana Whitfield", without doubling the word for someone who signs up as "Coach Dana". */
+export const coachName = (c: Coach) => `Coach ${c.name.replace(/^coach\s+/i, "")}`;
+/** Where and when the group meets, for the promo line: "Chicago" or "LA", and the departure's first day. */
+export const meets = (c: Coach) => ({ city: isWest(c.dep) ? "Chicago" : "LA", day: depStart(c.dep) });
+/** The line on every promo piece, in Mike's words (24 Dec 2026). "Our group price", never a dollar amount. */
+export const promoLine = (c: Coach) =>
+  `Join ${coachName(c)} in ${meets(c).city} on ${meets(c).day}, 2027 for an 11-day pickleball adventure. Book with code ${c.code} for our group price.`;
+
 export const texts = (c: Coach) => {
-  const when = depShort(c.dep), u = coachUrl(c);
+  const u = coachUrl(c), { city, day } = meets(c);
   return {
-    post: `Who's coming with me? I'm taking a group on the Route 66 Pickleball Tour, ${when}: 11 days by motorcoach between Chicago and Santa Monica, with pickleball all along the way. Save $${OFF_PP} per person with my code ${c.code}. #ad I earn a fee when you book with my code. ${u}`,
-    text: `I'm taking a group on the Route 66 Pickleball Tour, ${when}, and I'd love for you to come. My code ${c.code} saves you $${OFF_PP} per person. I earn a fee when you book with it. Details: ${u}`,
-    subject: "Come play Route 66 with me",
-    email: `Hi,\n\nI'm taking a group of my players on the Route 66 Pickleball Tour, ${when}. It's 11 days by motorcoach between Chicago and Santa Monica, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.\n\nYou'll save $${OFF_PP} per person with my code, ${c.code}. The bigger our group gets, the more court time I have with you along the way.\n\nEverything is on my page: ${u}\n\nI earn a fee when you book with my code. Pickle Dot Tours runs the tour and handles every booking.\n\n${c.first}`,
+    post: `${promoLine(c)} #ad I earn a fee when you book with my code. ${u}`,
+    text: `${promoLine(c)} I earn a fee when you book with it. Details: ${u}`,
+    subject: `Join ${coachName(c)} in ${city} on ${day}`,
+    email: `Hi,\n\nJoin me in ${city} on ${day}, 2027 for an 11-day pickleball adventure: the Route 66 Pickleball Tour. We travel by motorcoach between Chicago and Santa Monica, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.\n\nBook with code ${c.code} for our group price. The bigger our group gets, the more court time I have with you along the way.\n\nEverything is on my page: ${u}\n\nI earn a fee when you book with my code. Pickle Dot Tours runs the tour and handles every booking.\n\n${c.first}`,
   };
 };
 /** True on the live site; test copies make no code in WeTravel. */
