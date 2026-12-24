@@ -1,5 +1,5 @@
 import type { Context, Config } from "@netlify/functions";
-import { ClubRecord, getClub, putClub, listClubs, store, sha256Hex, normSlug, normCodePrefix, CODE_SUFFIX } from "../lib/clubs.mts";
+import { ClubRecord, getClub, putClub, listClubs, declineClub, sha256Hex, normSlug, normCodePrefix, CODE_SUFFIX } from "../lib/clubs.mts";
 
 /**
  * /api/club-admin — used only by the Mac pipeline (~/dev/pickle-ops/clubs/clubs.py).
@@ -58,9 +58,9 @@ export default async (req: Request, ctx: Context) => {
     }
     if (body.status === "declined" || body.status === "prospect") {
       // Declining a live club takes its page down and frees its address + code.
-      if (rec.registration && body.status === "declined") {
-        await store(ctx).delete(`slug/${rec.registration.slug}`);
-        await store(ctx).delete(`code/${rec.registration.code}`);
+      if (body.status === "declined") {
+        await putClub(ctx, rec);
+        return Response.json(await declineClub(ctx, rec.token));
       }
       rec.status = body.status;
     }

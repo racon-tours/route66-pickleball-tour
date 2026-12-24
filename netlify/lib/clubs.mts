@@ -140,6 +140,22 @@ export async function listClubs(ctx: any): Promise<ClubRecord[]> {
   return out;
 }
 
+/** Take a club out: its link stops working and its address and code are free again. Codes in WeTravel are separate and are not touched. */
+export async function declineClub(ctx: any, token: string): Promise<ClubRecord | null> {
+  const rec = await getClub(ctx, token); // read again here, so a sign-up step that just saved isn't overwritten
+  if (!rec) return null;
+  if (rec.registration) {
+    const s = store(ctx);
+    for (const k of [`slug/${rec.registration.slug}`, `code/${rec.registration.code}`]) {
+      const owner = await s.get(k);
+      if (owner === token) await s.delete(k); // never take away a name another club has since registered
+    }
+  }
+  rec.status = "declined";
+  await putClub(ctx, rec);
+  return rec;
+}
+
 export async function clubBySlug(ctx: any, slug: string): Promise<ClubRecord | null> {
   const token = await store(ctx).get(`slug/${slug}`);
   if (!token) return null;

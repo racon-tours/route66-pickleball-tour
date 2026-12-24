@@ -130,3 +130,9 @@ free seats at 12 and 24, a customized souvenir for the group at 18, featured coa
 ## Naming: La Quinta Resort & Club
 Say "La Quinta Resort & Club" in full wherever the hotel is meant, not "La Quinta", which reads like the budget motel chain (Mike, 24 Dec 2026).
 The city keeps its own name ("La Quinta, California", "Old Town La Quinta").
+
+## Club sync (cloud since 24 Dec 2026)
+Mike: "I want this entirely operable from the cloud asap", then "1. go". `club-sync` runs every 5 minutes and replaces the Mac mini's 15-minute job
+(pickle-ops `clubs/clubs.py sync`). A club whose card is in **Declined** on Club Pipeline loses its link, and its address and code are free again; a confirmed
+club's kit page is linked on its card once. Kits are no longer copied to Drive. It doesn't touch codes in WeTravel. If Trello doesn't answer, nothing changes and
+one "Website problem" email goes out per hour. Code `lib/club-sync.mts`, test `node --experimental-strip-types --test "tools/tests/*.test.mjs"`.
