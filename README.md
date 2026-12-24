@@ -108,7 +108,7 @@ rally discount added. organizer subscribed by default."
 
 ## Coaches program (OPEN since 24 Dec 2026)
 A coach brings a group on one departure: $500 off per person and $500 per person to the coach from the first seat; courts at 6, 12, 18 and 24 seats,
-free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/coach.mts`. Sign-up form and terms: `coaches.html` and
+free seats at 12 and 24, a customized souvenir for the group at 18, featured coach at 24. Rules at the top of `netlify/lib/coach.mts`. Sign-up form and terms: `coaches.html` and
 `coach-terms.html` in the pickle-tours repo.
 - Opened by Mike 24 Dec 2026 ("1 yes. Counsel approved. Go"). Netlify `COACHES_OPEN=on` keeps it open; any other value closes sign-up and every coach page. Branch previews are always open and never send real email or make a real code.
 - Sign-up makes `/coach/<slug>` (public page), `/kit`, `/flyer`, `/packet`, `/agreement`; the last four need the coach's private `?k=`

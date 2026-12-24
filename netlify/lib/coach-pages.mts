@@ -250,6 +250,7 @@ export const tierEmail = (c: Coach, to: string) => {
     ...(to === c.email ? [`Hi ${c.first},`] : [`${c.name}, code ${c.code}, ${depText(c.dep)}.`]),
     `${c.seats} seats are booked with ${to === c.email ? "your" : "the"} code. This step brings: ${t.coach.charAt(0).toLowerCase() + t.coach.slice(1)}.`,
     ...(freeSeats(c.seats) && !c.contract ? [(to === c.email ? ["To claim your free seat, please", "sign the coach agreement", coachSignUrl(c)] : "The agreement isn't signed yet, so don't apply a free seat.") as any] : []),
+    ...(to !== c.email && t.at === 18 ? ["Pick the souvenir now if you like, but order it after the count is settled on the balance date."] : []),
     ...(to !== c.email && t.at === 24 ? [["Send their packet to every passenger from", "Coaches on work.pickle.tours", `https://work.pickle.tours/#k/${c.slug}`] as any] : []),
   ]);
 };
