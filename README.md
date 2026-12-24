@@ -126,3 +126,7 @@ free seats at 12 and 24, a customized souvenir for the group at 18, featured coa
 - Disclosure on social: #ad, first in the caption and printed on the post and story, like ambassadors (Mike, 24 Dec 2026). Texts, email and the
   partnership line still say the coach earns a fee.
 - Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes.
+
+## Naming: La Quinta Resort & Club
+Say "La Quinta Resort & Club" in full wherever the hotel is meant, not "La Quinta", which reads like the budget motel chain (Mike, 24 Dec 2026).
+The city keeps its own name ("La Quinta, California", "Old Town La Quinta").
