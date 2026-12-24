@@ -11,7 +11,7 @@
  * Claude's choices until Mike says otherwise: no fee on the coach's own seat or on free seats; the code and the public
  * page switch on when the team presses Approve; Florida coaches wait; four coach courts per departure in all.
  *
- * CLOSED in production until Netlify has COACHES_OPEN=on. Test copies are always open, send no real email, make no
+ * Open since 24 Dec 2026 (Mike). Production needs COACHES_OPEN=on in Netlify. Test copies are always open, send no real email, make no
  * WeTravel code and keep their own records.
  *
  * Storage: Netlify Blobs "coaches" (production) or "coaches-preview".
@@ -24,7 +24,7 @@ import { base, isProduction, isLive, sha256Hex, depShort, depStart, isWest } fro
 export const OFF_PP = 500;      // dollars per person the group saves
 export const FEE_PP = 500;      // dollars per person the coach earns
 export const COURTS_MAX = 4;    // coach courts per departure, all coaches together
-export const TERMS_VERSION = "2026-12-24-draft";
+export const TERMS_VERSION = "2026-12-24";
 export const TERMS_URL = "https://pickle.tours/coach-terms";
 
 export interface Tier { at: number; short: string; coach: string }

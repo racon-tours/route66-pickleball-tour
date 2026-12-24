@@ -106,11 +106,11 @@ rally discount added. organizer subscribed by default."
 - Header art: pickle.tours/assets/email/header-rally-report.jpg. Posts for clubs carry `<category>club</category>` in the blog feed and are skipped.
 - Test copies always have it on: `/rally-outbox?weekly=1` writes this week's issue to the test outbox.
 
-## Coaches program (built 23 Dec 2026, CLOSED)
+## Coaches program (OPEN since 24 Dec 2026)
 A coach brings a group on one departure: $500 off per person and $500 per person to the coach from the first seat; courts at 6, 12, 18 and 24 seats,
 free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/coach.mts`. Sign-up form and terms: `coaches.html` and
-`coach-terms.html` in the pickle-tours repo (branch `coach-program`).
-- **Off in production until Netlify has `COACHES_OPEN=on`.** Branch previews are always open and never send real email or make a real code.
+`coach-terms.html` in the pickle-tours repo.
+- Opened by Mike 24 Dec 2026 ("1 yes. Counsel approved. Go"). Netlify `COACHES_OPEN=on` keeps it open; any other value closes sign-up and every coach page. Branch previews are always open and never send real email or make a real code.
 - Sign-up makes `/coach/<slug>` (public page), `/kit`, `/flyer`, `/packet`, `/agreement`; the last four need the coach's private `?k=`
   (`/packet` opens to passengers once the team has sent it). Sign-up also keeps the code through the Worker, so a club, rally or ambassador can't take it.
 - **The team works coaches on work.pickle.tours** (home page card, `#coaches`, `#k/<slug>`), through `/api/work/coaches` (`lib/coach-work.mts`):
@@ -126,5 +126,3 @@ free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/
 - Disclosure on social: #ad, first in the caption and printed on the post and story, like ambassadors (Mike, 24 Dec 2026). Texts, email and the
   partnership line still say the coach earns a fee.
 - Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes.
-- **To go live, in this order:** club-kit branch `coach-program` to master, this branch to main, pdt-work branch `coach-program` to main, pickle-tours branch
-  `coach-program` to main, then `COACHES_OPEN=on` in Netlify.
