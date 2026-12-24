@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -469,6 +473,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/chicago-hotel.webp" alt="The lobby of the Chicago Athletic Association hotel" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Chicago Athletic Association</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/chicago-neighborhood.webp" alt="Millennium Park across Michigan Avenue from the hotel" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Millennium_Park,_Chicago,_Illinois_(9181711234).jpg" rel="nofollow noopener" target="_blank">Photo: Ken Lund from Reno, Nevada, USA / CC BY-SA 2.0</a></figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/chicago-landmark.webp" alt="Lou Mitchell&#x27;s, the Route 66 breakfast stop near the start of the road" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Lou_Mitchells_-_Chicago_02_(3224339897).jpg" rel="nofollow noopener" target="_blank">Photo: David Brossard / CC BY-SA 2.0</a></figcaption></figure></div>
     <div class="hotel-gallery"><h2>Inside your hotel</h2><div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/chicago-hotel-2.webp" alt="The marble grand staircase off the lobby of the Chicago Athletic Association" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Chicago Athletic Association</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/chicago-hotel-3.webp" alt="A king guestroom with a lake view at the Chicago Athletic Association" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Chicago Athletic Association</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/chicago-hotel-4.webp" alt="The living room of a suite at the Chicago Athletic Association" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Chicago Athletic Association</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/chicago-hotel-5.webp" alt="Green velvet booths in the bar at the Chicago Athletic Association" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Chicago Athletic Association</figcaption></figure></div></div>
     <div class="play-note"><h2>Pickleball on this stop</h2><p>There are no courts in Chicago itself. Westbound, the first session is on indoor courts on the way out of town the next morning: an easy, social session where everyone plays everyone, and where the tour directors watch and set the brackets. Eastbound, Chicago is the finish line: the Farewell Happy Hour, the awards and one last night in the city.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 here</h2><div class="pick"><h3>The BEGIN sign</h3><span class="where">Adams St. at Michigan Ave. — 3 minutes on foot</span><p>Where the whole road starts. We take the group photo here together.</p></div><div class="pick"><h3>The END sign</h3><span class="where">Jackson Blvd. at Michigan Ave. — 4 minutes on foot</span><p>The old road ends one block south, because the two directions ran on one-way streets. Eastbound guests finish the tour here.</p></div><div class="pick"><h3>Lou Mitchell&#x27;s</h3><span class="where">565 W. Jackson Blvd. — about 20 minutes on foot</span><p>The diner calls itself the first stop on Route 66 and has served breakfast since 1923. Worth a morning if you fly in early.</p></div></div>
 <div class="picks"><h2>Inside the hotel</h2><div class="pick"><h3>Cindy&#x27;s</h3><span class="where">13th-floor rooftop</span><p>Glass-roofed dining room and terrace looking straight over Millennium Park to the lake. Book ahead for dinner; the bar is the easier way in.</p></div><div class="pick"><h3>Cherry Circle Room</h3><span class="where">In the hotel</span><p>The club&#x27;s old dining room, back in business with a menu drawn from a century of its own menus.</p></div><div class="pick"><h3>Milk Room</h3><span class="where">In the hotel</span><p>An eight-seat bar pouring rare and vintage spirits. Tiny, so reserve.</p></div><div class="pick"><h3>Game Room</h3><span class="where">In the hotel</span><p>Billiards, bocce, shuffleboard and a long bar — a good place to find the rest of the tour.</p></div></div>
 <div class="picks"><h2>Dinner nearby</h2><div class="pick"><h3>The Gage</h3><span class="where">24 S. Michigan Ave. — next door</span><p>A gastropub with one of the Loop&#x27;s best burgers and a long list of creative comfort food.</p></div><div class="pick"><h3>Acanto</h3><span class="where">18 S. Michigan Ave. — next door</span><p>Italian from the same team as The Gage, steps from the park.</p></div><div class="pick"><h3>The Walnut Room</h3><span class="where">Macy&#x27;s on State Street — about 6 minutes on foot</span><p>Chicago&#x27;s grand old department-store dining room, famous for its chicken pot pie.</p></div></div>
@@ -527,8 +532,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -552,6 +557,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

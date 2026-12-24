@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -470,6 +474,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-hotel.webp" alt="The striped awnings and turquoise facade of The Georgian on Ocean Avenue" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of The Georgian</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-neighborhood.webp" alt="Palisades Park on the bluff above the beach, Ocean Avenue" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Palisades_Park,_Santa_Monica,_California_(3124894297).jpg" rel="nofollow noopener" target="_blank">Photo: Ken Lund from Reno, Nevada, USA / CC BY-SA 2.0</a></figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-landmark.webp" alt="The End of the Trail sign on Santa Monica Pier" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Route_66_End_of_Trail.jpg" rel="nofollow noopener" target="_blank">Photo: John Salatas / CC BY-SA 4.0</a></figcaption></figure></div>
     <div class="hotel-gallery"><h2>Inside your hotels</h2><div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-hotel-2.webp" alt="The terrace dining room at The Georgian, looking toward the ocean" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of The Georgian</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-hotel-3.webp" alt="An ocean-view room at The Eden" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of The Eden</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-hotel-4.webp" alt="The pool and cabanas at The Eden" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of The Eden</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-hotel-5.webp" alt="The sunny lounge and café at The Eden" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of The Eden</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/santa-monica-hotel-6.webp" alt="The view up Ocean Avenue toward the mountains from The Eden" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of The Eden</figcaption></figure></div></div>
     <div class="play-note"><h2>Pickleball on this stop</h2><p>Westbound, the last session is the farewell session before the drive to the coast. Eastbound, the first session is the next morning in Los Angeles on the way to the desert, where the tour directors watch everyone play and set the brackets.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 here</h2><div class="pick"><h3>The End of the Trail sign</h3><span class="where">On the Santa Monica Pier — a short walk</span><p>Route 66&#x27;s sign at the edge of the Pacific, and the tour&#x27;s bookend photo.</p></div><div class="pick"><h3>Lincoln Blvd. at Olympic Blvd.</h3><span class="where">About 15 minutes on foot</span><p>Where the highway officially ended from 1936. Nothing to see but the corner itself, which is the point.</p></div></div>
 <div class="picks"><h2>Dinner nearby</h2><div class="pick"><h3>Élephante</h3><span class="where">1332 2nd St. — 2 minutes on foot</span><p>Mediterranean food on a rooftop with an ocean view. The scene of the street.</p></div><div class="pick"><h3>Water Grill</h3><span class="where">1401 Ocean Ave. — 3 minutes on foot</span><p>Very fresh seafood and a raw bar.</p></div><div class="pick"><h3>Birdie G&#x27;s</h3><span class="where">Bergamot Station — a short ride</span><p>One of the best restaurants in Los Angeles, a warm and playful take on family-style food.</p></div></div>
 <div class="picks"><h2>See and do</h2><div class="pick"><h3>Santa Monica Pier</h3><span class="where">About 8 minutes on foot</span><p>The Ferris wheel, the carousel and the arcade. Best as the lights come on.</p></div><div class="pick"><h3>Palisades Park</h3><span class="where">Along Ocean Ave., right outside</span><p>A clifftop park with palm trees and the sunset over the Pacific.</p></div><div class="pick"><h3>Third Street Promenade</h3><span class="where">1–2 minutes on foot</span><p>Pedestrian shopping street, good for a last-minute gift.</p></div><div class="pick"><h3>Main Street and Venice</h3><span class="where">20 minutes on foot or a short ride</span><p>Local shops and cafés, then the Venice boardwalk and canals.</p></div></div>
@@ -527,8 +532,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -552,6 +557,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

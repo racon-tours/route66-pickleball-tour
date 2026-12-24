@@ -420,6 +420,7 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -460,6 +461,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="faq-group"><h3>Getting there and home</h3><details><summary>Where does the tour start and finish?</summary><p>It's a one-way tour. Westbound starts in Chicago and finishes in Santa Monica; eastbound runs the other way. Fly into one end and home from the other.</p></details><details><summary>Which airports should I use?</summary><p>Chicago O'Hare or Midway at the Chicago end, and LAX at the Santa Monica end.</p></details><details><summary>When should I arrive?</summary><p>Day 1 is arrival day, with the Kickoff Reception at the hotel from 7:00 to 9:00 pm. Plan to land that afternoon. The motorcoach leaves on the morning of Day 2.</p></details><details><summary>When can I fly home?</summary><p>The Farewell Happy Hour is on the last evening, and your final hotel night is included, so book your flight home for Day 11. Want a few extra days at either end? Tell us and we'll help you add nights.</p></details><details><summary>How much luggage can I bring?</summary><p>A normal suitcase plus your paddle bag. The motorcoach has full-size luggage bays, and baggage handling at every hotel is covered.</p></details></div>
   </div>
 </section>
+<section class="live" id="info-session">
+  <div class="wrap">
+
+    <div>
+      <span class="script">Every Tuesday, live</span>
+      <h2>Ask us anything.</h2>
+      <p>Join us for a free 45-minute info session on Zoom. We walk
+        the route day by day, cover what's included, pricing and how to reserve, and answer every
+        question you bring. Bring a friend.</p>
+    </div>
+    <div class="widget-slot" data-pdt-webinar="info-session">
+      <noscript><p><a class="btn" href="https://us06web.zoom.us/meeting/register/nJAW2r6mQCalLkIpCCsKOA">Register on Zoom</a></p></noscript>
+    </div>
+  
+  </div>
+</section>
 <section class="country otr-band">
   <div class="wrap otr-split" id="on-the-road">
     <img class="otr-photo" src="/assets/kimp/blue-hole.webp" width="897" height="865" alt="Two swimmers leaping into the Blue Hole in Santa Rosa, New Mexico" loading="lazy">
@@ -485,28 +502,12 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     </div>
   </div>
 </section>
-<section class="live" id="info-session">
-  <div class="wrap">
-
-    <div>
-      <span class="script">Every Tuesday, live</span>
-      <h2>Ask us anything.</h2>
-      <p>Join us for a free 45-minute info session on Zoom. We walk
-        the route day by day, cover what's included, pricing and how to reserve, and answer every
-        question you bring. Bring a friend.</p>
-    </div>
-    <div class="widget-slot" data-pdt-webinar="info-session">
-      <noscript><p><a class="btn" href="https://us06web.zoom.us/meeting/register/nJAW2r6mQCalLkIpCCsKOA">Register on Zoom</a></p></noscript>
-    </div>
-  
-  </div>
-</section>
 <section class="cta-band">
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="faq-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="faq-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -530,6 +531,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

@@ -33,6 +33,8 @@
   p.body{max-width:34rem;margin:0 auto 2rem}
   a.btn{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;letter-spacing:.06em;font-size:1.3rem;
     text-decoration:none;background:var(--red);color:#fff;border-radius:64px;padding:.55em 1.6em}
+  a.btn.alt{background:transparent;color:#2E2925;box-shadow:inset 0 0 0 2px #2E2925}
+  a.btn{margin:0 6px 12px}
   a.btn:hover{filter:brightness(1.08)}
   a.btn:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
   .pdt-social{display:flex;gap:18px;justify-content:flex-end;margin:12px 0 0}.pdt-social a{color:#E4E2D9;display:inline-flex}.pdt-social a:hover{color:var(--optic,#E7FB20)}@media (max-width:900px){.pdt-social{justify-content:flex-start}}
@@ -60,7 +62,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <p class="body">Thanks for confirming. You'll get Postcards from the Kitchen: new tours and departures, now and then.</p>
     <p class="body">Every 2027 Route 66 departure is on sale now. <a href="/#book">Pick your date</a> or <a href="/#info-session">join a Tuesday info session</a>.</p>
     <p class="body">Add hello@pickle.tours to your contacts so our emails don't end up in spam.</p>
-    <a class="btn" href="/">Back to the road</a>
+    <a class="btn" href="/info-session" data-cta="confirmed-info">Join an info session</a>
+    <a class="btn alt" href="/" data-cta="confirmed-home">Back to the road</a>
   </main>
 <footer class="pdt-foot">
   <div class="wrap pdt-grid">
@@ -75,5 +78,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </div>
 </footer>
 <script src="https://pickle.tours/attrib.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 </body>
 </html>

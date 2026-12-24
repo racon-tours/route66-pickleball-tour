@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -469,6 +473,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/grand-lake-hotel.webp" alt="Shangri-La Resort at dusk on Grand Lake" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Shangri-La Resort</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/grand-lake-neighborhood.webp" alt="A boat wake across Grand Lake at sunset" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Shangri-La Resort</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/grand-lake-landmark.webp" alt="The Blue Whale of Catoosa, Oklahoma" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Catoosa_OK_Blue_Whale_2026-05-25_08-17-59.jpg" rel="nofollow noopener" target="_blank">Photo: G. Edward Johnson / CC BY 4.0</a></figcaption></figure></div>
     <div class="hotel-gallery"><h2>Inside your hotel</h2><div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/grand-lake-hotel-2.webp" alt="Shangri-La Resort&#x27;s pool deck from above at sunset, with Grand Lake behind" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Shangri-La Resort</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/grand-lake-hotel-3.webp" alt="A boat crossing Grand Lake at sunset near Shangri-La Resort" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Shangri-La Resort</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/grand-lake-hotel-4.webp" alt="Billiards and shuffleboard in the game room at Shangri-La Resort" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Shangri-La Resort</figcaption></figure></div></div>
     <div class="play-note"><h2>Pickleball on this stop</h2><p>Three sessions over two nights on the resort&#x27;s own courts, including a complete tournament in one day: opening rounds in the morning, finals in the evening with the whole tour courtside. Westbound, it&#x27;s team doubles. Eastbound, it&#x27;s blind doubles.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 here</h2><div class="pick"><h3>The Blue Whale of Catoosa</h3><span class="where">Catoosa, Oklahoma — on the drive</span><p>A smiling 80-foot whale built in the early 1970s, and one of the road&#x27;s most photographed stops.</p></div><div class="pick"><h3>Gary&#x27;s Gay Parita</h3><span class="where">Ash Grove, Missouri — on the drive</span><p>A restored 1930s Sinclair station on the Missouri stretch of the old road.</p></div></div>
 <div class="picks"><h2>The Anchor Activity Park</h2><div class="pick"><h3>The courts</h3><span class="where">At The Anchor</span><p>Where we play a full tournament, opening rounds to finals: team doubles on the way west, blind doubles on the way east.</p></div><div class="pick"><h3>Outdoor courts and lawn games</h3><span class="where">At The Anchor</span><p>Pickleball and tennis courts, cornhole, sand volleyball and fire pits.</p></div><div class="pick"><h3>Arcade, simulators and bar games</h3><span class="where">Inside The Anchor</span><p>Golf simulators, an arcade, ping pong, shuffleboard and darts.</p></div></div>
 <div class="picks"><h2>Eat and drink on the resort</h2><div class="pick"><h3>The Summit Restaurant</h3><span class="where">Resort hotel</span><p>The resort&#x27;s main dining room.</p></div><div class="pick"><h3>Doc&#x27;s Bar &amp; Grill</h3><span class="where">By the pool</span><p>Casual food and drinks poolside.</p></div><div class="pick"><h3>Eddy&#x27;s Lakeside Bar</h3><span class="where">On the water</span><p>The sunset spot.</p></div><div class="pick"><h3>The Galley</h3><span class="where">At The Anchor</span><p>Quick food between games.</p></div><div class="pick"><h3>Buffalo Bar</h3><span class="where">Resort hotel</span><p>A nightcap close to your room.</p></div></div>
@@ -527,8 +532,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -552,6 +557,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

@@ -94,6 +94,12 @@ to /availability; confirming joins Postcards from the Kitchen; no On the Road si
   noindex until it goes live (set INDEX = True in the build script, re-run, add to sitemap.xml).
 - To go live: LIVE = true in the pop-up, INDEX = True and rebuild availability.html, turn on the MailerLite automation.
 
+## Site-wide buttons (Mike, 24 Dec 2026)
+- "Email me prices and dates": a link with `data-avail-open` opens the pop-up's own form (`assets/availability-popup.js`). It works after the pop-up was
+  closed or used, and on pages where the pop-up never shows by itself. Not used on /availability.
+- `assets/cta-clicks.js` counts button clicks in GA4 as `cta_click`, named by `data-cta` (Link ID). Give every new button a `data-cta`.
+- The FAQ and /availability show Zoom before On the Road.
+
 ## Weekly rally updates: the Rally Report (live 21 Dec 2026 on Mike's yes, first issue Tue 29 Dec 2026)
 Mike: "we need to let people subscribe to the rally page for weekly updates - rebrand the pftk email with the status of the
 rally discount added. organizer subscribed by default."

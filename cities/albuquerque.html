@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -469,6 +473,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/albuquerque-hotel.webp" alt="The rooftop Apothecary Lounge at Hotel Parq Central with the Albuquerque skyline at dusk" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Hotel Parq Central</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/albuquerque-neighborhood.webp" alt="Vintage neon motel sign on Central Avenue, Route 66 in Albuquerque" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:NO_VACANCY_at_the_21_Motel,_ABQ.jpg" rel="nofollow noopener" target="_blank">Photo: Kenneth C. Zirkel / CC BY 4.0</a></figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/albuquerque-landmark.webp" alt="The KiMo Theatre on Central Avenue, Route 66" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:KiMo_Albuquerque.jpg" rel="nofollow noopener" target="_blank">Photo: Daniel Schwen / CC BY-SA 4.0</a></figcaption></figure></div>
     
     <div class="play-note"><h2>Pickleball on this stop</h2><p>Both directions play a morning session in Albuquerque, on dedicated courts at a private pickleball club. At about 5,300 feet we keep water and electrolytes on hand.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 here</h2><div class="pick"><h3>Central Avenue</h3><span class="where">Out the front door</span><p>The city&#x27;s stretch of Route 66, still lined with old motor-court neon in places.</p></div><div class="pick"><h3>Nob Hill</h3><span class="where">Central Ave. east of the university — about 5 minutes by car</span><p>Shops, bars and restored neon along the 66 strip, best after dark.</p></div></div>
 <div class="picks"><h2>Inside the hotel</h2><div class="pick"><h3>Apothecary Lounge</h3><span class="where">Rooftop</span><p>Cocktails with a view across the city to the Sandia Mountains — go at sunset.</p></div></div>
 <div class="picks"><h2>Dinner nearby</h2><div class="pick"><h3>Artichoke Cafe</h3><span class="where">424 Central Ave. SE — about 8 minutes on foot</span><p>Albuquerque&#x27;s long-running EDo dining room, with a deep wine cellar.</p></div><div class="pick"><h3>66 Diner</h3><span class="where">Central Ave. — about 10 minutes on foot</span><p>Neon, chrome, green chile cheeseburgers and milkshakes. Route 66 straight up.</p></div><div class="pick"><h3>Frontier Restaurant</h3><span class="where">Central Ave. across from the university — a short ride</span><p>A beloved, cheap and cheerful New Mexican institution. Get a sweet roll.</p></div><div class="pick"><h3>The Grove Cafe &amp; Market</h3><span class="where">600 Central Ave. SE — 4 minutes on foot</span><p>Daytime only, but the best coffee and pastry in EDo before the motorcoach leaves.</p></div></div>
@@ -526,8 +531,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -551,6 +556,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

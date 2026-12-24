@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -469,6 +473,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-hotel.webp" alt="Little America Flagstaff at dusk among the ponderosa pines" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Little America Flagstaff</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-neighborhood.webp" alt="Historic downtown Flagstaff at dusk" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:USA_09800_Flagstaff_Luca_Galuzzi_2007.jpg" rel="nofollow noopener" target="_blank">Photo: Luca Galuzzi (Lucag) / CC BY-SA 2.5</a></figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-landmark.webp" alt="Standin&#x27; on the Corner Park, Winslow, Arizona" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Arizona_US_66_Standing_on_the_Corner_Park_Winslow_Arizona.jpg" rel="nofollow noopener" target="_blank">Photo: TimothyMN / CC BY-SA 4.0</a></figcaption></figure></div>
     <div class="hotel-gallery"><h2>Inside your hotel</h2><div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-hotel-2.webp" alt="The lobby fireplace at Little America Flagstaff" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Little America Flagstaff</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-hotel-3.webp" alt="A king room with a balcony onto the pines at Little America Flagstaff" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Little America Flagstaff</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-hotel-4.webp" alt="The restaurant at Little America Flagstaff, with windows onto the pines" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Little America Flagstaff</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/flagstaff-hotel-5.webp" alt="The garden patio at Little America Flagstaff" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Little America Flagstaff</figcaption></figure></div></div>
     <div class="play-note"><h2>Pickleball on this stop</h2><p>None, on purpose. We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop: the pines, the breweries and the stars.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 here</h2><div class="pick"><h3>Route 66 downtown</h3><span class="where">Along the railroad tracks — about 10 minutes by car</span><p>The old road runs right through the historic district, between the brick storefronts and the trains.</p></div><div class="pick"><h3>The Flagstaff Visitor Center</h3><span class="where">1 E. Route 66, in the old train depot</span><p>In the 1926 Santa Fe depot, right on Route 66, with maps and Route 66 history.</p></div></div>
 <div class="picks"><h2>At the hotel</h2><div class="pick"><h3>Silver Pine Restaurant &amp; Bar</h3><span class="where">In the hotel</span><p>The easy dinner, with a fire-pit patio under the pines.</p></div><div class="pick"><h3>Forest trails</h3><span class="where">On the grounds</span><p>Walking paths through the hotel&#x27;s own pine forest. A good stretch after a day on the motorcoach.</p></div></div>
 <div class="picks"><h2>Downtown — about 10 minutes by car</h2><div class="pick"><h3>Mother Road Brewing</h3><span class="where">Downtown</span><p>Named for Route 66. A local favorite with a big patio.</p></div><div class="pick"><h3>Historic Brewing</h3><span class="where">Downtown</span><p>Good beer and good food under one roof.</p></div><div class="pick"><h3>Lumberyard Brewing</h3><span class="where">5 S. San Francisco St.</span><p>A brewpub in an old lumberyard by the tracks.</p></div><div class="pick"><h3>Diablo Burger</h3><span class="where">Heritage Square</span><p>Local beef, a tiny room and a cult following.</p></div><div class="pick"><h3>Josephine&#x27;s</h3><span class="where">Downtown</span><p>A cozy, more grown-up dinner in a historic house.</p></div></div>
@@ -526,8 +531,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -551,6 +556,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>
