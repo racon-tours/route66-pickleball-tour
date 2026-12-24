@@ -7,6 +7,7 @@
  *   - 24: a fourth court, a second free seat, and they are a featured coach: they teach the small group clinics their
  *     way for half of each session, and every passenger on the departure gets their packet
  *   - the coach's page and "join me" kit are co-branded right away; the contract is e-signed before any free seat
+ * The team works each coach on work.pickle.tours (Coaches), through /api/work/coaches (lib/coach-work.mts).
  * Claude's choices until Mike says otherwise: no fee on the coach's own seat or on free seats; the code and the public
  * page switch on when the team presses Approve; Florida coaches wait; four coach courts per departure in all.
  *
@@ -45,8 +46,20 @@ export interface Coach {
   terms: { version: string; at: string; ip: string; ua: string };
   contract?: { version: string; name: string; at: string; ip: string; ua: string };
   approved_at?: string;
+  approved_by?: string;
+  /** What the team ticked when approving: the certification checked, and proof of insurance seen. */
+  checked?: { cert: boolean; insurance: boolean };
   code_live_at?: string;
+  /** Switched off by the team: the page is closed and the code is out of WeTravel. Bookings already made still count. */
+  off_at?: string;
   told_tier?: number;
+  /** Free seats the team has taken off bookings in WeTravel, by hand. */
+  seats_applied?: number;
+  /** The featured-coach packet: when the team first sent it, and to whom (sha256 of the email -> when). After that, anyone
+   *  who books the departure later gets it from the daily run. */
+  packet?: { on_at: string; sent: Record<string, string>; no_email?: number };
+  /** Balance date: the count is final. */
+  settled?: { at: string; seats: number; fee_seats: number };
   created_at: string; updated_at: string;
 }
 
@@ -87,6 +100,19 @@ export const nextTier = (seats: number) => TIERS.find((t) => seats < t.at) ?? nu
 export const courtsOf = (seats: number) => TIERS.filter((t) => seats >= t.at).length;
 export const freeSeats = (seats: number) => (seats >= 24 ? 2 : seats >= 12 ? 1 : 0);
 export const isFeatured = (c: Coach) => c.seats >= 24;
+/** The public page and code are on. */
+export const isOn = (c: Coach) => !!c.approved_at && !c.off_at;
+export async function listCoaches(ctx: any): Promise<Coach[]> {
+  const { blobs } = await coachStore(ctx).list({ prefix: "coach/" });
+  const out: Coach[] = [];
+  for (const b of blobs) { const c = (await coachStore(ctx).get(b.key, { type: "json" })) as Coach | null; if (c) out.push(c); }
+  return out.sort((a, b) => b.created_at.localeCompare(a.created_at));
+}
+/** Removes a sign-up that was never approved: record, page address, code, email and photo. */
+export async function forgetCoach(ctx: any, c: Coach) {
+  const s = coachStore(ctx);
+  for (const k of [`photo/${c.token}`, `slug/${c.slug}`, `code/${c.code}`, `mail/${await sha256Hex(c.email)}`, `coach/${c.token}`]) await s.delete(k);
+}
 /** Seats that earn the fee: everyone but the coach, less the second free seat. Before the coach has booked, all of them. */
 export function feeSeats(c: Coach): number {
   const own = (c.orders ?? []).some((o) => o.coach) ? 1 : 0;
@@ -97,6 +123,7 @@ export const freeSeatsReady = (c: Coach) => (c.contract ? freeSeats(c.seats) : 0
 
 export const coachUrl = (c: Coach) => `${base()}/coach/${c.slug}`;
 export const coachKitUrl = (c: Coach) => `${coachUrl(c)}/kit?k=${c.token}`;
+export const packetUrl = (c: Coach) => `${coachUrl(c)}/packet`;
 export const coachSignUrl = (c: Coach) => `${coachUrl(c)}/agreement?k=${c.token}`;
 export const possessive = (n: string) => (/s$/i.test(n) ? `${n}'` : `${n}'s`);
 

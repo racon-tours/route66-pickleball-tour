@@ -107,8 +107,12 @@ A coach brings a group on one departure: $500 off per person and $500 per person
 free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/coach.mts`. Sign-up form and terms: `coaches.html` and
 `coach-terms.html` in the pickle-tours repo (branch `coach-program`).
 - **Off in production until Netlify has `COACHES_OPEN=on`.** Branch previews are always open and never send real email or make a real code.
-- Sign-up makes `/coach/<slug>` (public page), `/kit`, `/flyer`, `/packet`, `/agreement`; the last four need the coach's private `?k=`.
-- The public page and code go on when the team approves: `POST /coach/<slug>/approve` with the LEADER_HOOK_KEY bearer. An Approve button on
-  work.pickle.tours is still to build.
-- Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes. club-kit branch `coach-program` keeps coach guests off
-  the rally welcome list; put it live first.
+- Sign-up makes `/coach/<slug>` (public page), `/kit`, `/flyer`, `/packet`, `/agreement`; the last four need the coach's private `?k=`
+  (`/packet` opens to passengers once the team has sent it). Sign-up also keeps the code through the Worker, so a club, rally or ambassador can't take it.
+- **The team works coaches on work.pickle.tours** (home page card, `#coaches`, `#k/<slug>`), through `/api/work/coaches` (`lib/coach-work.mts`):
+  Approve and switch on (needs both boxes: certification checked, proof of insurance seen), Free seat is applied, Send the packet, Settle the count, Switch off,
+  Delete sign-up (before approval only).
+- The packet: the first send is a press; after that `coach-packets` runs daily and sends it to anyone who booked since. Once per person.
+- Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes.
+- **To go live, in this order:** club-kit branch `coach-program` to master, this branch to main, pdt-work branch `coach-program` to main, pickle-tours branch
+  `coach-program` to main, then `COACHES_OPEN=on` in Netlify.

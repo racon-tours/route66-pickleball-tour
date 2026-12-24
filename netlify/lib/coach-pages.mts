@@ -5,7 +5,7 @@ import { page, wtButton, WT_EMBED_JS } from "./rally-pages.mts";
 import { layout } from "./rally-emails.mts";
 import {
   type Coach, TIERS, OFF_PP, FEE_PP, TERMS_URL, tierOf, nextTier, isFeatured, feeSeats, freeSeats, courtsOf, texts, partnerLine,
-  possessive, coachUrl, coachKitUrl, coachSignUrl,
+  possessive, coachUrl, coachKitUrl, coachSignUrl, packetUrl, isOn,
 } from "./coach.mts";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US")}`;
@@ -53,7 +53,7 @@ export function coachPage(c: Coach) {
     <div class="orgnote"><p class="who">From ${n}</p><q>${esc(c.bio)}</q></div>
     <p><a class="cta" href="#book-group">Book with ${esc(possessive(c.first))} code</a></p>
   </div>
-  <aside class="pitch">${face(c, "cface", c.approved_at ? "" : `?k=${c.token}`)}
+  <aside class="pitch">${face(c, "cface", isOn(c) ? "" : `?k=${c.token}`)}
     <h2>${esc(c.name)}</h2><p>${esc(c.cert)}<br>Teaches at ${esc(c.teaches)}</p></aside>
 </div></header>
 <section class="guide"><div class="wrap rally-layout">
@@ -122,7 +122,7 @@ export function kitPage(c: Coach) {
   const body = `${CSS2}<header class="sub-hero"><div class="wrap"><span class="label">Your coach page</span><h1>${esc(c.first)}, here&rsquo;s your kit.</h1>
   <p class="lede">${esc(depText(c.dep))}. Keep this page&rsquo;s link to yourself.</p></div></header>
 <section class="guide"><div class="wrap gmain">
-  ${c.approved_at ? "" : `<div class="todo"><h2>Hold off on sharing for now.</h2><p>We&rsquo;re checking your details. We&rsquo;ll email you when your page and code ${esc(c.code)} are switched on. You can look over everything below meanwhile.</p></div>`}
+  ${c.off_at ? `<div class="todo"><h2>Your page and code are off.</h2><p>Please stop sharing them. Questions? Email mike@pickle.tours.</p></div>` : c.approved_at ? "" : `<div class="todo"><h2>Hold off on sharing for now.</h2><p>We&rsquo;re checking your details. We&rsquo;ll email you when your page and code ${esc(c.code)} are switched on. You can look over everything below meanwhile.</p></div>`}
   ${c.contract ? "" : `<div class="todo"><h2>${free ? "Sign to claim your free seat." : "Sign the coach agreement."}</h2><p>It has to be signed before we can apply any free seat.</p><p><a class="cta cta-red" style="width:auto" href="${coachSignUrl(c)}">Read and sign</a></p></div>`}
   <h2>Your group so far.</h2>
   <div class="nums"><div><b>${c.seats}</b>${c.seats === 1 ? "seat" : "seats"} booked, yours included</div><div><b>${courtsOf(c.seats)}</b>${courtsOf(c.seats) === 1 ? "court" : "courts"}</div><div><b>${free}</b>free ${free === 1 ? "seat" : "seats"} earned</div><div><b>${usd(fees)}</b>in fees once they travel</div></div>
@@ -132,7 +132,7 @@ export function kitPage(c: Coach) {
   <h2>Who&rsquo;s coming with you?</h2>
   <div class="kitgrid"><div><canvas data-k="post" role="img" aria-label="Post image: Who's coming with me? ${esc(c.name)}, code ${esc(c.code)}"></canvas><button type="button" class="shb shb-mail" data-save="post">Save the post</button></div>
   <div><canvas data-k="story" role="img" aria-label="Story image: Who's coming with me? ${esc(c.name)}, code ${esc(c.code)}"></canvas><button type="button" class="shb shb-mail" data-save="story">Save the story</button></div>
-  <div><h3>Your page</h3><p><a href="${coachUrl(c)}${c.approved_at ? "" : k}">See your page</a>. It&rsquo;s where your players read about you and book.</p><h3>Your flyer</h3><p><a href="/coach/${c.slug}/flyer${k}">Print your flyer</a>, with a QR code to your page, for lessons and club notice boards.</p></div></div>
+  <div><h3>Your page</h3><p><a href="${coachUrl(c)}${isOn(c) ? "" : k}">See your page</a>. It&rsquo;s where your players read about you and book.</p><h3>Your flyer</h3><p><a href="/coach/${c.slug}/flyer${k}">Print your flyer</a>, with a QR code to your page, for lessons and club notice boards.</p></div></div>
   <h2>Words to go with them.</h2>
   ${copy("w-post", "Social post", t.post)}${copy("w-text", "Text message", t.text)}${copy("w-mail", `Email, subject &ldquo;${esc(t.subject)}&rdquo;`, t.email)}
   <p>Two rules: always say you earn a fee, and never post tour prices. The rest are in the <a href="${TERMS_URL}">Coach Program Terms</a>.</p>
@@ -161,8 +161,8 @@ export function coachFlyer(c: Coach, qr: string) {
 }
 
 /** Goes to every passenger on the departure once the coach is featured (24 seats). */
-export function packetPage(c: Coach) {
-  return sheet(`Meet ${c.name}`, `<div class="top">${face(c, "pic", `?k=${c.token}`)}<div><h2>Your featured coach</h2><h1 style="margin-top:.08in">Meet ${esc(c.name)}.</h1></div></div>
+export function packetPage(c: Coach, mine = false) {
+  return sheet(`Meet ${c.name}`, `<div class="top">${face(c, "pic", mine ? `?k=${c.token}` : "")}<div><h2>Your featured coach</h2><h1 style="margin-top:.08in">Meet ${esc(c.name)}.</h1></div></div>
 <p><strong>${esc(c.cert)}. Teaches at ${esc(c.teaches)}.</strong></p>
 <p>&ldquo;${esc(c.bio)}&rdquo;</p>
 <h2>On your departure</h2>
@@ -222,13 +222,27 @@ export const tierEmail = (c: Coach, to: string) => {
     ...(to === c.email ? [`Hi ${c.first},`] : [`${c.name}, code ${c.code}, ${depText(c.dep)}.`]),
     `${c.seats} seats are booked with ${to === c.email ? "your" : "the"} code. This step brings: ${t.coach.charAt(0).toLowerCase() + t.coach.slice(1)}.`,
     ...(freeSeats(c.seats) && !c.contract ? [(to === c.email ? ["To claim your free seat, please", "sign the coach agreement", coachSignUrl(c)] : "The agreement isn't signed yet, so don't apply a free seat.") as any] : []),
-    ...(to !== c.email && t.at === 24 ? ["Send their featured-coach packet to every passenger on the departure."] : []),
+    ...(to !== c.email && t.at === 24 ? [["Send their packet to every passenger from", "Coaches on work.pickle.tours", `https://work.pickle.tours/#k/${c.slug}`] as any] : []),
   ]);
 };
 export const teamEmail = (c: Coach, card: string) => mail("", `New coach sign-up: ${c.name}`, [
   `${c.name}, ${c.cert}, teaches at ${c.teaches}.`, `${depText(c.dep)}. Code ${c.code}. Expects ${c.expected || "didn't say"}.`, `${c.email} · ${c.phone}`,
-  ...(card ? [["Their card is on", "01 - Inbound", card] as [string, string, string]] : []), "Their page and code stay off until you approve them.",
+  ...(card ? [["Their card is on", "01 - Inbound", card] as [string, string, string]] : []), ["Their page and code stay off until you approve them on", "work.pickle.tours", `https://work.pickle.tours/#k/${c.slug}`],
 ]);
+/** To each passenger on the departure once the coach is featured. */
+export function packetEmail(c: Coach, to: string, first: string): Mail {
+  const hi = first ? `Hi ${first},` : "Hello,";
+  const lead = `${c.name} is the featured coach on your Route 66 departure, ${depShort(c.dep)}, and is traveling with you.`;
+  const who = `${c.cert}. Teaches at ${c.teaches}.`;
+  const what = `${c.first} leads the small group clinics for half of each regular club session. They're open to everyone on the tour, whatever your level.`;
+  const ask = `Before you go, think of one shot you'd like to fix along the way, and tell ${c.first} at the welcome reception.`;
+  const pic = c.photo ? `<img src="${esc(coachUrl(c))}/photo" alt="${esc(c.name)}" width="180" height="180" style="display:block;width:180px;height:180px;object-fit:cover;border-radius:90px;margin:0 0 16px">` : "";
+  return {
+    to, subject: `Meet ${c.name}, the featured coach on your tour`, reply_to: "hello@pickle.tours",
+    html: layout(`${pic}<p>${esc(hi)}</p><p>${esc(lead)}</p><p><strong>${esc(who)}</strong></p><p>&ldquo;${esc(c.bio)}&rdquo;</p><p>${esc(what)}</p><p>${esc(ask)}</p><p>${link(`See ${possessive(c.first)} introduction`, packetUrl(c))}</p><p>Pickle Dot Tours &middot; 1-888-774-DINK</p><p style="font-size:13px">${esc(partnerLine(c))}</p>`),
+    text: [hi, lead, who, `"${c.bio}"`, what, ask, `See ${possessive(c.first)} introduction: ${packetUrl(c)}`, "Pickle Dot Tours · 1-888-774-DINK", partnerLine(c)].join("\n\n"),
+  };
+}
 export const signedEmail = (c: Coach, to: string) => mail(to, `Coach agreement signed: ${c.name}`, [
   `${c.contract!.name} signed the Coach Program Terms, version ${c.contract!.version}, on ${new Date(c.contract!.at).toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "long", timeStyle: "short" })} Central, for ${depText(c.dep)}.`,
   ["Read them at", "Coach Program Terms", TERMS_URL],

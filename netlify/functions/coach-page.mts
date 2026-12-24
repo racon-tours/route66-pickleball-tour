@@ -2,19 +2,18 @@ import type { Context, Config } from "@netlify/functions";
 import QRCode from "qrcode";
 import { useBase, clientIp, send } from "../lib/rally.mts";
 import { htmlResponse, messagePage } from "../lib/rally-pages.mts";
-import { coachesOpen, coachBySlug, coachStore, putCoach, coachUrl, coachKitUrl, TERMS_VERSION, type Coach } from "../lib/coach.mts";
+import { coachesOpen, coachBySlug, coachStore, putCoach, coachUrl, coachKitUrl, isOn, isFeatured, TERMS_VERSION, type Coach } from "../lib/coach.mts";
 import { coachPage, kitPage, coachFlyer, packetPage, agreementPage, signedEmail } from "../lib/coach-pages.mts";
 import { approveCoach } from "../lib/coach-code.mts";
-import { hookKeyOk } from "../lib/rally-code.mts";
 
 /**
  * /coach/<slug>                  the public page (on once the coach is approved; the coach sees it early with ?k=)
  * /coach/<slug>/photo            their photo
  * /coach/<slug>/kit?k=           the coach's own page: seats, what they've earned, the "join me" kit
  * /coach/<slug>/flyer?k=         letter-size flyer with a QR code
- * /coach/<slug>/packet?k=        the featured-coach packet every passenger gets once the group reaches 24
+ * /coach/<slug>/packet           the featured-coach packet: open to passengers once the team has sent it, before that with ?k=
  * /coach/<slug>/agreement?k=     the contract, e-signed before any free seat
- * POST /coach/<slug>/approve     team only, with the LEADER_HOOK_KEY bearer (test copies: ?k= is enough)
+ * POST /coach/<slug>/approve     test copies only, with ?k= (the team approves on work.pickle.tours, /api/work/coaches)
  */
 const gone = () => messagePage("We couldn't find that page", "Please check the link, or call or text 1-888-774-DINK.", 404);
 const NOINDEX = { "X-Robots-Tag": "noindex", "Referrer-Policy": "no-referrer" };
@@ -28,7 +27,7 @@ export default async (req: Request, ctx: Context) => {
   const test = ctx?.deploy?.context !== "production";
 
   if (view === "approve" && req.method === "POST") {
-    if (!(await hookKeyOk(req)) && !(test && mine)) return new Response("Forbidden", { status: 403 });
+    if (!test || !mine) return new Response("Forbidden", { status: 403 });
     return Response.json(await approveCoach(ctx, c));
   }
   if (view === "agreement" && req.method === "POST") {
@@ -48,18 +47,18 @@ export default async (req: Request, ctx: Context) => {
   }
   if (req.method !== "GET" && req.method !== "HEAD") return new Response("Method not allowed", { status: 405 });
 
-  const open = !!c.approved_at || mine;
+  const open = isOn(c) || mine;
   if (!open) return gone();
   if (!view) return htmlResponse(coachPage(c), 200, NOINDEX);
   if (view === "photo") {
     const b = c.photo ? await coachStore(ctx).get(`photo/${c.token}`, { type: "arrayBuffer" }) : null;
     return b ? new Response(b, { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600" } }) : gone();
   }
+  if (view === "packet" && (mine || (c.packet && isFeatured(c)))) return htmlResponse(packetPage(c, mine), 200, NOINDEX);
   if (!mine) return gone();
   const qr = (via: string, dark = "#2E2925") => QRCode.toString(`${coachUrl(c as Coach)}?via=${via}`, { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark, light: "#ffffff" } });
   if (view === "kit") return htmlResponse(kitPage(c), 200, NOINDEX);
   if (view === "flyer") return htmlResponse(coachFlyer(c, await qr("flyer")), 200, NOINDEX);
-  if (view === "packet") return htmlResponse(packetPage(c), 200, NOINDEX);
   if (view === "agreement") return htmlResponse(agreementPage(c), 200, NOINDEX);
   return gone();
 };

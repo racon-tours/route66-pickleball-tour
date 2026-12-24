@@ -3,6 +3,7 @@ import { useBase, randomToken, slugSuffix, validEmail, cleanMessage, firstName, 
 import { STATES, BLOCKED_STATES } from "../lib/clubs.mts";
 import { type Coach, coachesOpen, addCoach, coachByMail, coachByCode, coachBySlug, coachStore, TERMS_VERSION, coachUrl, coachKitUrl } from "../lib/coach.mts";
 import { welcomeEmail, teamEmail } from "../lib/coach-pages.mts";
+import { holdCode } from "../lib/coach-code.mts";
 import { problem, trap, ok } from "../lib/problem.mts";
 
 /**
@@ -35,12 +36,13 @@ export default async (req: Request, ctx: Context) => {
   }
   if (!isDep(dep)) return no("Please choose your group's departure.");
   if (!/^[A-Z0-9]{6,12}$/.test(code)) return no("Your code needs 6 to 12 letters or numbers.");
-  if (hasLink(bio)) return no("Please leave web links out of your introduction.");
+  if (hasLink(s("bio", 700))) return no("Please leave web links out of your introduction.");
   if (s("agree", 5) !== "yes") return no("Please tick the box to agree to the Coach Program Terms.");
   if (!(await turnstileOk(req, s("cf-turnstile-response", 2048)))) return no("The spam check didn't pass. Please try again.");
   if (await coachByMail(ctx, email)) return no("That email already has a coach page. Email mike@pickle.tours and we'll help.");
   if ((await coachByCode(ctx, code)) || (await listOrgs(ctx)).some((o) => o.rally_code?.code === code))
     return no("That code is taken. Please choose another.");
+  if (/(500|750)$/.test(code)) return no("Codes ending in 500 or 750 are kept for clubs. Please choose another.");
 
   const stem = name.normalize("NFKD").replace(/[^A-Za-z ]/g, "").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 40) || "coach";
   let slug = stem.length >= 3 ? stem : `coach-${stem}`;
@@ -54,6 +56,9 @@ export default async (req: Request, ctx: Context) => {
     const h = new Uint8Array(bytes ?? new ArrayBuffer(0));
     if (!(h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff)) return no("That photo didn't work. Please try a different one.");
   }
+
+  // Last check, because it keeps the code: a club, rally or ambassador may already use it.
+  if ((await holdCode(code, email)) === "taken") return no("That code is taken. Please choose another.");
 
   const now = new Date().toISOString();
   const c: Coach = {
@@ -71,7 +76,7 @@ export default async (req: Request, ctx: Context) => {
     const desc = [`**Coach sign-up** from [pickle.tours/coaches](https://pickle.tours/coaches).`, ``,
       `Email: ${c.email} · Phone: ${c.phone} · State: ${STATES[state]}`, `Teaches at: ${c.teaches}`, `Certification: ${c.cert}`,
       `Departure: ${depText(dep)}`, `Expects: ${c.expected || "didn't say"}`, `Code: ${c.code}`, ``,
-      `**Next:** check the certification and their insurance, then approve them. Their [coach page](${coachUrl(c)}) and code stay off until then.`].join("\n");
+      `**Next:** check the certification and their insurance, then approve them on [work.pickle.tours](https://work.pickle.tours/#k/${c.slug}). Their page and code ${c.code} stay off until then.`].join("\n");
     const t = await fetch(`https://api.trello.com/1/cards?${new URLSearchParams({ key: tk, token: tt, idList: INBOUND_NEEDS_REPLY, pos: "top", name: `Coach: ${c.name}, ${c.teaches}`, desc })}`, { method: "POST" }).catch(() => null);
     if (t?.ok) card = ((await t.json()) as { shortUrl?: string }).shortUrl ?? "";
     else await problem(`coach-signup: Trello ${t?.status}`);
