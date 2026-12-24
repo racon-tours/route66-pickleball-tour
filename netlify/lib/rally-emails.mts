@@ -11,7 +11,7 @@ import { weeklyOn } from "./rally-weekly.mts";
 const BOOKING_TERMS = "https://pickle.tours/booking-terms";
 const PHONE = "1-888-774-DINK";
 
-function layout(inner: string): string {
+export function layout(inner: string): string {
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#FEEFD0">
 <div style="max-width:600px;margin:0 auto;padding:24px 18px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#14211F">
 <div style="background:#fff;border-radius:14px;padding:22px 22px 18px">${inner}</div>

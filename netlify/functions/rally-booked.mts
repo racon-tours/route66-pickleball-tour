@@ -2,6 +2,8 @@ import type { Context, Config } from "@netlify/functions";
 import { useBase, listOrgs, putOrg, rallyDeparture, depStartIso, normCode, validCode, isCodeRally, groupRate } from "../lib/rally.mts";
 import { hookKeyOk, syncRallyCode } from "../lib/rally-code.mts";
 import { problem } from "../lib/problem.mts";
+import { coachByCode, coachesOpen } from "../lib/coach.mts";
+import { countCoach } from "../lib/coach-code.mts";
 
 /**
  * POST /api/rally/booked — the club-kit Worker's count of a code rally's bookings (Mike, 18 Dec 2026: "yes" to the
@@ -27,6 +29,17 @@ export default async (req: Request, ctx: Context) => {
   const depart = String(b?.depart ?? "").slice(0, 10);
   const raw = Array.isArray(b?.orders) ? (b!.orders as unknown[]).slice(0, 200) : null;
   if (!validCode(code) || !/^\d{4}-\d{2}-\d{2}$/.test(depart) || !raw) return json({ ok: false, error: "code, depart and orders are required" }, 400);
+
+  // A coach's code (Coaches program): seats are counted, the discount never changes.
+  const coach = coachesOpen(ctx) ? await coachByCode(ctx, code) : null;
+  if (coach) {
+    if (depStartIso(coach.dep) !== depart) return json({ ok: false, error: "that coach's group is on another departure" }, 409);
+    const r = await countCoach(ctx, coach, raw.map((x) => {
+      const v = (x ?? {}) as Record<string, unknown>;
+      return { id: String(v.id ?? "").slice(0, 40), email: String(v.email ?? ""), guests: Math.max(0, Math.min(20, Math.floor(Number(v.guests) || 0))) };
+    }).filter((x) => x.id));
+    return json({ ok: true, count: r.count, rate: 500, code: "same" });
+  }
 
   const o = (await listOrgs(ctx)).find((x) => isCodeRally(x) && x.rally_code?.code === code);
   if (!o) return json({ ok: false, error: "no code rally with that code" }, 404);

@@ -215,7 +215,7 @@ function bookPanel(o: Organizer, dep: string, i = 0) {
  *  doesn't end that way stays a plain link to it. Needs WT_EMBED_JS on the page. */
 const WT_ORG = "2730022", WT_ENV = "https://pickletours.wetravel.com";
 export const WT_EMBED_JS = `<script src="https://cdn.wetravel.com/widgets/embed_checkout.js" defer></script>`;
-function wtButton(url: string, label: string) {
+export function wtButton(url: string, label: string) {
   const id = /-(\d{10})\/?$/.exec(url)?.[1];
   if (!id) return `<a class="cta cta-red" href="${esc(url || "/#book")}" target="_blank" rel="noopener">${label}</a>`;
   return `<a class="cta cta-red wtrvl-checkout_button" href="${WT_ENV}/checkout_embed?uuid=${id}&amp;wt_org=${WT_ORG}" data-env="${WT_ENV}" data-version="v0.4" data-uid="${WT_ORG}" data-uuid="${id}">${label}</a>`;

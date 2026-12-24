@@ -101,3 +101,14 @@ rally discount added. organizer subscribed by default."
 - The organizer's version leads with Share the rally and carries a message to copy and text to friends (Mike, 21 Dec 2026).
 - Header art: pickle.tours/assets/email/header-rally-report.jpg. Posts for clubs carry `<category>club</category>` in the blog feed and are skipped.
 - Test copies always have it on: `/rally-outbox?weekly=1` writes this week's issue to the test outbox.
+
+## Coaches program (built 23 Dec 2026, CLOSED)
+A coach brings a group on one departure: $500 off per person and $500 per person to the coach from the first seat; courts at 6, 12, 18 and 24 seats,
+free seats at 12 and 24, featured coach at 24. Rules at the top of `netlify/lib/coach.mts`. Sign-up form and terms: `coaches.html` and
+`coach-terms.html` in the pickle-tours repo (branch `coach-program`).
+- **Off in production until Netlify has `COACHES_OPEN=on`.** Branch previews are always open and never send real email or make a real code.
+- Sign-up makes `/coach/<slug>` (public page), `/kit`, `/flyer`, `/packet`, `/agreement`; the last four need the coach's private `?k=`.
+- The public page and code go on when the team approves: `POST /coach/<slug>/approve` with the LEADER_HOOK_KEY bearer. An Approve button on
+  work.pickle.tours is still to build.
+- Bookings are counted by the club-kit Worker through `/api/rally/booked`, like rally codes. club-kit branch `coach-program` keeps coach guests off
+  the rally welcome list; put it live first.
