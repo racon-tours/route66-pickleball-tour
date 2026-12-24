@@ -5,7 +5,7 @@
  */
 import { balanceReached, balanceDateIso, balanceDateText, depShort, niceDate } from "./rally.mts";
 import {
-  type Coach, listCoaches, putCoach, forgetCoach, freeSeats, freeSeatsReady, courtsOf, nextTier, feeSeats, isFeatured, isOn,
+  type Coach, listCoaches, putCoach, forgetCoach, freeSeats, freeSeatsReady, courtsOf, nextTier, feeSeats, isFeatured, isOn, earnsSouvenir, possessive,
   coachUrl, coachKitUrl, packetUrl, FEE_PP, OFF_PP, COURTS_MAX, TIERS,
 } from "./coach.mts";
 import { approveCoach, codeOff, releaseCode, sendPacket } from "./coach-code.mts";
@@ -41,7 +41,7 @@ export function coachView(c: Coach, courts = courtsOf(c.seats)) {
     actions.push({ action: "approve", label: "Switch back on", quiet: true, inputs: [
       { name: "cert_ok", label: "Certification is still current", type: "checkbox" }, { name: "insurance_ok", label: "Insurance is still current", type: "checkbox" }] });
   } else if (c.settled) {
-    stage = "Settled"; next = `Pay ${usd(c.settled.fee_seats * FEE_PP)} within 30 days after the departure ends, less ${usd(FEE_PP)} for anyone who didn't travel. A W-9 has to be on file first.`;
+    stage = "Settled"; next = `Pay ${usd(c.settled.fee_seats * FEE_PP)} within 30 days after the departure ends, less ${usd(FEE_PP)} for anyone who didn't travel. A W-9 has to be on file first.${earnsSouvenir(c.settled.seats) ? ` ${possessive(c.first)} group earned the customized souvenir, so have it ready for the departure.` : ""}`;
   } else if (past) {
     const owes = Math.max(0, applied - earned), more = Math.max(0, ready - applied);
     stage = "Settle now";
@@ -120,7 +120,7 @@ export async function coachAct(ctx: any, c: Coach, b: Record<string, unknown>, w
     case "settle": {
       if (!isOn(c) || c.settled || !balanceReached(c.dep)) return say("The count is settled on the balance date. Nothing was changed.", false);
       c.settled = { at: new Date().toISOString(), seats: c.seats, fee_seats: feeSeats(c) }; await putCoach(ctx, c);
-      return say(`Settled at ${many(c.seats, "seat")}.`);
+      return say(`Settled at ${many(c.seats, "seat")}.${earnsSouvenir(c.seats) ? " Order the group's customized souvenir now." : ""}`);
     }
   }
   return say("Nothing changed.", false);

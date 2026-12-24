@@ -308,7 +308,7 @@ FAQ = [
   ("What's included", [
     ("What does the price include?", "The motorcoach, ten nights of hotels, all ten pickleball sessions, three tournaments, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour."),
     ("Are dinners included?", "No, and that's on purpose. Every other evening you're loose in some of the best roadfood country in America. Each overnight has a guide to the neighborhood around the hotel — start with <a href=\"/cities/chicago\">Chicago</a>."),
-    ("What are the hotels like?", "Every night is in a hotel with a story: an 1893 athletic club in Chicago, a lakeside resort on Grand Lake in Oklahoma, a restored 1926 railway hospital in Albuquerque, the desert's first resort in La Quinta, and Art Deco on the ocean in Santa Monica."),
+    ("What are the hotels like?", "Every night is in a hotel with a story: an 1893 athletic club in Chicago, a lakeside resort on Grand Lake in Oklahoma, a restored 1926 railway hospital in Albuquerque, the desert's first resort at La Quinta Resort & Club, and Art Deco on the ocean in Santa Monica."),
     ("What's the motorcoach like?", "A full-size luxury motorcoach with a restroom on board and room to spread out."),
   ]),
   ("Booking and payment", [
@@ -454,7 +454,7 @@ SEO = {
     "faq": [
       ("Does La Quinta Resort & Club have pickleball courts?", "Yes, including lit courts. The tour plays three sessions there on each departure, and the tournament finals are played under the lights in both directions."),
       ("Is La Quinta on Route 66?", "No. It's in the Coachella Valley, south of the old road, and it's one of the tour's two resort stays. The Route 66 towns of Kingman and Seligman are on the drive."),
-      ("How long does the tour stay at La Quinta?", "Two nights in each direction: westbound Days 8–9 and eastbound Days 2–3. The April eastbound departure stays at Omni Rancho Las Palmas nearby."),
+      ("How long does the tour stay at La Quinta Resort & Club?", "Two nights in each direction: westbound Days 8–9 and eastbound Days 2–3. The April eastbound departure stays at Omni Rancho Las Palmas nearby."),
     ],
   },
   "santa-monica": {

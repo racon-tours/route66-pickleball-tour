@@ -53,7 +53,7 @@ function steps(c: Coach) {
 const SHOTS: [string, string, string][] = [
   ["chicago", "Chicago", "The Route 66 BEGIN sign on Adams Street in Chicago"], ["grand-lake", "Grand Lake", "Pickleball courts at Shangri-La Resort on Grand Lake at sunset"],
   ["amarillo", "Amarillo", "The spray-painted cars of Cadillac Ranch outside Amarillo"], ["albuquerque", "Albuquerque", "Hot-air balloons over Hotel Parq Central in Albuquerque"],
-  ["la-quinta", "La Quinta", "The pool at La Quinta Resort and Club with mountains behind"], ["santa-monica", "Santa Monica", "Santa Monica Pier and the Ferris wheel at sunset"],
+  ["la-quinta", "La Quinta Resort &amp; Club", "The pool at La Quinta Resort and Club with mountains behind"], ["santa-monica", "Santa Monica", "Santa Monica Pier and the Ferris wheel at sunset"],
 ];
 const shots = (dep: string) => (isWest(dep) ? SHOTS : [...SHOTS].reverse())
   .map(([f, name, alt]) => `<figure><img src="/assets/cities/${f}.webp" alt="${alt}" loading="lazy"><figcaption>${name}</figcaption></figure>`).join("");
@@ -86,7 +86,7 @@ export function coachPage(c: Coach) {
     <h3>Afternoons are the road.</h3>
     <p>You ride a luxury motorcoach with room to spread out, wifi and huge windows. We stop every couple of hours for the good stuff: Cadillac Ranch, the Blue Whale, neon signs and small-town museums.</p>
     <h3>Evenings are yours.</h3>
-    <p>You&rsquo;ll stay in historic hotels in neighborhoods made for a night out. Twice we stop for two nights at a resort: Shangri-La on Grand Lake in Oklahoma, and La Quinta in the California desert.</p>
+    <p>You&rsquo;ll stay in historic hotels in neighborhoods made for a night out. Twice we stop for two nights at a resort: Shangri-La on Grand Lake in Oklahoma, and La Quinta Resort &amp; Club in the California desert.</p>
     <h2>What&rsquo;s included.</h2>
     <p>The motorcoach, ten nights of hotels, all the pickleball, three tournaments, breakfast and lunch every day, the Kickoff Reception and the Farewell Happy Hour. Airfare and dinners are on you. A $500 deposit holds your seat.</p>
     <p><a href="/itinerary">See the day-by-day plan</a></p>
@@ -113,11 +113,15 @@ ${INFO_SECTION}`;
 }
 
 /** Draws the post and story: the "Who's coming with me?" headline stays (Mike, 24 Dec 2026: "i didn't want the headline replaced"), with his
- *  "Join Coach ..." line under it, this coach's face, date and code. */
+ *  "Join Coach ..." line under it, date and code. The tour shield is the big picture and the coach's photo the small one at its corner
+ *  (Mike, 24 Dec 2026: "reverse the photo and the shield logo placement"); no photo, shield alone.
+ *  "Join" is a smaller angled script word (Mike, same day). */
 const KIT_JS = `
 var W={post:[1080,1350],story:[1080,1920]};
 function load(s){return new Promise(function(r){if(!s)return r(null);var i=new Image();i.onload=function(){r(i)};i.onerror=function(){r(null)};i.src=s;});}
 function line(x,t,cx,y,size,max,fam,color){do{x.font=fam.replace('SZ',size);size-=2;}while(x.measureText(t).width>max&&size>18);x.fillStyle=color;x.fillText(t,cx,y);}
+function join(x,t,cx,y,size,max,fam){var j,n,g;do{x.font="400 "+Math.round(size*.8)+"px Yesteryear";j=x.measureText('Join').width;x.font=fam.replace('SZ',size);n=x.measureText(t).width;g=size*.22;size-=2;}while(j+g+n>max&&size>18);size+=2;
+ var l=cx-(j+g+n)/2;x.fillStyle='#C51D1A';x.fillText(t,l+j+g+n/2,y);x.save();x.translate(l+j/2,y-size*.14);x.rotate(-.2);x.font="400 "+Math.round(size*.8)+"px Yesteryear";x.fillStyle='#0135A4';x.fillText('Join',0,0);x.restore();}
 function draw(cv,kind,logo,photo){
  var w=W[kind][0],h=W[kind][1],x=cv.getContext('2d'),s=kind==='story',cx=w/2;cv.width=w;cv.height=h;x.textAlign='center';x.textBaseline='alphabetic';
  var P="700 SZpx 'Passion One'",B="700 SZpx 'Barlow Condensed'";
@@ -125,10 +129,9 @@ function draw(cv,kind,logo,photo){
  [['#C51D1A',0],['#F2B51D',16],['#04421D',32]].forEach(function(b){x.fillStyle=b[0];x.fillRect(0,24+b[1],w,16);x.fillRect(0,h-88+b[1],w,16);});
  var y=s?290:172;line(x,"WHO'S COMING",cx,y,s?180:140,w-110,P,'#04421D');line(x,'WITH ME?',cx,y+(s?152:116),s?180:140,w-110,P,'#C51D1A');
  var r=s?225:140,cy=y+(s?430:290);
- if(photo){var m=Math.min(photo.width,photo.height);x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(photo,(photo.width-m)/2,(photo.height-m)/2,m,m,cx-r,cy-r,2*r,2*r);x.restore();x.lineWidth=12;x.strokeStyle='#0135A4';x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
-  if(logo){var lh=r*.95,lw=lh*logo.width/logo.height;x.drawImage(logo,cx+r*.42,cy+r*.18,lw,lh);}}
- else if(logo){var h2=2*r,w2=h2*logo.width/logo.height;x.drawImage(logo,cx-w2/2,cy-r,w2,h2);}
- y=cy+r+(s?112:82);line(x,'Join Coach '+K.name,cx,y,s?92:76,w-120,B,'#C51D1A');y+=s?92:72;line(x,K.when,cx,y,s?88:72,w-140,B,'#0135A4');line(x,'for an 11-day pickleball adventure',cx,y+(s?76:60),s?64:52,w-140,B,'#2E2925');
+ if(logo){var h2=2*r,w2=h2*logo.width/logo.height;x.drawImage(logo,cx-w2/2,cy-r,w2,h2);}
+ if(photo){var m=Math.min(photo.width,photo.height),pr=logo?r*.56:r,px=logo?cx+r*.95:cx,py=logo?cy+r-pr-6:cy;x.save();x.beginPath();x.arc(px,py,pr,0,7);x.clip();x.drawImage(photo,(photo.width-m)/2,(photo.height-m)/2,m,m,px-pr,py-pr,2*pr,2*pr);x.restore();x.lineWidth=12;x.strokeStyle='#0135A4';x.beginPath();x.arc(px,py,pr,0,7);x.stroke();}
+ y=cy+r+(s?112:82);join(x,'Coach '+K.name,cx,y,s?92:76,w-120,B);y+=s?92:72;line(x,K.when,cx,y,s?88:72,w-140,B,'#0135A4');line(x,'for an 11-day pickleball adventure',cx,y+(s?76:60),s?64:52,w-140,B,'#2E2925');
  var tw=s?820:760,th=s?300:232,ty=y+(s?120:88);x.fillStyle='#C51D1A';x.beginPath();x.roundRect(cx-tw/2,ty,tw,th,18);x.fill();
  x.fillStyle='#FFF4E0';for(var i=0;i<8;i++){[cx-tw/2,cx+tw/2].forEach(function(e){x.beginPath();x.arc(e,ty+th*(i+.5)/8,9,0,7);x.fill();});}
  line(x,'BOOK WITH CODE',cx,ty+th*.27,s?58:48,tw-90,B,'#fff');line(x,K.code,cx,ty+th*.63,s?112:90,tw-90,P,'#E7FB20');line(x,'FOR OUR GROUP PRICE',cx,ty+th*.88,s?58:48,tw-90,B,'#fff');
@@ -136,7 +139,7 @@ function draw(cv,kind,logo,photo){
  line(x,'#ad',cx,fy+(s?62:44),s?46:38,w-120,"700 SZpx 'Barlow Condensed'",'#2E2925');
  line(x,'Pickle Dot Tours \\u00b7 CST 2175274-50 \\u00b7 Fla. Seller of Travel Reg. No. ST150318 \\u00b7 WA UBI 606297094',cx,h-(s?130:102),s?24:19,w-120,"400 SZpx 'Atkinson Hyperlegible Next'",'#2E2925');
 }
-Promise.all([document.fonts.load("700 60px 'Passion One'"),document.fonts.load("700 60px 'Barlow Condensed'"),document.fonts.load("400 30px 'Atkinson Hyperlegible Next'"),load('/assets/route66-pickleball-tour-logo.png'),load(K.photo)]).then(function(a){
+Promise.all([document.fonts.load("700 60px 'Passion One'"),document.fonts.load("700 60px 'Barlow Condensed'"),document.fonts.load("400 30px 'Atkinson Hyperlegible Next'"),load('/assets/route66-pickleball-tour-logo.png'),load(K.photo),document.fonts.load("400 60px Yesteryear")]).then(function(a){
  document.querySelectorAll('canvas[data-k]').forEach(function(cv){draw(cv,cv.dataset.k,a[3],a[4]);});document.body.dataset.kit='ready';});
 document.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
  if(b.dataset.save){document.querySelector('canvas[data-k="'+b.dataset.save+'"]').toBlob(function(bl){var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=K.code+'-'+b.dataset.save+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);},'image/png');}
@@ -250,6 +253,7 @@ export const tierEmail = (c: Coach, to: string) => {
     ...(to === c.email ? [`Hi ${c.first},`] : [`${c.name}, code ${c.code}, ${depText(c.dep)}.`]),
     `${c.seats} seats are booked with ${to === c.email ? "your" : "the"} code. This step brings: ${t.coach.charAt(0).toLowerCase() + t.coach.slice(1)}.`,
     ...(freeSeats(c.seats) && !c.contract ? [(to === c.email ? ["To claim your free seat, please", "sign the coach agreement", coachSignUrl(c)] : "The agreement isn't signed yet, so don't apply a free seat.") as any] : []),
+    ...(to !== c.email && t.at === 18 ? ["Pick the souvenir now if you like, but order it after the count is settled on the balance date."] : []),
     ...(to !== c.email && t.at === 24 ? [["Send their packet to every passenger from", "Coaches on work.pickle.tours", `https://work.pickle.tours/#k/${c.slug}`] as any] : []),
   ]);
 };

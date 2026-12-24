@@ -3,7 +3,7 @@
  *   - from the first seat, everyone in the group saves $500 per person with the coach's code and the coach earns $500
  *     per person who travels ("c", both; "starts immediately")
  *   - 6 seats, the coach's own included: their own court for half of each regular club session
- *   - 12: a second court, and the coach's own seat is free        - 18: a third court
+ *   - 12: a second court, and the coach's own seat is free        - 18: a third court and a customized souvenir for the group (Mike, 24 Dec 2026)
  *   - 24: a fourth court, a second free seat, and they are a featured coach: they teach the small group clinics their
  *     way for half of each session, and every passenger on the departure gets their packet
  *   - the coach's page and "join me" kit are co-branded right away; the contract is e-signed before any free seat
@@ -11,7 +11,7 @@
  * Claude's choices until Mike says otherwise: no fee on the coach's own seat or on free seats; the code and the public
  * page switch on when the team presses Approve; Florida coaches wait; four coach courts per departure in all.
  *
- * CLOSED in production until Netlify has COACHES_OPEN=on. Test copies are always open, send no real email, make no
+ * Open since 24 Dec 2026 (Mike). Production needs COACHES_OPEN=on in Netlify. Test copies are always open, send no real email, make no
  * WeTravel code and keep their own records.
  *
  * Storage: Netlify Blobs "coaches" (production) or "coaches-preview".
@@ -24,14 +24,14 @@ import { base, isProduction, isLive, sha256Hex, depShort, depStart, isWest } fro
 export const OFF_PP = 500;      // dollars per person the group saves
 export const FEE_PP = 500;      // dollars per person the coach earns
 export const COURTS_MAX = 4;    // coach courts per departure, all coaches together
-export const TERMS_VERSION = "2026-12-24-draft";
+export const TERMS_VERSION = "2026-12-24.2";
 export const TERMS_URL = "https://pickle.tours/coach-terms";
 
 export interface Tier { at: number; short: string; coach: string }
 export const TIERS: Tier[] = [
   { at: 6, short: "Your own court", coach: "Your own court for half of each regular club session" },
   { at: 12, short: "Your seat is free", coach: "Your seat is free, and you get a second court" },
-  { at: 18, short: "A third court", coach: "A third court" },
+  { at: 18, short: "A third court and the souvenir", coach: "A third court, and a customized souvenir for your group" },
   { at: 24, short: "Featured coach", coach: "A fourth court, a second free seat, and you're the featured coach on the departure" },
 ];
 
@@ -99,6 +99,8 @@ export const tierOf = (seats: number) => [...TIERS].reverse().find((t) => seats 
 export const nextTier = (seats: number) => TIERS.find((t) => seats < t.at) ?? null;
 export const courtsOf = (seats: number) => TIERS.filter((t) => seats >= t.at).length;
 export const freeSeats = (seats: number) => (seats >= 24 ? 2 : seats >= 12 ? 1 : 0);
+/** The group's customized souvenir. It is made after the count is final, 75 days out. */
+export const earnsSouvenir = (seats: number) => seats >= 18;
 export const isFeatured = (c: Coach) => c.seats >= 24;
 /** The public page and code are on. */
 export const isOn = (c: Coach) => !!c.approved_at && !c.off_at;

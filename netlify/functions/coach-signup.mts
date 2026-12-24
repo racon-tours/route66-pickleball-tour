@@ -44,10 +44,6 @@ export default async (req: Request, ctx: Context) => {
     return no("That code is taken. Please choose another.");
   if (/(500|750)$/.test(code)) return no("Codes ending in 500 or 750 are kept for clubs. Please choose another.");
 
-  const stem = name.normalize("NFKD").replace(/[^A-Za-z ]/g, "").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 40) || "coach";
-  let slug = stem.length >= 3 ? stem : `coach-${stem}`;
-  while (await coachBySlug(ctx, slug)) slug = `${stem}-${slugSuffix(3)}`;
-
   // The browser shrinks the photo to a JPEG first, so anything else is refused.
   const photo = form.get("photo");
   let bytes: ArrayBuffer | null = null;
@@ -60,11 +56,21 @@ export default async (req: Request, ctx: Context) => {
   // Last check, because it keeps the code: a club, rally or ambassador may already use it.
   if ((await holdCode(code, email)) === "taken") return no("That code is taken. Please choose another.");
 
+  const c = await saveSignup(ctx, { name, email, phone, state, teaches, cert, bio, dep, code, dupr: s("dupr", 20), expected: s("expected", 20) }, bytes,
+    { version: TERMS_VERSION, ip: clientIp(req), ua: (req.headers.get("user-agent") ?? "").slice(0, 300) });
+  return json({ ok: true, kit: coachKitUrl(c) });
+};
+
+/** Everything after the checks: the record, the photo, the Inbound card and the two emails. */
+export async function saveSignup(ctx: any, f: Pick<Coach, "name" | "email" | "phone" | "state" | "teaches" | "cert" | "bio" | "dep" | "code" | "dupr" | "expected">,
+  bytes: ArrayBuffer | null, terms: Omit<Coach["terms"], "at">): Promise<Coach> {
+  const stem = f.name.normalize("NFKD").replace(/[^A-Za-z ]/g, "").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 40) || "coach";
+  let slug = stem.length >= 3 ? stem : `coach-${stem}`;
+  while (await coachBySlug(ctx, slug)) slug = `${stem}-${slugSuffix(3)}`;
+
   const now = new Date().toISOString();
   const c: Coach = {
-    token: randomToken(20), slug, name, first: firstName(name), email, phone, state, teaches, cert, bio, dep, code,
-    dupr: s("dupr", 20), expected: s("expected", 20), photo: !!bytes, seats: 0,
-    terms: { version: TERMS_VERSION, at: now, ip: clientIp(req), ua: (req.headers.get("user-agent") ?? "").slice(0, 300) },
+    ...f, token: randomToken(20), slug, first: firstName(f.name), photo: !!bytes, seats: 0, terms: { ...terms, at: now },
     created_at: now, updated_at: now,
   };
   if (bytes) await coachStore(ctx).set(`photo/${c.token}`, bytes);
@@ -74,8 +80,8 @@ export default async (req: Request, ctx: Context) => {
   const tk = Netlify.env.get("TRELLO_KEY"), tt = Netlify.env.get("TRELLO_TOKEN");
   if (ctx?.deploy?.context === "production" && tk && tt) {
     const desc = [`**Coach sign-up** from [pickle.tours/coaches](https://pickle.tours/coaches).`, ``,
-      `Email: ${c.email} · Phone: ${c.phone} · State: ${STATES[state]}`, `Teaches at: ${c.teaches}`, `Certification: ${c.cert}`,
-      `Departure: ${depText(dep)}`, `Expects: ${c.expected || "didn't say"}`, `Code: ${c.code}`, ``,
+      `Email: ${c.email} · Phone: ${c.phone} · State: ${STATES[c.state]}`, `Teaches at: ${c.teaches}`, `Certification: ${c.cert}`,
+      `Departure: ${depText(c.dep)}`, `Expects: ${c.expected || "didn't say"}`, `Code: ${c.code}`, ``,
       `**Next:** check the certification and their insurance, then approve them on [work.pickle.tours](https://work.pickle.tours/#k/${c.slug}). Their page and code ${c.code} stay off until then.`].join("\n");
     const t = await fetch(`https://api.trello.com/1/cards?${new URLSearchParams({ key: tk, token: tt, idList: INBOUND_NEEDS_REPLY, pos: "top", name: `Coach: ${c.name}, ${c.teaches}`, desc })}`, { method: "POST" }).catch(() => null);
     if (t?.ok) card = ((await t.json()) as { shortUrl?: string }).shortUrl ?? "";
@@ -84,7 +90,7 @@ export default async (req: Request, ctx: Context) => {
   await send(ctx, welcomeEmail(c));
   await send(ctx, { ...teamEmail(c, card), to: Netlify.env.get("CLUB_ALERT_TO") || "mike@pickle.tours" });
   ok("coach-signup", { code: c.code });
-  return json({ ok: true, kit: coachKitUrl(c) });
-};
+  return c;
+}
 
 export const config: Config = { path: "/api/coach-signup" };
