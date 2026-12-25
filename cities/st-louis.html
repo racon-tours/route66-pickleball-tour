@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -469,6 +473,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/st-louis-hotel.webp" alt="The Chase Park Plaza hotel tower above Forest Park" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Royal Sonesta Chase Park Plaza</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/st-louis-neighborhood.webp" alt="The Saint Louis Art Museum in Forest Park, across the street" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Saint_Louis_Art_Museum_(SLAM).jpg" rel="nofollow noopener" target="_blank">Photo: Perpigfr / CC BY-SA 4.0</a></figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/st-louis-landmark.webp" alt="The Saint Louis Art Museum at dusk, with the Apotheosis of St. Louis statue in front" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Apotheosis_of_St.Louis_(Dusk).jpg" rel="nofollow noopener" target="_blank">Photo: That American (CC BY-SA 4.0)</a></figcaption></figure></div>
     <div class="hotel-gallery"><h2>Inside your hotel</h2><div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/st-louis-hotel-2.webp" alt="The lobby of the Chase Park Plaza" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Royal Sonesta Chase Park Plaza</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/st-louis-hotel-3.webp" alt="A king guestroom at the Chase Park Plaza" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Royal Sonesta Chase Park Plaza</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/st-louis-hotel-4.webp" alt="The courtyard patio and pool beneath the Chase Park Plaza tower" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Royal Sonesta Chase Park Plaza</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/st-louis-hotel-5.webp" alt="The Chase Club bar at the Chase Park Plaza" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Royal Sonesta Chase Park Plaza</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/st-louis-hotel-6.webp" alt="The bar at The Preston in the Chase Park Plaza" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of Royal Sonesta Chase Park Plaza</figcaption></figure></div></div>
     <div class="play-note"><h2>Pickleball on this stop</h2><p>Both directions play a morning session in the St. Louis area before the road: westbound on the morning you leave for Missouri and the Ozarks, eastbound on the last morning before Chicago.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 here</h2><div class="pick"><h3>Ted Drewes Frozen Custard</h3><span class="where">6726 Chippewa St. — about 15 minutes by car</span><p>A Route 66 institution since 1941. Order a concrete, so thick they hand it to you upside down.</p></div><div class="pick"><h3>Chain of Rocks Bridge</h3><span class="where">North of the city — about 25 minutes by car</span><p>Route 66&#x27;s old Mississippi crossing, with a famous 22-degree bend midstream. It&#x27;s a walking and cycling bridge now.</p></div></div>
 <div class="picks"><h2>Inside the hotel</h2><div class="pick"><h3>The Tenderloin Room</h3><span class="where">In the hotel</span><p>A St. Louis steakhouse institution, all dark wood and white tablecloths.</p></div><div class="pick"><h3>Chase Club</h3><span class="where">In the hotel</span><p>Gastropub menu, a big bar and a patio by the pool with an outdoor fireplace.</p></div><div class="pick"><h3>Chase Park Plaza Cinemas</h3><span class="where">In the hotel</span><p>A real movie theater downstairs. Catch a film after dinner without stepping outside.</p></div></div>
 <div class="picks"><h2>Dinner nearby</h2><div class="pick"><h3>Brasserie by Niche</h3><span class="where">4580 Laclede Ave. — about 5 minutes on foot</span><p>A French bistro from one of the city&#x27;s best chefs: steak frites, mussels, roast chicken.</p></div><div class="pick"><h3>Bar Italia</h3><span class="where">13 Maryland Plaza — about 5 minutes on foot</span><p>A neighborhood Italian fixture with a big sidewalk patio.</p></div><div class="pick"><h3>Vicia</h3><span class="where">Cortex district — a short ride</span><p>Vegetable-forward tasting menus, recognized nationally. Worth a reservation.</p></div></div>
@@ -526,8 +531,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -551,6 +556,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

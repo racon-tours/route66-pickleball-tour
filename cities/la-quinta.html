@@ -423,6 +423,10 @@
   .gform button:disabled{opacity:.6}
   .gform [role=status]{margin:.8rem 0 0;font-weight:700;color:var(--green)}
   @media(max-width:640px){.gform .grid,.gform .depcols{grid-template-columns:1fr}}
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 </style>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -470,6 +474,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/la-quinta-hotel.webp" alt="Spanish-style casitas at golden hour at La Quinta Resort &amp; Club" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of La Quinta Resort &amp; Club</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/la-quinta-neighborhood.webp" alt="Palms and arcades in Old Town La Quinta" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Old_town_la_quinta.jpg" rel="nofollow noopener" target="_blank">Photo: Mrsam678 / CC BY-SA 4.0</a></figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/la-quinta-landmark.webp" alt="Route 66 storefronts in Seligman, Arizona" width="1200" height="900" loading="lazy" decoding="async"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Seligman,_Arizona_on_Route_66_(48443618706).jpg" rel="nofollow noopener" target="_blank">Photo: Mike McBey / CC BY 2.0</a></figcaption></figure></div>
     <div class="hotel-gallery"><h2>Inside your hotel</h2><div class="photos"><figure class="g-photo"><img src="/assets/cities/guide/la-quinta-hotel-2.webp" alt="A pool beneath the Santa Rosa Mountains at La Quinta Resort &amp; Club" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of La Quinta Resort &amp; Club</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/la-quinta-hotel-3.webp" alt="The lounge at Morgan&#x27;s in the Desert, La Quinta Resort &amp; Club" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of La Quinta Resort &amp; Club</figcaption></figure><figure class="g-photo"><img src="/assets/cities/guide/la-quinta-hotel-4.webp" alt="Players meeting at the net on the La Quinta Resort &amp; Club courts" width="1200" height="900" loading="lazy" decoding="async"><figcaption>Photo courtesy of La Quinta Resort &amp; Club</figcaption></figure></div></div>
     <div class="play-note"><h2>Pickleball on this stop</h2><p>Three sessions over two nights on the resort&#x27;s courts, including a complete tournament in one day: opening rounds in the cool of the morning, finals under the lights in the evening with the whole tour courtside. Westbound, it&#x27;s blind doubles. Eastbound, it&#x27;s team doubles.</p></div>
+<p class="otr-nudge"><a href="#on-the-road" data-cta="city-otr-line">Get this day by day in your inbox</a></p>
 <div class="picks"><h2>Route 66 on the way</h2><div class="pick"><h3>Arizona Route 66 Museum</h3><span class="where">Kingman, Arizona — on the drive</span><p>The old road&#x27;s history in Arizona, in Kingman&#x27;s 1907 powerhouse.</p></div><div class="pick"><h3>Angel Delgadillo&#x27;s barbershop</h3><span class="where">Seligman, Arizona — on the drive</span><p>The barber who started the movement to save Route 66, and the gift shop that keeps the story going.</p></div></div>
 <div class="picks"><h2>Eat and drink on the resort</h2><div class="pick"><h3>Morgan&#x27;s in the Desert</h3><span class="where">Resort</span><p>The signature restaurant, dinner only, with live music on weekends. Book this one ahead.</p></div><div class="pick"><h3>TWENTY6</h3><span class="where">Resort</span><p>Relaxed American bistro and bar.</p></div><div class="pick"><h3>Adobe Grill</h3><span class="where">Resort</span><p>Mexican food and more than 100 tequilas on a terrace facing the mountains.</p></div><div class="pick"><h3>Ernie&#x27;s</h3><span class="where">Resort</span><p>Sports bar and a hearty breakfast.</p></div></div>
 <div class="picks"><h2>Unwind</h2><div class="pick"><h3>The pools</h3><span class="where">All over the property</span><p>More than 40 of them. Wander until you find a quiet one.</p></div><div class="pick"><h3>Spa La Quinta*</h3><span class="where">Resort</span><p>The valley&#x27;s famous spa. Treatments book up — reserve before you arrive.</p></div><div class="pick"><h3>Golf*</h3><span class="where">Next to the resort</span><p>The Mountain and Dunes courses start steps from the casitas.</p></div></div>
@@ -528,8 +533,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="city-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="city-email">Email me prices and dates</a>
   </div>
 </section>
 <footer class="pdt-foot">
@@ -553,6 +558,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>

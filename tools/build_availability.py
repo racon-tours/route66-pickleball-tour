@@ -123,6 +123,7 @@ fares_js = """<script>
 </script>"""
 tail = tail[:a] + fares_js + tail[b:]
 
-page = head + '<main id="main">\n' + book + "\n\n" + otr + "\n\n" + live + "\n</main>\n\n" + tail
+# Zoom before On the Road: readers here have questions (Mike, 24 Dec 2026).
+page = head + '<main id="main">\n' + book + "\n\n" + live + "\n\n" + otr + "\n</main>\n\n" + tail
 (ROOT / "availability.html").write_text(page, encoding="utf-8")
 print("wrote availability.html", len(page))
