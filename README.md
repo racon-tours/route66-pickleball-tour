@@ -141,4 +141,9 @@ The city keeps its own name ("La Quinta, California", "Old Town La Quinta").
 Mike: "I want this entirely operable from the cloud asap", then "1. go". `club-sync` runs every 5 minutes and replaces the Mac mini's 15-minute job
 (pickle-ops `clubs/clubs.py sync`). A club whose card is in **Declined** on Club Pipeline loses its link, and its address and code are free again; a confirmed
 club's kit page is linked on its card once. Kits are no longer copied to Drive. It doesn't touch codes in WeTravel. If Trello doesn't answer, nothing changes and
-one "Website problem" email goes out per hour. Code `lib/club-sync.mts`, test `node --experimental-strip-types --test "tools/tests/*.test.mjs"`.
+one "Website problem" email goes out per hour. Code `lib/club-sync.mts`, tests `npx tsx --test "tools/tests/*.test.mjs"`.
+
+**Club sign-ups go straight to work.pickle.tours** (same plan, step 3): `club-signup` saves the club with `meta.work = "waiting"` and knocks on
+work.pickle.tours, which reads `/api/work/clubs`, saves the club and makes its Club Pipeline card. If it hasn't picked a sign-up up after 20 minutes,
+`club-sync` makes the card from here, as before, and Mike gets an alert. Code: `netlify/lib/club-card.mts`.
+

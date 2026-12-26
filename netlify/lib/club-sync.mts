@@ -4,11 +4,13 @@
  *
  *   Card in Declined              → the club's link comes down and its address and code are free again.
  *   Signed up, email confirmed    → its kit page is linked on the card once, as soon as the kit exists.
+ *   Signed up over 20 minutes ago, and work.pickle.tours never picked it up → its card is made from here (club-card.mts).
  *
  * Copies of kits are no longer saved to Drive (same go). Nothing is ever emailed from here. A card moved back out of
  * Declined doesn't bring the club back: it signs up again.
  */
 import { listClubs, getClub, putClub, declineClub } from "./clubs.mts";
+import { waiting, makeCard, FALLBACK_MINUTES } from "./club-card.mts";
 import { problem } from "./problem.mts";
 
 const DECLINED_LIST = "6adae730acb4740ad2898f4f"; // Club Pipeline → Declined
@@ -19,7 +21,7 @@ export async function clubSync(ctx: any, key: string, token: string) {
   const auth = `key=${key}&token=${token}`;
   const t = (path: string, init: RequestInit = {}) =>
     fetch(`https://api.trello.com/1/${path}${path.includes("?") ? "&" : "?"}${auth}`, { ...init, signal: AbortSignal.timeout(15000) });
-  const out = { declined: [] as string[], linked: [] as string[] };
+  const out = { declined: [] as string[], linked: [] as string[], carded: [] as string[] };
 
   // An error here must never look like "no cards", or like "every card".
   const r = await t(`lists/${DECLINED_LIST}/cards?filter=all&fields=id`);
@@ -29,8 +31,15 @@ export async function clubSync(ctx: any, key: string, token: string) {
   const declined = new Set(cards.map((c: any) => c.id));
 
   for (const c of await listClubs(ctx)) {
-    if (!c.trello_card_id || c.status === "declined") continue;
+    if (c.status === "declined") continue;
     try {
+      if (!c.trello_card_id) {
+        if (!waiting(c) || c.meta?.work_saved || Date.now() - Date.parse(c.created_at) < FALLBACK_MINUTES * 60e3) continue;
+        await makeCard(ctx, c, key, token);
+        out.carded.push(c.club_name);
+        await problem("club-sync: work.pickle.tours didn't pick up a club sign-up, so its Trello card was made the old way", c.club_name);
+        continue;
+      }
       if (declined.has(c.trello_card_id)) {
         await declineClub(ctx, c.token);
         out.declined.push(c.club_name);

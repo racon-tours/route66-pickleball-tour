@@ -5,6 +5,7 @@ import {
 } from "../lib/clubs.mts";
 import { registerPage, registeredPage, notFound } from "../lib/pages.mts";
 import { problem, trap, ok } from "../lib/problem.mts";
+import { knockWork } from "../lib/club-card.mts";
 
 /**
  * Self-serve club registration (step B of club onboarding).
@@ -12,9 +13,8 @@ import { problem, trap, ok } from "../lib/problem.mts";
  *   Main path (30 Nov 2026): the public landing page pickle.tours/clubs carries this same form and posts here
  *           with from=pickle.tours; on success the browser goes to pickle.tours/clubs-thanks. One step does it all:
  *           short name (link + code), address, contact, agreement, and the MailerLite subscriber with its
- *           club_name / club_code / club_link fields. The Trello card it opens is what triggers the promo kit:
- *           the hourly "Club kit production" scheduled task copies the Canva flyer + email graphic, fills them,
- *           files PDF/PNG in Drive and comments the links on the card.
+ *           club_name / club_code / club_link fields. The club goes straight to work.pickle.tours, which makes its
+ *           Club Pipeline card (24 Dec 2026; ../lib/club-card.mts). The kit is made by the club-kit Worker.
  *   Step A  (older path) Club or pro joins the "Pickle Dot Tours — Club Affiliates" MailerLite list; the welcome
  *           email's "Register for referral commission" button links to /clubs/register?email=<their email>.
  *   Step B  GET /clubs/register shows the form; POST /api/club-signup saves it:
@@ -22,7 +22,7 @@ import { problem, trap, ok } from "../lib/problem.mts";
  *             - club address and contact details (they become the Tour Amigo partner record)
  *             - agreement to the Club Referral Agreement (signer, title, time, IP, version)
  *           The club is saved as active (its link works), the MailerLite subscriber is tagged with the code,
- *           a card opens on Trello "Club Affiliates → Active" and Mike gets an email.
+ *           work.pickle.tours saves it and opens its card in Club Pipeline › Registered, and Mike gets an email.
  *   Step C  Claude adds the partner and creates the code in Tour Amigo (club-partner-onboarding skill), then
  *           moves the card to Onboarded; the Mac sync (~/dev/pickle-ops/clubs/clubs.py) then emails the kit.
  *
@@ -37,31 +37,6 @@ const registrationOpen = (ctx: Context) =>
 const ML = "https://connect.mailerlite.com/api";
 const ML_GROUP = "Pickle Dot Tours — Club Affiliates";
 const ML_FORM = "https://assets.mailerlite.com/jsonp/2737371/forms/203232587911529667/subscribe"; // Club & Pro Partners form (double opt-in)
-const TRELLO_ACTIVE_LIST = "6adae72f79e9a73bc71cd928"; // Club Affiliates → Active
-const CLUB_PIPELINE_BOARD = "6adae7249e2c77f050ef0bab"; // Club Pipeline board (outreach cards live here)
-// Hosts too generic to identify a club by (a Facebook page, a link page, a free site builder).
-const GENERIC_HOSTS = /(^|\.)(facebook\.com|fb\.com|instagram\.com|linktr\.ee|google\.com|sites\.google\.com|wixsite\.com|squarespace\.com|godaddysites\.com|weebly\.com|playbypoint\.com|courtreserve\.com|pickleheads\.com|places\.singleplatform\.com)$/i;
-
-/** Mike, 8 Dec 2026: a club that signs up after cold outreach already has a card on Club Pipeline.
- * Find it by website host or contact email so the sign-up lands on that card instead of a duplicate. */
-async function findOutreachCard(tk: string, tt: string, website: string, email: string) {
-  let host = "";
-  try { host = website ? new URL(website).hostname.replace(/^www\./i, "").toLowerCase() : ""; } catch { host = ""; }
-  if (GENERIC_HOSTS.test(host)) host = "";
-  const em = (email || "").toLowerCase();
-  if (!host && !em) return null;
-  const q = new URLSearchParams({ key: tk, token: tt, fields: "name,desc", filter: "open" });
-  const r = await fetch(`https://api.trello.com/1/boards/${CLUB_PIPELINE_BOARD}/cards?${q}`);
-  if (!r.ok) { await problem(`club-signup: Trello search ${r.status}`); return null; }
-  const cards = (await r.json()) as { id: string; name: string; desc: string }[];
-  const hostRe = host ? new RegExp(`(^|[^a-z0-9.-])(www\\.)?${host.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9-]|\\.[a-z0-9])`, "i") : null;
-  for (const c of cards) {
-    const hay = `${c.name}\n${c.desc}`;
-    if (/self-signup/.test(hay)) continue; // already a sign-up card
-    if ((hostRe && hostRe.test(hay)) || (em && hay.toLowerCase().includes(em))) return c;
-  }
-  return null;
-}
 const PICKLE_THANKS = "https://pickle.tours/clubs-thanks"; // the pickle.tours/clubs form posts here with from=pickle.tours
 const redirect = (to: string) => new Response(null, { status: 303, headers: { Location: to } });
 
@@ -185,8 +160,7 @@ async function submit(req: Request, ctx: Context) {
     rec.registration!.mailerlite_ok = false;
   }
 
-  // Trello card on Club Affiliates → Active. Everything Tour Amigo needs is on it.
-  const tk = Netlify.env.get("TRELLO_KEY"), tt = Netlify.env.get("TRELLO_TOKEN");
+  // The club's card text. work.pickle.tours saves the club first and then puts this on Club Pipeline (Mike, 24 Dec 2026: go).
   const desc = [
     `**${v.club_name}** · self-signup ${now.slice(0, 10)}`,
     ``,
@@ -210,31 +184,9 @@ async function submit(req: Request, ctx: Context) {
       ? `**ON HOLD (${v.state}):** link is off and no kit goes out until our ${STATES[v.state]} seller-of-travel registration clears. Then run \`clubs.py release ${v.state}\` on the Mac.`
       : `**Next:** nothing. Once they confirm their email, the club-kit Worker makes the kit and creates ${code} ($${P.amount} off per person) in WeTravel.`,
   ].join("\n");
-  if (tk && tt && isProduction(ctx)) {
-    try {
-      const name = `${held ? `HOLD (${v.state}) · ` : ""}${v.club_name} — ${code}`;
-      const prior = await findOutreachCard(tk, tt, website, v.email).catch(() => null);
-      if (prior) {
-        // Reuse the outreach card: sign-up details on top, the outreach notes kept underneath.
-        const merged = `${desc}\n\n---\n**Outreach before sign-up (was \"${prior.name}\"):**\n${prior.desc}`.slice(0, 16000);
-        const q = new URLSearchParams({ key: tk, token: tt, idList: TRELLO_ACTIVE_LIST, pos: "top", name, desc: merged });
-        const r = await fetch(`https://api.trello.com/1/cards/${prior.id}?${q}`, { method: "PUT" });
-        if (r.ok) {
-          rec.trello_card_id = prior.id;
-          const cq = new URLSearchParams({ key: tk, token: tt,
-            text: `${v.club_name} signed up ${now.slice(0, 10)} (code ${code}). This outreach card was matched by its website or email and moved here, so there's no second card.` });
-          await fetch(`https://api.trello.com/1/cards/${prior.id}/actions/comments?${cq}`, { method: "POST" }).catch(() => null);
-        } else await problem(`club-signup: Trello update ${r.status} ${(await r.text()).slice(0, 300)}`);
-      }
-      if (!rec.trello_card_id) {
-        const q = new URLSearchParams({ key: tk, token: tt, idList: TRELLO_ACTIVE_LIST, pos: "top", name, desc });
-        const r = await fetch(`https://api.trello.com/1/cards?${q}`, { method: "POST" });
-        if (r.ok) rec.trello_card_id = (await r.json()).id;
-        else await problem(`club-signup: Trello ${r.status} ${(await r.text()).slice(0, 300)}`);
-      }
-    } catch (e) { await problem("club-signup: Trello failed", e); }
-  }
+  rec.meta = { ...rec.meta, work: "waiting", card_title: `${held ? `HOLD (${v.state}) · ` : ""}${v.club_name} — ${code}`, card_text: desc };
   await putClub(ctx, rec);
+  if (isProduction(ctx)) await knockWork();
 
   await alertMike(ctx, `New club affiliate${held ? ` (on hold, ${v.state})` : ""}: ${v.club_name} (${code})`, desc.replace(/\*\*/g, ""), v.email);
 
