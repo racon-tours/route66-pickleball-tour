@@ -55,6 +55,10 @@ def hero_credit(slug):
 
 
 EXTRA_CSS = """
+  .cta-band .btn{margin:6px}
+  .day-nudge{list-style:none}
+  .otr-nudge{margin:0;padding:clamp(18px,2vw,30px) 0;text-align:center;font-weight:700}
+  .otr-nudge a{color:var(--blue);text-underline-offset:4px}
 .play-note{background:rgba(231,251,32,.35);border-left:6px solid currentColor;padding:1rem 1.3rem;margin:1.5rem 0;border-radius:6px}
 .play-note h2{margin:0 0 .4rem}.play-note p{margin:0}
 .city-faq{margin:2rem 0}.city-faq details{border-bottom:1px solid rgba(4,66,29,.25);padding:.8rem 0}
@@ -258,6 +262,7 @@ def page(path, title, desc, body, jsonld, fonts=""):
 <script src="https://pickle.tours/attrib.js" defer></script>
 <script src="/assets/launch-offer.js" defer></script>
 <script src="/assets/sticky-nav.js" defer></script>
+<script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 </body>
 </html>
@@ -281,19 +286,26 @@ CLUB_JS = """<script>
 </script>"""
 
 
-def signups(webinar=True):
+def signups(webinar=True, zoom_first=False):
+    if zoom_first:  # FAQ readers have questions (Mike, 24 Dec 2026)
+        return LIVE_SECTION + "\n" + OTR_SECTION + "\n"
     return OTR_SECTION + "\n" + (LIVE_SECTION + "\n" if webinar else "")
 
 
-def cta():
+def otr_line(name):
+    """One line partway down the page, to the On the Road form (Mike, 24 Dec 2026)."""
+    return f'<p class="otr-nudge"><a href="#on-the-road" data-cta="{name}">Get this day by day in your inbox</a></p>'
+
+
+def cta(name):
     return """<section class="cta-band">
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
     <p>Ten pickleball sessions, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
-    <a class="btn" href="/#book">Book now</a>
-    <a class="btn clay" href="/info-session">Join a Tuesday info session</a>
+    <a class="btn" href="/#book" data-cta="NAME-book">Book now</a>
+    <a class="btn mc-alt" href="/availability" data-avail-open data-cta="NAME-email">Email me prices and dates</a>
   </div>
-</section>"""
+</section>""".replace("NAME", name)
 
 
 def city_page(c, i):
@@ -380,7 +392,7 @@ def city_page(c, i):
     <div class="photos">{slots}</div>
     {gallery}
     {play}
-{sections}
+{otr_line("city-otr-line")}{sections}
     <div class="tips"><h2>Good to know</h2><ul>{tips}</ul></div>
     {faq_html}
     {blog}
@@ -388,7 +400,7 @@ def city_page(c, i):
     {pager}
   </div>
 </section>
-{signups()}{cta()}"""
+{signups()}{cta("city")}"""
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), (c["name"], path)]),
           {"@context": "https://schema.org", "@type": "WebPage", "url": SITE + path, "name": c["title"],
            "about": {"@type": "City", "name": f"{c['name']}, {c['state']}"}, "publisher": ORG}]
@@ -407,6 +419,8 @@ HOME_PIC = {  # Day 11 (fly home) has no city guide, so it gets its own picture
 def day_items(days, direction):
     items = ""
     for day, wd, slug, landmark, what, play, along in days:
+        if day == "Day 6":
+            items += '<li class="day-nudge">' + otr_line("itinerary-otr-line").strip() + "</li>\n"
         cap = hero_credit(slug) if slug else ""
         if slug:
             src, alt, w, h, cut = f"/assets/cities/{slug}.webp", CITY_HERO_ALT[slug], 1200, 900, False
@@ -483,7 +497,7 @@ def itinerary_page():
   fromHash();
 }})();
 </script>
-{signups()}{cta()}"""
+{signups()}{cta("itinerary")}"""
     def trip(n, r, d):
         return {"@context": "https://schema.org", "@type": "TouristTrip", "name": f"Route 66 Pickleball Tour, {n.lower()}: {r}",
                 "url": SITE + path + "#" + n.lower(), "provider": ORG,
@@ -516,7 +530,7 @@ def faq_page():
   <div class="wrap">
 {groups}  </div>
 </section>
-{signups()}{cta()}"""
+{signups(zoom_first=True)}{cta("faq")}"""
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("FAQ", path)]),
           {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": qa}]
     return path, page(path, title, desc, body, ld)
@@ -574,7 +588,7 @@ def info_session_page():
 })();
 </script>
 <script src="https://pickle.tours/webinars/widget.js" defer></script>
-""" + signups(webinar=False) + cta()
+""" + signups(webinar=False) + cta("info-session")
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Info session", path)])]
     return path, page(path, title, desc, body, ld)
 
@@ -760,7 +774,7 @@ def groups_page():
   </div>
 </section>
 {GROUPS_JS}
-{signups()}{cta()}"""
+{signups()}{cta("groups")}"""
     ld = [crumbs([("Route 66 Pickleball Tour", "/"), ("Groups", path)])]
     return path, page(path, title, desc, body, ld)
 

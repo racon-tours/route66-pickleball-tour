@@ -3,6 +3,9 @@
    MailerLite then sends one short email whose "Tour Prices & Availability" button opens /availability and confirms the
    reader into Postcards from the Kitchen. No prices or dates are in this file or in that email.
 
+   "Email me prices and dates" buttons (Mike, 24 Dec 2026: yes): any link with data-avail-open opens the same form, on every page that
+   loads this file, even after the pop-up was closed or already used. Without JavaScript the link goes to /availability.
+
    SWITCH: LIVE = false keeps it off for visitors. While off it shows only on a link ending ?avail=preview.
    Turn it on by setting LIVE = true (and turning on the MailerLite automation for the pop-up email). */
 (function () {
@@ -11,22 +14,24 @@
   var SNOOZE_DAYS = 7;           // after a close
   var preview = /[?&]avail=preview\b/.test(location.search);
   if (!LIVE && !preview) return;
-  if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed)(\/|\.html|$)/i.test(location.pathname)) return;
-  // Never on /availability: that page shows the prices itself (Mike, 23 Dec 2026; reverses 21 Dec).
-  var onAvail = /^\/availability(\.html)?\/?$/i.test(location.pathname);
-  if (onAvail) return;
-  if (/[?&]utm_medium=email\b/i.test(location.search)) return;   // came from one of our emails
   var KEY = 'pdt-avail-popup';
-  try {
-    var st = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if (!preview && (st.done || (st.until && Date.now() < st.until))) return;
-  } catch (e) {}
   function remember(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  function used() { try { return !!JSON.parse(localStorage.getItem(KEY) || '{}').done; } catch (e) { return false; } }
   var shown = false;
+  function auto() { if (!shown) show('auto'); }
 
-  function show() {
-    if (shown || document.getElementById('avail-pop')) return;
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('[data-avail-open]');
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    try { a.focus(); } catch (err) {}
+    show('button');
+  });
+
+  function show(trigger) {
+    if (document.getElementById('avail-pop')) return;
     shown = true;
+    var opener = document.activeElement;
     var css = document.createElement('style');
     css.textContent =
       '#avail-pop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(28,28,30,.55)}' +
@@ -63,16 +68,16 @@
         '<p class="ap-fine">Unsubscribe anytime. <a href="https://pickle.tours/privacy" style="color:inherit">Privacy</a></p>' +
       '</div>';
     document.body.appendChild(wrap);
-    var last = document.activeElement;
+    var last = opener;
     var input = wrap.querySelector('#ap-email');
     setTimeout(function () { try { input.focus(); } catch (e) {} }, 50);
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({ event: 'avail_popup_view' });
+    window.dataLayer.push({ event: 'avail_popup_view', trigger: trigger || 'auto' });
 
     function close() {
       wrap.remove();
       document.removeEventListener('keydown', onKey);
-      if (!preview) remember({ until: Date.now() + SNOOZE_DAYS * 864e5 });
+      if (!preview && !used()) remember({ until: Date.now() + SNOOZE_DAYS * 864e5 });
       try { if (last && last.focus) last.focus(); } catch (e) {}
     }
     function onKey(e) {
@@ -94,15 +99,26 @@
     });
   }
 
+  // The pop-up by itself: where and when it may show. Unchanged; the buttons above don't go through these.
+  if (/^\/(clubs?|join|rally|club-preview|info-session|thanks|confirmed)(\/|\.html|$)/i.test(location.pathname)) return;
+  // Never on /availability: that page shows the prices itself (Mike, 23 Dec 2026; reverses 21 Dec).
+  var onAvail = /^\/availability(\.html)?\/?$/i.test(location.pathname);
+  if (onAvail) return;
+  if (/[?&]utm_medium=email\b/i.test(location.search)) return;   // came from one of our emails
+  try {
+    var st = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (!preview && (st.done || (st.until && Date.now() < st.until))) return;
+  } catch (e) {}
+
   function arm() {
-    if (preview) { setTimeout(show, 1500); return; }
-    setTimeout(show, DELAY_MS);
+    if (preview) { setTimeout(auto, 1500); return; }
+    setTimeout(auto, DELAY_MS);
     window.addEventListener('scroll', function onScroll() {
       var h = document.documentElement;
-      if ((h.scrollTop + window.innerHeight) / h.scrollHeight >= 0.55) { window.removeEventListener('scroll', onScroll); show(); }
+      if ((h.scrollTop + window.innerHeight) / h.scrollHeight >= 0.55) { window.removeEventListener('scroll', onScroll); auto(); }
     }, { passive: true });
     if (window.matchMedia && window.matchMedia('(pointer:fine)').matches) {
-      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) show(); });
+      document.addEventListener('mouseout', function (e) { if (!e.relatedTarget && e.clientY <= 0) auto(); });
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arm); else arm();
