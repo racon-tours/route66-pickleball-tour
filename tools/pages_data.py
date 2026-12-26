@@ -117,7 +117,7 @@ CITIES = [
     "title": "Amarillo near The Barfield: where to eat after Cadillac Ranch",
     "desc": "Your Route 66 Pickleball Tour night in Amarillo: steak, patios and live music near The Barfield on Polk Street, plus Route 66's Sixth Street district.",
     "when": [("Westbound", "Day 5 (Thursday) — the road all day, Cadillac Ranch at golden hour"),
-             ("Eastbound", "Day 6 (Sunday) — the Blue Swallow at Tucumcari, then Cadillac Ranch")],
+             ("Eastbound", "Day 6 (Sunday) — a morning on court in Albuquerque and the Blue Hole, then Cadillac Ranch")],
     "hotels": [("The Barfield, Autograph Collection", "600 S. Polk St., downtown Amarillo",
                 "A restored 1920s downtown landmark with a steakhouse and a speakeasy on site.")],
     "intro": "You'll arrive with spray paint on your hands from Cadillac Ranch. Polk Street, downtown's dining strip, starts at the hotel's front door, and on a calm evening its patios are the best seats in the Panhandle.",
@@ -372,7 +372,7 @@ SEO = {
       ("Chain of Rocks Bridge", "North of the city — about 25 minutes by car", "Route 66's old Mississippi crossing, with a famous 22-degree bend midstream. It's a walking and cycling bridge now."),
     ],
     "drop_section": "A Route 66 detour",
-    "pickleball": "Both directions play a morning session in the St. Louis area before the road: westbound on the morning you leave for Missouri and the Ozarks, eastbound on the last morning before Chicago.",
+    "pickleball": "Westbound plays a morning session in the St. Louis area on Day 3, before the road through the Ozarks. Eastbound, the next morning's session is Challenge Day in Springfield, Illinois, on the way to Chicago: one more game against anyone you like.",
     "faq": [
       ("Where does the Route 66 Pickleball Tour stay in St. Louis?", "The Royal Sonesta Chase Park Plaza, a 1920s landmark on Kingshighway in the Central West End, across the street from Forest Park."),
       ("Is the Central West End walkable at night?", "Yes. It's the city's most walkable dining neighborhood, and the restaurants on this page are all a few minutes on foot from the hotel."),
@@ -403,7 +403,7 @@ SEO = {
       ("The Big Texan Steak Ranch", "7701 I-40 East — across town from the hotel", "Our group dinner in Amarillo (dinner's on you, like every dinner on the tour). Home of the 72-ounce steak challenge since it opened on Route 66 in 1960."),
     ],
     "route66_from": "Route 66's Sixth Street",
-    "pickleball": "Both directions play a morning session in Amarillo before getting back on the road: westbound on the way to New Mexico, eastbound on the way to Oklahoma and Grand Lake.",
+    "pickleball": "Westbound plays a morning session in Amarillo on Day 6, before the road to New Mexico. Eastbound doesn't play here: the next day is the long road day to Grand Lake, with open courts waiting at Shangri-La Resort that evening.",
     "faq": [
       ("Where is Cadillac Ranch?", "On the west side of Amarillo along I-40. The tour stops there on the drive into town, and spray-painting the cars is encouraged."),
       ("Where does the Route 66 Pickleball Tour stay in Amarillo?", "The Barfield, a restored 1920s downtown tower on Polk Street with a steakhouse and a speakeasy inside."),
