@@ -78,7 +78,7 @@ export function coachPage(c: Coach) {
 </div></header>
 <section class="guide"><div class="wrap rally-layout">
   <div class="gmain cpitch">
-    <h2>7 days on the road. 4 days in paradise.</h2>
+    <h2>We turned an iconic road trip into a luxury bucket-list experience for pickleballers.</h2>
     <p>Eleven days and 2,400 miles of Route 66, ${isWest(c.dep) ? "from the BEGIN sign in Chicago to the end of the Santa Monica Pier" : "from the end of the Santa Monica Pier to the BEGIN sign in Chicago"}, with 32 players and nobody behind the wheel.</p>
     <div class="cshots">${shots(c.dep)}</div>
     <h3>Mornings are the court.</h3>
