@@ -18,7 +18,14 @@
   function remember(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
   function used() { try { return !!JSON.parse(localStorage.getItem(KEY) || '{}').done; } catch (e) { return false; } }
   var shown = false;
-  function auto() { if (!shown) show('auto'); }
+  // Someone who asked for the Zoom info session is left alone: the pop-up used to cover the sign-up form they had just asked for.
+  // True once they follow any info-session link, arrive on #info-session, or open the Zoom form.
+  var zoom = false;
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.closest && e.target.closest('a[href$="#info-session"],[data-pdt-webinar]')) zoom = true;
+  }, true);
+  function wantsZoom() { return zoom || location.hash === '#info-session' || !!document.querySelector('.pdt-wbw-form'); }
+  function auto() { if (!shown && !wantsZoom()) show('auto'); }
 
   document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('[data-avail-open]');

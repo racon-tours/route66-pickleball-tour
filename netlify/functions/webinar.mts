@@ -1,5 +1,5 @@
 import type { Config } from "@netlify/functions";
-import { problem, alertEvery, trap, ok } from "../lib/problem.mts";
+import { problem, alertEvery, notice, trap, ok } from "../lib/problem.mts";
 import { zoom } from "../lib/zoom.mts";
 import { getStore } from "@netlify/blobs";
 
@@ -223,6 +223,12 @@ export default async (req: Request) => {
     if (isTest && r.body.registrant_id) {
       await getStore("webinar-tests").setJSON(String(r.body.registrant_id), { meeting, occ, id: r.body.registrant_id, email: reg.email, at: Date.now() })
         .catch((e) => problem("webinar: could not note a test sign-up for clean-up", e));
+    }
+    // Zoom emails hello@ about sign-ups for the main series only; for an added date (like Dec 29, 2026) the site tells Mike itself.
+    if (!isTest && Number(meeting) !== SERIES[kind].fallback) {
+      const day = new Date(pick.start).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
+      await notice(`Zoom sign-up: ${kind === "clubs" ? "Clubs & Pros" : "Info Session"}, ${day} Central`,
+        `${[reg.first_name, reg.last_name].filter(Boolean).join(" ")} <${reg.email}> signed up for ${day} Central.`);
     }
     return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
   } catch (e) {

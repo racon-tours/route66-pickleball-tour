@@ -68,6 +68,20 @@ export async function alertEvery(every: number, key: string, ...args: unknown[])
   }
 }
 
+/** A short good-news email to Mike (same sender and address as the alerts). Never throws: a sign-up must not fail over it. */
+export async function notice(subject: string, body: string): Promise<void> {
+  try {
+    const rk = Netlify.env.get("RESEND_API_KEY");
+    if (!rk) { console.error("notice: RESEND_API_KEY not set, not sent"); return; }
+    const r = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${rk}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: "Pickle Dot Tours website <noreply@pickle.tours>", to: [Netlify.env.get("ALERT_TO") || "mike@pickle.tours"], subject: subject.slice(0, 120), text: body.slice(0, 2000) }),
+    });
+    if (!r.ok) console.error(`notice: Resend ${r.status}`);
+  } catch (e) { console.error("notice: failed", text(e)); }
+}
+
 export function trap(form: string, extra: Record<string, unknown> = {}): void {
   console.warn("form trap", JSON.stringify({ form, ...extra }));
 }
