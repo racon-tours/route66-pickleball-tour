@@ -396,7 +396,7 @@ def city_page(c, i):
     <div class="tips"><h2>Good to know</h2><ul>{tips}</ul></div>
     {faq_html}
     {blog}
-    <p class="checked">Picks checked {D.CHECKED}. Hours change, so call ahead or ask the front desk. Dinner and drinks are on you; breakfast and lunch are on the tour.</p>
+    <p class="checked">Picks checked {D.CHECKED}. Hours change, so call ahead or ask the front desk.</p>
     {pager}
   </div>
 </section>

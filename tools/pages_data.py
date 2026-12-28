@@ -408,7 +408,6 @@ SEO = {
     "faq": [
       ("Where is Cadillac Ranch?", "On the west side of Amarillo along I-40. The tour stops there on the drive into town, and spray-painting the cars is encouraged."),
       ("Where does the Route 66 Pickleball Tour stay in Amarillo?", "The Barfield, a restored 1920s downtown tower on Polk Street with a steakhouse and a speakeasy inside."),
-      ("Is dinner included in Amarillo?", "We go to The Big Texan together as a group, but like every dinner on the tour, it's on you. Breakfast and lunch are on us."),
       ("Is Route 66 in Amarillo?", "Yes. The old road ran through town along Sixth Street, now the Route 66–Sixth Street Historic District, about 10 minutes from the hotel by car."),
     ],
   },
