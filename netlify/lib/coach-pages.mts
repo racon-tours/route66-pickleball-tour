@@ -240,6 +240,7 @@ export const welcomeEmail = (c: Coach) => mail(c.email, "Your Route 66 coach pag
   `Thanks for signing up to bring a group on the Route 66 Pickleball Tour, ${depShort(c.dep)}. Your page, flyer, post, story and wording are made, with your name and code ${c.code} on them.`,
   ["Look them over on", "your coach page", coachKitUrl(c)],
   "Please hold off on sharing until we email you that your code is on. We check every coach's details first.",
+  "Before we switch on your page and code, please reply with a photo of your coaching certificate and your proof of insurance.",
   `Once it's on, everyone who books with your code saves ${usd(OFF_PP)}, and you earn ${usd(FEE_PP)} for each person who travels.`,
   "Keep that link to yourself, because it also shows your bookings. Questions? Just reply.",
 ]);
