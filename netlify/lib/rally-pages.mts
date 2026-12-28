@@ -370,7 +370,7 @@ function codeRallyPage(o: Organizer) {
     <p>A hosted motorcoach tour for 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
     <ul>
       <li>11 days, 10 nights</li>
-      <li>10 pickleball sessions</li>
+      <li>10 pickleball sessions, 5.3 players per court, no paddle stacking</li>
       <li>3 tournaments</li>
       <li>7 days on the road in historic grand hotels</li>
       <li>4 days in paradise at posh resorts</li>
@@ -461,7 +461,7 @@ ${joinableDates(o).map((d) => `          <li><span>${esc(depShort(d))}, ${esc(DE
     <p>A hosted motorcoach tour for 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
     <ul>
       <li>11 days, 10 nights</li>
-      <li>10 pickleball sessions</li>
+      <li>10 pickleball sessions, 5.3 players per court, no paddle stacking</li>
       <li>3 tournaments</li>
       <li>7 days on the road in historic grand hotels</li>
       <li>4 days in paradise at posh resorts</li>

@@ -294,6 +294,7 @@ FAQ = [
     ("Do I need to bring a partner?", "No. Come alone and the draw deals you in. Come as a pair and the doubles bracket is yours together, start to finish. Blind doubles mixes everyone up either way."),
     ("Do I have to play every session?", "Never. Play is always optional, and you decide when to sit one out. Every session is a morning session, so afternoons belong to the road either way."),
     ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions along the way, some with local pros, and three sessions at each of the two resorts. See the <a href=\"/itinerary#westbound\">westbound</a> and <a href=\"/itinerary#eastbound\">eastbound</a> day-by-day pages."),
+    ("How long will I wait for a court?", "Never more than 15 minutes. Our 32 players have six dedicated courts at every session, which is 5.3 players per court. There's no paddle stacking and no sharing courts with open play."),
     ("What about altitude?", "We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop, not a court stop. Albuquerque sits at about 5,300 feet, so we keep water and electrolytes on hand there."),
     ("What happens if I'm knocked out of the bracket?", "You keep playing. Rec play carries on at every session, local pros run clinics at select club stops, and nobody's tour ends in elimination."),
   ]),
