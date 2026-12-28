@@ -44,7 +44,8 @@ test("sign-up: same thank-you page, link live, Mike emailed, knock sent, no card
   const r = await send();
   assert.equal(r.status, 303); assert.equal(r.headers.get("location"), "https://pickle.tours/clubs-thanks?code=LAKE500&plan=referral");
   assert.ok(await clubBySlug(ctx, "lake")); assert.equal(S.knocks, 1); assert.equal(S.trello.length, 0);
-  assert.equal(S.mails.length, 1); assert.match(S.mails[0].subject, /^New club affiliate: Lake Club \(LAKE500\)/);
+  assert.equal(S.mails.length, 2); assert.match(S.mails[0].subject, /^New club affiliate: Lake Club \(LAKE500\)/);
+  assert.deepEqual(S.mails[1].to, ["pickle.dot.tours@gmail.com"]); assert.match(S.mails[1].text, /^FOR MARBLISM: NEW SIGN-UP\nType: Club\nName: Lake Club\n/); assert.doesNotMatch(S.mails[1].text, /https?:\/\/(route66|work)/);
 });
 test("only work.pickle.tours can read sign-ups; it gets the card, reports back, and the club leaves the list", async () => {
   assert.equal((await ask(null, "x".repeat(64))).status, 404);

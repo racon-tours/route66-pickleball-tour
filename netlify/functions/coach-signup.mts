@@ -1,3 +1,4 @@
+import { crmCopy } from "../lib/crm-copy.mts";
 import type { Context, Config } from "@netlify/functions";
 import { useBase, randomToken, slugSuffix, validEmail, cleanMessage, firstName, depCode, isDep, depText, clientIp, turnstileOk, send, hasLink, listOrgs } from "../lib/rally.mts";
 import { STATES, BLOCKED_STATES } from "../lib/clubs.mts";
@@ -89,6 +90,10 @@ export async function saveSignup(ctx: any, f: Pick<Coach, "name" | "email" | "ph
   }
   await send(ctx, welcomeEmail(c));
   await send(ctx, { ...teamEmail(c, card), to: Netlify.env.get("CLUB_ALERT_TO") || "mike@pickle.tours" });
+  if (ctx?.deploy?.context === "production") await crmCopy("Coach", c.name, {
+    Email: c.email, Phone: c.phone, State: STATES[c.state], "Teaches at": c.teaches, Certification: c.cert, Departure: depText(c.dep), Expects: c.expected,
+    Code: c.code, Stage: "Signed up, waiting for Mike's approval",
+  });
   ok("coach-signup", { code: c.code });
   return c;
 }

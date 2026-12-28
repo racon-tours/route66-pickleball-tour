@@ -1,3 +1,4 @@
+import { crmCopy } from "../lib/crm-copy.mts";
 import type { Config } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import { STATES, BLOCKED_STATES, clientIp } from "../lib/clubs.mts";
@@ -135,6 +136,9 @@ export default async (req: Request) => {
      `Once you're approved, your followers save $500 per person with your code, and you earn $500 for every booking that travels (your own seats don't earn a fee).`, ``,
      `You agreed to the Ambassador Referral Agreement (version ${TERMS_VERSION}) on ${atCT}. You can read it any time at pickle.tours/ambassador-terms.`, ``,
      `Questions? Just reply to this email.`, ``, `Mike Nichols`, `Pickle Dot Tours · 1-888-774-DINK`].join("\n"));
+  if (!r.test) await crmCopy("Ambassador", r.name, {
+    Business: r.business, Email: r.email, Phone: r.phone, State: STATES[r.state], Accounts: accounts.join("; "), Code: r.code, Stage: "Applied, waiting for Mike's approval",
+  });
   if (!mine?.ok || !theirs?.ok) await problem(`ambassador-signup: Resend ${mine?.status}/${theirs?.status} for ${id}`);
   ok("ambassador-signup", { code: r.code });
   return json({ ok: true });

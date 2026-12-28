@@ -1,3 +1,4 @@
+import { crmCopy } from "../lib/crm-copy.mts";
 import type { Context, Config } from "@netlify/functions";
 import {
   ClubRecord, putClub, store, isProduction, isFree, slugProblem, codeProblem, normCodePrefix, SITE,
@@ -189,6 +190,10 @@ async function submit(req: Request, ctx: Context) {
   if (isProduction(ctx)) await knockWork();
 
   await alertMike(ctx, `New club affiliate${held ? ` (on hold, ${v.state})` : ""}: ${v.club_name} (${code})`, desc.replace(/\*\*/g, ""), v.email);
+  if (isProduction(ctx)) await crmCopy("Club", v.club_name, {
+    Contact: `${v.contact_name}, ${v.contact_title}`, Email: v.email, Phone: v.phone, State: v.state ? STATES[v.state] : "", Website: website,
+    Code: code, Plan: plan === "benefit" ? "Member benefit only" : "Referral", Stage: held ? "On hold (state registration)" : "Signed up, email not confirmed yet",
+  });
 
   // Signed up from the pickle.tours/clubs landing page: send them back to that site's thank-you page.
   if (fromPickle) return redirect(`${PICKLE_THANKS}?code=${encodeURIComponent(code)}&plan=${plan}${held ? "&held=1" : ""}`);
