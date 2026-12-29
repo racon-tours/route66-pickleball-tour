@@ -370,7 +370,6 @@ SEO = {
     "intro": "Route 66 crossed the Mississippi at St. Louis, and our night here is in the Central West End, the city's most walkable dining district. It's also our home neighborhood: Mike and Trina live a few blocks away, and Forest Park, one of the largest city parks in the country, is across the street.",
     "route66": [
       ("Ted Drewes Frozen Custard", "6726 Chippewa St. — about 15 minutes by car", "A Route 66 institution since 1941. Order a concrete, so thick they hand it to you upside down."),
-      ("Chain of Rocks Bridge", "North of the city — about 25 minutes by car", "Route 66's old Mississippi crossing, with a famous 22-degree bend midstream. It's a walking and cycling bridge now."),
     ],
     "drop_section": "A Route 66 detour",
     "pickleball": "Westbound plays a morning session in the St. Louis area on Day 3, before the road through the Ozarks. Eastbound, the next morning's session is Challenge Day in Springfield, Illinois, on the way to Chicago: one more game against anyone you like.",
