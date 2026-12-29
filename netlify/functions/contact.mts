@@ -4,7 +4,8 @@ import { problem, trap, ok } from "../lib/problem.mts";
 /**
  * Footer contact form on pickle.tours (served there at /api/contact by a 200 rewrite).
  * Checks Cloudflare Turnstile, then emails the note to hello@pickle.tours via Resend,
- * with Reply-To set to the sender. hello@ also feeds the Customer Support Trello board.
+ * with Reply-To set to the sender. "Email:" repeats the address without angle brackets, because
+ * Marblism's mail reader drops anything inside them (Mike, 28 Dec 2026). hello@ also feeds the Customer Support Trello board.
  *
  * Env vars: TURNSTILE_SECRET (required), RESEND_API_KEY (already set), CONTACT_TO (optional).
  */
@@ -66,7 +67,7 @@ export default async (req: Request) => {
       to: [Netlify.env.get("CONTACT_TO") || "hello@pickle.tours"],
       reply_to: `${name} <${email}>`,
       subject: `Website note from ${name}`,
-      text: `${message}\n\n— ${name} <${email}>\nSent from the footer form on pickle.tours${page}\n`,
+      text: `${message}\n\n— ${name} <${email}>\nEmail: ${email}\nSent from the footer form on pickle.tours${page}\n`,
     }),
   }).catch(() => null);
   if (!r || !r.ok) {
