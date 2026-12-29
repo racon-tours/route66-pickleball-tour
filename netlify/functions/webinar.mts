@@ -6,7 +6,7 @@ import { getStore } from "@netlify/blobs";
 /**
  * Tuesday webinar sign-up, used by the widget at pickle.tours/webinars/widget.js so guests register
  * without leaving our sites (Mike, 1 Dec 2026).
- *   GET  /api/webinar?kind=clubs   the series' registration questions, read live from Zoom
+ *   GET  /api/webinar?kind=info-session   the series' registration questions, read live from Zoom
  *   POST /api/webinar              registers one person for one Tuesday; Zoom emails the join link
  * Zoom keys: Server-to-Server OAuth app "Pickle Dot Tours site", 1Password item "Zoom Signup Embed API"
  * (vault RaconTours), stored here as ZOOM_ACCOUNT_ID / ZOOM_CLIENT_ID / ZOOM_CLIENT_SECRET.
@@ -16,7 +16,7 @@ import { getStore } from "@netlify/blobs";
  */
 
 const SERIES: Record<string, { match: RegExp; fallback: number }> = {
-  "clubs": { match: /\bclubs?\b/i, fallback: 79841335118 },
+  // "clubs" was retired 28 Dec 2026 (Mike: "Take it down now"); its Zoom dates are cancelled.
   "advisors": { match: /\badvisors?\b/i, fallback: 76697072756 },
   "info-session": { match: /\binfo(rmation)? session\b/i, fallback: 83267233703 },
 };
@@ -227,7 +227,7 @@ export default async (req: Request) => {
     // Zoom emails hello@ about sign-ups for the main series only; for an added date (like Dec 29, 2026) the site tells Mike itself.
     if (!isTest && Number(meeting) !== SERIES[kind].fallback) {
       const day = new Date(pick.start).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" });
-      await notice(`Zoom sign-up: ${kind === "clubs" ? "Clubs & Pros" : "Info Session"}, ${day} Central`,
+      await notice(`Zoom sign-up: Info Session, ${day} Central`,
         `${[reg.first_name, reg.last_name].filter(Boolean).join(" ")} <${reg.email}> signed up for ${day} Central.`);
     }
     return json({ ok: true, start_time: pick.start, join_url: r.body.join_url ?? null });
