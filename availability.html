@@ -94,7 +94,7 @@
   .hero .btn.optic{box-shadow:inset 0 0 0 2px var(--green)}
   .hero-badge{width:clamp(110px,10vw,170px);height:auto;margin:0 auto 28px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
   .eyebrow{font-family:'Barlow Condensed',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.14em;font-size:clamp(.9rem,1vw,1.15rem);margin-bottom:18px}
-  .hero h1{color:var(--blue);font-size:clamp(2.6rem,5vw,5.4rem);margin-bottom:28px}
+  .hero h1{color:var(--blue);font-size:clamp(2.1rem,3.4vw,3.8rem);line-height:1.05;text-wrap:balance;margin-bottom:28px}
   .hero-lede{font-size:clamp(1rem,1.2vw,1.35rem);line-height:1.7;margin-bottom:36px}
   .hero-ctas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
 
@@ -179,6 +179,7 @@
   /* pickleball */
   .tourn .wrap{position:relative}
   .tourn h2{padding-right:clamp(0px,16vw,300px)}
+  .court-ratio{max-width:46em;margin:.6em 0 0}
   .paddles{position:absolute;right:var(--pad);top:-20px;width:clamp(138px,16.1vw,299px);transform:rotate(8deg)}
   .notes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,40px);max-width:1300px;margin:48px auto 0;align-items:stretch}
   .note{position:relative;background:#FFF6E3;border:2px solid var(--tan);border-radius:18px;padding:clamp(32px,3.4vw,56px);
@@ -213,9 +214,6 @@
   /* WeTravel's pop-up script reads the element that was clicked, so clicks on the text inside a row go to the row itself */
   .wt-dep.wtrvl-checkout_button>*{pointer-events:none}
   .wt-go{background:#04421D;color:#fff;border-radius:999px;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
-  /* "from $X pp" beside each Book button, read live from WeTravel by /api/trip-prices (18 Dec 2026); no price shown if the read fails */
-  .wt-from{margin-left:auto;font-weight:600;font-size:.85em;white-space:nowrap;opacity:.85}
-  @media(max-width:560px){.wt-dep{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px}.wt-date{grid-column:1}.wt-from{grid-column:1;margin-left:0}.wt-go{grid-column:2;grid-row:1 / span 2;align-self:center}}
   .book-head,.sec-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left}
   .book-ranch,.sec-head-art{display:block;flex:none;width:clamp(160px,20vw,420px);height:auto}
   @media(max-width:640px){.book-ranch,.sec-head-art{width:120px}}
@@ -300,10 +298,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="https://cdn.wetravel.com/widgets/embed_checkout.js" defer></script>
 <!-- End Google Tag Manager -->
 <style>
-.av-note{display:none;max-width:760px;margin:0 auto 18px;background:#E7FB20;color:#04421D;border-radius:14px;padding:12px 18px;font-weight:700;text-align:center}
-.av-note.on{display:block}
-.book{padding-top:56px}
-/* every fare type on each date row */
+/* Every fare type on each date row, as on /availability (Mike, 29 Dec 2026). */
 .wt-dep{display:grid;grid-template-columns:1fr auto;gap:10px 16px}
 .wt-date{grid-column:1;grid-row:1}
 .wt-go{grid-column:2;grid-row:1;align-self:center}
@@ -321,6 +316,11 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
   .wt-fares{grid-template-columns:1fr;gap:6px}
   .wt-fare{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
 }
+</style>
+<style>
+.av-note{display:none;max-width:760px;margin:0 auto 18px;background:#E7FB20;color:#04421D;border-radius:14px;padding:12px 18px;font-weight:700;text-align:center}
+.av-note.on{display:block}
+.book{padding-top:56px}
 </style>
 </head>
 <body>

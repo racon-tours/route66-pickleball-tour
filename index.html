@@ -215,9 +215,6 @@
   /* WeTravel's pop-up script reads the element that was clicked, so clicks on the text inside a row go to the row itself */
   .wt-dep.wtrvl-checkout_button>*{pointer-events:none}
   .wt-go{background:#04421D;color:#fff;border-radius:999px;padding:8px 20px;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em}
-  /* "from $X pp" beside each Book button, read live from WeTravel by /api/trip-prices (18 Dec 2026); no price shown if the read fails */
-  .wt-from{margin-left:auto;font-weight:600;font-size:.85em;white-space:nowrap;opacity:.85}
-  @media(max-width:560px){.wt-dep{display:grid;grid-template-columns:1fr auto;column-gap:12px;row-gap:2px}.wt-date{grid-column:1}.wt-from{grid-column:1;margin-left:0}.wt-go{grid-column:2;grid-row:1 / span 2;align-self:center}}
   .book-head,.sec-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:24px;text-align:left}
   .book-ranch,.sec-head-art{display:block;flex:none;width:clamp(160px,20vw,420px);height:auto}
   @media(max-width:640px){.book-ranch,.sec-head-art{width:120px}}
@@ -301,6 +298,26 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <!-- WeTravel pop-up checkout for the departure Book buttons (Mike, 16 Dec 2026) -->
 <script src="https://cdn.wetravel.com/widgets/embed_checkout.js" defer></script>
 <!-- End Google Tag Manager -->
+<style>
+/* Every fare type on each date row, as on /availability (Mike, 29 Dec 2026). */
+.wt-dep{display:grid;grid-template-columns:1fr auto;gap:10px 16px}
+.wt-date{grid-column:1;grid-row:1}
+.wt-go{grid-column:2;grid-row:1;align-self:center}
+.wt-fares{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border-top:2px dashed rgba(220,150,90,.55);padding-top:10px}
+.wt-fare{display:flex;flex-direction:column;line-height:1.25}
+.wt-fare b{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:1rem;text-transform:uppercase;letter-spacing:.03em;color:var(--blue)}
+.wt-fare span{white-space:nowrap}
+.wt-fare small{font-size:.8em;font-weight:600}
+@media(min-width:900px) and (max-width:1399px){
+  .wt-dep{grid-template-columns:minmax(190px,1fr) minmax(0,2.6fr) auto}
+  .wt-fares{grid-column:2;grid-row:1;border-top:0;padding-top:0}
+  .wt-go{grid-column:3}
+}
+@media(max-width:560px){
+  .wt-fares{grid-template-columns:1fr;gap:6px}
+  .wt-fare{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -739,19 +756,23 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 <script src="/assets/cta-clicks.js" defer></script>
 <script src="/assets/availability-popup.js" defer></script>
 <script>
-/* "from $X pp" beside each Book button. Prices come live from WeTravel through /api/trip-prices; nothing is typed into the page. */
+/* Every fare type on each date row, live from WeTravel through /api/trip-prices?fares=1; nothing is typed into the page. */
 (function(){
   var rows=[].slice.call(document.querySelectorAll('#wt-wb .wt-dep[data-uuid], #wt-eb .wt-dep[data-uuid]'));
   if(!rows.length||!window.fetch)return;
-  var ids=rows.map(function(a){return a.getAttribute('data-uuid')});
-  fetch('/api/trip-prices?u='+ids.join(',')).then(function(r){return r.ok?r.json():null}).then(function(d){
-    var p=d&&d.prices;if(!p)return;
-    rows.forEach(function(a){
-      var v=p[a.getAttribute('data-uuid')],date=a.querySelector('.wt-date');
-      if(typeof v!=='number'||!date||a.querySelector('.wt-from'))return;
-      var s=document.createElement('span');s.className='wt-from';
-      s.textContent='from $'+v.toLocaleString('en-US')+' pp';
-      date.insertAdjacentElement('afterend',s);
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+  fetch('/api/trip-prices?fares=1&u='+rows.map(function(r){return r.getAttribute('data-uuid')}).join(',')).then(function(r){return r.ok?r.json():null}).then(function(d){
+    var f=d&&d.fares;if(!f)return;
+    rows.forEach(function(row){
+      var list=f[row.getAttribute('data-uuid')],date=row.querySelector('.wt-date');
+      if(!list||!list.length||!date||row.querySelector('.wt-fares'))return;
+      var box=el('span','wt-fares');
+      list.forEach(function(x){
+        var one=el('span','wt-fare'),price=el('span','',x.open?'$'+x.dollars.toLocaleString('en-US'):'Sold out');
+        if(x.open)price.appendChild(el('small','',' pp'));
+        one.appendChild(el('b','',x.name));one.appendChild(price);box.appendChild(one);
+      });
+      date.insertAdjacentElement('afterend',box);
     });
   }).catch(function(){});
 })();
