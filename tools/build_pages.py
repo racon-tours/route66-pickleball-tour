@@ -301,7 +301,7 @@ def cta(name):
     return """<section class="cta-band">
   <div class="wrap">
     <h2>Eleven days, Chicago to the Pacific.</h2>
-    <p>Ten pickleball sessions with just 5.3 players per court, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
+    <p>Ten pickleball sessions with roughly 5 players per court, historic hotels and the whole of Route 66. Every 2027 departure is on sale now.</p>
     <a class="btn" href="/#book" data-cta="NAME-book">Book now</a>
     <a class="btn mc-alt" href="/availability" data-avail-open data-cta="NAME-email">Email me prices and dates</a>
   </div>
@@ -467,7 +467,7 @@ def itinerary_page():
     <p class="crumbs"><a href="/">Route 66 Pickleball Tour</a> &rsaquo; Itinerary</p>
     <h1>The Journey IS the Destination.</h1>
     <span class="state">The itinerary &middot; 11 days, 10 nights &middot; Chicago to Santa Monica, or back</span>
-    <p class="lede">One tour, run both ways: same resorts, same landmarks, ten morning pickleball sessions with just 5.3 players per court. Pick your direction to see how the days fall.</p>
+    <p class="lede">One tour, run both ways: same resorts, same landmarks, ten morning pickleball sessions with roughly 5 players per court. Pick your direction to see how the days fall.</p>
   </div>
   {collage}
   </div>

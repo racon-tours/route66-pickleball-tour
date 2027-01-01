@@ -79,10 +79,10 @@ export function coachPage(c: Coach) {
 <section class="guide"><div class="wrap rally-layout">
   <div class="gmain cpitch">
     <h2>We turned an iconic road trip into a luxury bucket-list experience for pickleballers.</h2>
-    <p>Eleven days and 2,400 miles of Route 66, ${isWest(c.dep) ? "from the BEGIN sign in Chicago to the end of the Santa Monica Pier" : "from the end of the Santa Monica Pier to the BEGIN sign in Chicago"}, with 32 players and nobody behind the wheel.</p>
+    <p>Eleven days and 2,400 miles of Route 66, ${isWest(c.dep) ? "from the BEGIN sign in Chicago to the end of the Santa Monica Pier" : "from the end of the Santa Monica Pier to the BEGIN sign in Chicago"}, with a maximum of 32 players and nobody behind the wheel.</p>
     <div class="cshots">${shots(c.dep)}</div>
     <h3>Mornings are the court.</h3>
-    <p>Most mornings start on courts booked for our group alone, at some of the best clubs and resorts along the road. Every session has just 5.3 players per court: no paddle stacking, and never more than a 15-minute wait for your next game. There are three tournaments along the way: team doubles, blind doubles and singles. Beginner or 4.5, trophy hunter or don&rsquo;t-keep-score, there&rsquo;s a place for you.</p>
+    <p>Most mornings start on courts booked for our group alone, at some of the best clubs and resorts along the road. Every session has roughly 5 players per court: no paddle stacking, and never more than a 15-minute wait for your next game. There are three tournaments along the way: team doubles, blind doubles and singles. Beginner or 4.5, trophy hunter or don&rsquo;t-keep-score, there&rsquo;s a place for you.</p>
     <h3>Afternoons are the road.</h3>
     <p>You ride a luxury motorcoach with room to spread out, wifi and huge windows. We stop every couple of hours for the good stuff: Cadillac Ranch, the Blue Whale, neon signs and small-town museums.</p>
     <h3>Evenings are yours.</h3>
@@ -184,7 +184,7 @@ const sheet = (title: string, inner: string) => `<!DOCTYPE html><html lang="en">
 export function coachFlyer(c: Coach, qr: string) {
   return sheet(`${c.first}'s Route 66 flyer`, `<div class="top">${face(c, "pic", `?k=${c.token}`)}<div><h1>Come play Route&nbsp;66 with ${esc(c.first)}.</h1><h2 style="margin-top:.12in">Join ${esc(coachName(c))} in ${meets(c).city} on ${esc(meets(c).day)}, 2027 for an 11&#8209;day pickleball adventure.</h2></div></div>
 <p>The Route 66 Pickleball Tour, <strong>${esc(depShort(c.dep))}</strong> (${esc(depRoute(c.dep))}), by motorcoach, with grand hotels, two resort stays, three tournaments, and breakfast and lunch every day.</p>
-<p>Mornings on courts booked for our group alone, with just 5.3 players per court and no paddle stacking. Afternoons on the old road, with stops like Cadillac Ranch and the Blue Whale. Evenings yours to enjoy.</p>
+<p>Mornings on courts booked for our group alone, with roughly 5 players per court and no paddle stacking. Afternoons on the old road, with stops like Cadillac Ranch and the Blue Whale. Evenings yours to enjoy.</p>
 <div class="tick"><span>Book with code</span><b>${esc(c.code)}</b><span>for our group price</span></div>
 <div class="row"><div class="qr" role="img" aria-label="QR code to ${esc(possessive(c.first))} page">${qr}</div><div><h2>See the tour and book</h2><p style="margin-top:.08in">Scan the code, or go to<br><strong>${esc(coachUrl(c).replace("https://", ""))}</strong></p></div></div>
 <img class="logo" style="align-self:center" src="/assets/route66-pickleball-tour-logo.png" alt="Route 66 Pickleball Tour">

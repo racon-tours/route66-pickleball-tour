@@ -367,10 +367,10 @@ function codeRallyPage(o: Organizer) {
     <img class="pitch-photo" src="/assets/img/coach-boarding-800.webp" srcset="/assets/img/coach-boarding-400.webp 400w, /assets/img/coach-boarding-800.webp 800w" sizes="(max-width:960px) 90vw, 560px" width="800" height="800" alt="Two players with their paddles stepping aboard the motorcoach">
     <span class="pitch-kicker">New to the tour?</span>
     <h2 id="pitch-h">2,400 miles of Route 66, with a paddle in your bag.</h2>
-    <p>A hosted motorcoach tour for 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
+    <p>A hosted motorcoach tour for a maximum of 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
     <ul>
       <li>11 days, 10 nights</li>
-      <li>10 pickleball sessions, 5.3 players per court, no paddle stacking</li>
+      <li>10 pickleball sessions, roughly 5 players per court, no paddle stacking</li>
       <li>3 tournaments</li>
       <li>7 days on the road in historic grand hotels</li>
       <li>4 days in paradise at posh resorts</li>
@@ -458,10 +458,10 @@ ${joinableDates(o).map((d) => `          <li><span>${esc(depShort(d))}, ${esc(DE
     <img class="pitch-photo" src="/assets/img/coach-boarding-800.webp" srcset="/assets/img/coach-boarding-400.webp 400w, /assets/img/coach-boarding-800.webp 800w" sizes="(max-width:960px) 90vw, 560px" width="800" height="800" alt="Two players with their paddles stepping aboard the motorcoach">
     <span class="pitch-kicker">New to the tour?</span>
     <h2 id="pitch-h">2,400 miles of Route 66, with a paddle in your bag.</h2>
-    <p>A hosted motorcoach tour for 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
+    <p>A hosted motorcoach tour for a maximum of 32 pickleball players, Chicago to Santa Monica or the other way round. Ride the Mother Road by day and play pickleball with new friends along the way.</p>
     <ul>
       <li>11 days, 10 nights</li>
-      <li>10 pickleball sessions, 5.3 players per court, no paddle stacking</li>
+      <li>10 pickleball sessions, roughly 5 players per court, no paddle stacking</li>
       <li>3 tournaments</li>
       <li>7 days on the road in historic grand hotels</li>
       <li>4 days in paradise at posh resorts</li>

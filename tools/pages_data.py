@@ -291,17 +291,18 @@ EASTBOUND = [
 FAQ = [
   ("The pickleball", [
     ("What level do I need to be?", "Beginner to 4.0+. There's no rating gate and no minimum. We ask for your DUPR (or your best guess) when you book, but it doesn't set your seed: the directors seed the bracket from watching everyone play at the Day 2 session."),
+    ("What level is everyone else?", "The bulk of our guests are in the 3.0 to 4.5 range, and every level is welcome. With a maximum of 32 players on the tour and six dedicated courts, roughly 5 players per court, you'll play with and against all kinds of people. In blind doubles, the directors pair stronger players with newer ones on purpose."),
     ("Do I need to bring a partner?", "No. Come alone and the draw deals you in. Come as a pair and the doubles bracket is yours together, start to finish. Blind doubles mixes everyone up either way."),
     ("Do I have to play every session?", "Never. Play is always optional, and you decide when to sit one out. Every session is a morning session, so afternoons belong to the road either way."),
     ("How many sessions are there, and where?", "Ten, all in the mornings, on courts booked for the tour alone: club sessions along the way, some with local pros, and three sessions at each of the two resorts. See the <a href=\"/itinerary#westbound\">westbound</a> and <a href=\"/itinerary#eastbound\">eastbound</a> day-by-day pages."),
-    ("How long will I wait for a court?", "Never more than 15 minutes. Our 32 players have six dedicated courts at every session, which is 5.3 players per court. There's no paddle stacking and no sharing courts with open play."),
+    ("How long will I wait for a court?", "Never more than 15 minutes. We take a maximum of 32 players on each tour and reserve six dedicated courts for every session. That's roughly 5 players per court, which is why we can say no paddle stacking. You'll never share courts with open play, either."),
     ("What about altitude?", "We never schedule play above about 6,000 feet, so Flagstaff is a sightseeing stop, not a court stop. Albuquerque sits at about 5,300 feet, so we keep water and electrolytes on hand there."),
     ("What happens if I'm knocked out of the bracket?", "You keep playing. Rec play carries on at every session, local pros run clinics at select club stops, and nobody's tour ends in elimination."),
   ]),
   ("Who's coming", [
     ("Who comes on these tours?", "Adults who love playing pickleball and have 11 free days. Of course, a lot of retirees fit that description, so you'll see older adults, 55+, more often than other groups. But we consider pickleball the best social sport, and it's also age and gender neutral. Everyone always has fun playing pickleball!"),
     ("Is this a good trip for couples?", "It's one of the best. Come as a pair and the doubles bracket is yours together. The afternoons on the coach, most evenings and the two resort stays are time for the two of you. If only one of you plays, there are a few non-playing companion seats on each departure."),
-    ("How big is the group?", "Thirty-two players per departure, plus just a few non-playing companions and two tour directors."),
+    ("How big is the group?", "A maximum of 32 players per departure, plus just a few non-playing companions and two tour directors."),
     ("Can a non-player come along?", "Yes. There are just a few non-playing companion seats on each departure. Companions ride, stay, eat and celebrate with the group; they just skip the draw."),
     ("Is there a minimum age?", "Every guest must be 21 or older."),
     ("I'm traveling solo. Will you match me with a roommate?", "Not a match, but we can introduce you. A solo traveler has a private room and pays the single supplement, unless they choose to share. If you ask, we can introduce you to other solo travelers on your departure who have also asked. We don't screen or vouch for anyone, and whether you share a room, and with whom, is your own choice. The details are in section 5.2 of our <a href=\"https://pickle.tours/booking-terms#s5-2\">booking terms</a>."),
