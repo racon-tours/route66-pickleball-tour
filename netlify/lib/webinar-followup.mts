@@ -14,6 +14,8 @@ import { problem, ok } from "./problem.mts";
  */
 const ML = "https://connect.mailerlite.com/api";
 const HOUR = 3600_000;
+/** No session that ended before Tue 5 Jan 2027 is ever picked up: the first follow-up goes the evening of 5 Jan (Mike, 1 Jan 2027). */
+const FIRST = Date.parse("2027-01-05T00:00:00Z");
 const TOPIC = /\binfo(rmation)? session\b/i;
 const BOOKED = ["206395851234346749", "206677698991359475"]; // Booked Guests, Booked Guests · Group
 const TEST = /^tourcwe\+|@(pickle\.tours|tourcwe\.com|nichols\.mortgage)$|^(tourcwe|pickle\.dot\.tours)@gmail\.com$/i;
@@ -40,7 +42,7 @@ export async function ended(now: number): Promise<Ended[]> {
       : d.start_time ? [{ occ: "", start: d.start_time, mins: d.duration ?? 30 }] : [];
     for (const o of list) {
       const end = Date.parse(o.start) + o.mins * 60_000;
-      if (end <= now - 3 * HOUR && end > now - 72 * HOUR) out.push({ meeting: id, occ: o.occ, end });
+      if (end > FIRST && end <= now - 3 * HOUR && end > now - 72 * HOUR) out.push({ meeting: id, occ: o.occ, end });
     }
   }
   return out;
