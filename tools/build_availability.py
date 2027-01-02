@@ -4,7 +4,7 @@
 Mike's plan: the pop-up's email has a "Tour Prices & Availability" button to /availability, a page that is "just the
 booking section of the homepage with otr and zoom ctas". So this page is the home page's head, nav and footer with only
 three sections: #book, On the Road (#country) and the Tuesday info session (#info-session). Each date row lists every
-fare type (Mike, 21 Dec 2026) in place of the home page's "from $X pp", live from WeTravel via /api/trip-prices?fares=1. Re-run after changing the home page's booking section:
+fare type (Mike, 21 Dec 2026) in place of the home page's "from $X pp", written in from WeTravel twice a day by tools/update_prices.mjs (2 Jan 2027). Re-run after changing the home page's booking section:
 
     python3 tools/build_availability.py
 

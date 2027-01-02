@@ -1,0 +1,33 @@
+# Website prices, twice a day (Mike, 2 Jan 2027). Reads WeTravel, writes the fares into the home page and /availability,
+# and pushes to main only when something changed; Netlify then publishes. "Run workflow" on the Actions tab runs it now.
+name: Update website prices
+on:
+  schedule:
+    - cron: "23 11,23 * * *"   # 5:23 am and 5:23 pm Central in winter, 6:23 in summer
+  workflow_dispatch:
+concurrency: { group: update-prices }
+permissions: { contents: write }
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Read WeTravel and update the pages
+        id: update
+        continue-on-error: true   # some departures may still have been read; publish those, then fail below
+        run: node tools/update_prices.mjs
+      - name: Publish if a price changed
+        run: |
+          git diff --quiet -- index.html availability.html && { echo "No price changes"; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qm "Website prices updated from WeTravel (automatic)" -- index.html availability.html
+          for i in 1 2 3; do git pull -q --rebase origin main && git push origin HEAD:main && exit 0; sleep 10; done
+          exit 1
+      - name: Report departures that couldn't be read
+        if: steps.update.outcome == 'failure'
+        run: exit 1
